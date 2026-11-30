@@ -49,7 +49,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     background: '#FFFFFF',
     rules: [
         // comments / punctuation — Comment / Delimiter
-        [['comment', 'punctuation.definition.comment'], '#9B9FA6'],
+        [['comment', 'punctuation.definition.comment'], '#9B9FA6', 'italic'],
         [['punctuation', 'punctuation.separator'], '#6A6A6A'],
         [
             [
@@ -102,11 +102,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'constant.character',
                 'constant.character.escape',
             ],
-            '#EE9025',
+            '#FF5722',
         ],
         [
             ['constant.numeric.shell', 'constant.numeric.integer.shell'],
-            '#EE9025',
+            '#FF5722',
         ],
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
         [['constant.language', 'constant.language.python'], '#9A77CF'],
@@ -115,7 +115,12 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // but keep the common path green so literals read as strings.
         [['string'], '#1DA912'],
         [
-            ['string.quoted', 'string.template', 'string.interpolated'],
+            [
+                'string.quoted',
+                'string.template',
+                'string.interpolated',
+                'storage.type.string.python',
+            ],
             '#FF5722',
         ],
         [['string.regexp', 'string.regexp.python'], '#1DA912'],
@@ -213,7 +218,7 @@ export const customDarkTheme = withOverrides(nvimDarkRole, {
     background: '#1C1C1C',
     rules: [
         // comments — Comment #7b8496
-        [['comment', 'punctuation.definition.comment'], '#7B8496'],
+        [['comment', 'punctuation.definition.comment'], '#7B8496', 'italic'],
         // punctuation — Delimiter is #ffffff in Lush; keep structural punctuation quiet on screen
         [['punctuation', 'punctuation.separator'], '#B3B3B3'],
         [

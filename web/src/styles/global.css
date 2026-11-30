@@ -1437,6 +1437,12 @@ html[data-webtui-theme='alcf'] .astro-code span[style*='#FF9800'] {
     color: #ff5722 !important;
 }
 
+html[data-webtui-theme='custom-light']
+    .astro-code
+    span:not(.line):not([class*='ansi-']) {
+    font-style: var(--shiki-custom-light-font-style, inherit) !important;
+}
+
 html[data-webtui-theme='custom-dark']
     .astro-code
     span:not(.line):not([class*='ansi-']) {
