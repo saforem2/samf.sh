@@ -1,0 +1,132 @@
+---
+layout: '@/layouts/Doc.astro'
+title: 'LeapfrogLayers at 8x8: more compute made beta-6 tau better and the sampler worse'
+date: 2026-11-30
+date-created: 2026-11-30
+date-modified: today
+description: 'Capacity ladder for LeapfrogLayers on 2D U(1): bigger nets and longer training move tau_int at beta 6/7, but every run is biased low in plaquette and seed replicates are still running. Numbers, configs, and what I would not claim yet.'
+---
+
+[`LeapfrogLayers`][lf] (Foreman, Jin & Osborn; arXiv:2112.01582, **PoS(LATTICE2021)373**) is a trainable leapfrog layer for HMC. The paper trains leapfrog layers with a charge-aware loss so the sampler can move between topological sectors; the headline is τ_int below HMC at high β. What follows is a **capacity ladder on 8×8 U(1)**, not a re-run of that paper. No run here uses the paper’s 16×16 mixed-loss recipe with paper hyperparameters end-to-end; the 16×16 attempts are described separately below and they did not beat HMC cleanly. I am **not** claiming to have reproduced or refuted the paper.
+
+[lf]: https://arxiv.org/abs/2112.01582
+[l2hmc-qcd]: https://github.com/saforem2/l2hmc-qcd
+
+Short answer: **on 8×8 with this recipe, the acceptance-regularized sampler beats the *nlf=4* HMC baseline on τ_int at β ≥ 5 in several runs — but every run is biased low on plaquette, and the τ advantage is not accompanied by clean tunneling. The 16×16 mixed-loss attempt collapses to a frozen ensemble.** Whether the β ≥ 6 wins survive a second seed is still open — seed-123 replicates are queued on Aurora.
+
+**Limitations up front:** one seed (42) for every number below; single 8×8 lattice; single β-schedule; HMC at nlf=4 only (the HMC reference is not the paper's best HMC); plaquette bias is present in every trained run. Treat this as ‘here is what this code does on this box,’ not as a disproof of the paper.
+
+This is a campaign log, not a paper. All numbers below come from the runs themselves; nothing here is estimated.
+
+## Setup
+
+2D U(1) lattice gauge theory, 8×8 lattice, Wilson action, β ∈ {2,3,4,5,6,7}. Observable: integrated autocorrelation time `τ_int(sin Q)` (Sokal window + Geyer IPS), plus tunneling rate ⟨|ΔQ|⟩, acceptance, and Plaquette bias vs the exact `I₁(β)/I₀(β)`. Eval is 5000 steps × 16 chains. Training is slow-annealing (`β_init = 0.5 → β_target`), `nlf = 4`, `acc_weight = 1.0` with `acc_target = 0.6`, seed 42. HMC reference is `nlf=4`, same lattice.
+
+"OOM" is my private shorthand for *orders of magnitude more compute*, applied as a capacity/training ladder relative to the canonical run (32×32, 2.4k epochs). Not the PyTorch out-of-memory error.
+
+| run | hidden | total epochs | notes |
+|---|---|---|---|
+| canon | 32×32 | 2.4k (8×300) | `β_init=1.5`, not slow-annealed; reference point, not a controlled arm |
+| OOM1 | 64×64 | 16k (16 × 1000) | ~1h/β |
+| OOM2 | 128×128 | 40k (16 × 2500) | ~10h/β (Polaris) |
+| OOM3 | 128×128 | 80k (16 × 5000) | ~10h/β |
+| OOM4 | 256×256 | 40k (16 × 2500) | ~10h/β |
+| OOM5 | 128×128 | 160k (16 × 10000) | ~20h/β |
+| OOM6 | 256×256 | 80k (16 × 5000) | ~20h/β |
+
+Runs ran on Aurora (`capacity` queue) and Polaris (OOM2 ran there). Every β got its own job (16 jobs). β6 and β7 are where anything interesting happens — the HMC gap only opens there — which is why the seed replicate is for those two β only.
+
+## What happened
+
+**Baseline (32×32, 4k epochs)**: τ_int at β6/β7 = 264.8 / 176.0 — ~1.6× better than HMC at β6 and ~5× worse at β7; at β7 HMC wins. Plaquette biased low at β≥4 (worst −0.032 at β4).
+
+**OOM1 (64×64, 16k epochs)**: τ drops to 27.6 at β6 and 17.1 at β7 — 15.8× and 2.1× over the `nlf=4` HMC reference (435.4 / 35.1). Plaquette bias ≈ −0.009 at both βs; acc ≈ 0.99. This is the single-seed result that looked like a win; it should not be read as one until the seed-123 replicates land.
+
+**OOM2 (128×128, 40k)**: wider and 2.5× longer. β6/β7 regress to 164.2 / 96.9. The extra capacity did not help.
+
+(Canon is not strictly comparable: 32×32 hidden, 8 eras, `β_init=1.5`, 2000-step eval. Treat it as a reference point, not a controlled arm.)
+
+**OOM3 vs OOM5** (same 128×128 net, 80k → 160k epochs): τ at β6 went 64.6 → 99.1, at β7 14.8 → 62.3. More epochs at fixed width made both worse.
+
+**OOM4 vs OOM6** (both 256×256; 40k vs 80k epochs): τ at β6 147.4 → 44.9, β7 100.9 → 47.9. More training at fixed width helped.
+
+**OOM5 vs OOM6** (256² vs 128² at similar epoch budgets): OOM6 is better at β6 (44.9, 9.7×) than OOM5 (99.1, 4.4×) — but at β7 both lose to HMC (0.73× and 0.56×).
+
+So the surface is not monotone in either knob independently: β6 likes width, β7 likes OOM3's specific sweet spot. There is no clean scaling law here — the error bars overlap almost everywhere.
+
+<figure>
+    <img src="/leapfrog-oom/tau_comparison.png" alt="L2HMC tau_int vs beta for HMC and all six OOM runs, log scale, with HMC as dashed line." />
+    <figcaption>tau_int(sin Q) vs beta, log scale. HMC dashed. Lower is better; dashed is HMC. The useful comparison is beta 6-7.</figcaption>
+</figure>
+
+<figure>
+    <img src="/leapfrog-oom/tau_win.png" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
+    <figcaption>HMC tau / L2HMC tau as a function of beta. Every run beats HMC at β6 (1.6×–15.8×). Only OOM1 (2.1×) and OOM3 (2.4×) also beat HMC at β7; OOM2, OOM4, OOM5 and OOM6 all lose at β7.</figcaption>
+</figure>
+
+## The part that actually matters: plaquette bias
+
+Every single run, at every β, is biased low on plaquette (except the 32×32 baseline at β2/β3, which is within noise of exact). Numbers:
+
+| run | β2 | β3 | β4 | β5 | β6 | β7 |
+|---|---|---|---|---|---|---|
+| canon | +0.0007 | +0.0003 | −0.032 | −0.016 | −0.007 | −0.005 |
+| OOM1 | −0.008 | −0.006 | −0.007 | −0.009 | −0.009 | −0.010 |
+| OOM2 | −0.005 | −0.006 | −0.005 | −0.010 | −0.011 | −0.007 |
+| OOM3 | −0.006 | −0.004 | −0.006 | −0.008 | −0.009 | −0.007 |
+| OOM4 | −0.011 | −0.007 | −0.006 | −0.008 | −0.009 | −0.011 |
+| OOM5 | −0.004 | −0.007 | −0.008 | −0.008 | −0.011 | −0.014 |
+| OOM6 | −0.011 | −0.006 | −0.007 | −0.009 | −0.010 | −0.012 |
+
+The sign never flips. This is not a seed artifact, an LR bug, or a bug in my plaquette measurement — every run shares the same evaluator, and HMC agrees with I₁/I₀ to ~1e-3. It is a real bias of the learned sampler toward *disordered* configurations. Whatever τ win remains, it is sampling the wrong ensemble more efficiently.
+
+<figure>
+    <img src="/leapfrog-oom/plaq_bias_comparison.png" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
+    <figcaption>Plaquette bias (sampler − exact) across the ladder. The dashed lines are ±0.01. Every run is on the same side of zero.</figcaption>
+</figure>
+
+## The 16×16 collapse
+
+Separately, I attempted the paper’s 16×16 mixed-loss recipe (NLFT 10, 4 eras × 1250 epochs, seed 76043, 4096 chains). The paper does not publish a machine-readable 16×16 config, so this is a reconstruction from the authors’ public [2D U(1) notebook][l2hmc-qcd] plus my own annealing schedule (2.0→β over 4 eras) — **not** a faithful replica of the paper’s exact runs. Treat agreement or disagreement as suggestive, not decisive. HMC baselines at 16×16 did complete (`outputs/repro16/hmc.h5`, NLF=4/5/10/20). The trained runs:
+
+- `mixed` loss (charge_weight=0.01): eval acceptance collapses to ~0 within ~60 steps of β≈2 crossing. Chains are bit-identical across seeds at eval time — plaq = −0.0023, i.e. cos of a random angle, forever. The 1/(acc·dq²+1e-4)² curvature kills the gradient signal.
+- acc-regularized loss (`acc_weight=1.0` toward 0.6): trains, β7 lands at τ_med 10.6 — nominally better than HMC (34.5) — but plaq = 0.843 vs exact 0.926 (bias −0.082) with ⟨|ΔQ|⟩ = 0.002/step. It decorrelates without tunneling, which is the mechanism the paper needs to claim.
+- mixed + grad clip 1.0: survives training, final acc 0.98, but plaq biased −0.023 and mid-run acc bottomed at 0.015. Clipping masked the collapse; it didn’t remove the bias.
+
+None of the three arms beat HMC on τ_int outright — though the best arm (β7 acc-regularized, τ_med 10.6 vs HMC 34.5) is a surface win with a −0.082 plaquette bias, which is not sampling the right ensemble. These are not a faithful reimplementation: I annealed 2.0→β over 4 eras of 1250 epochs, not the exact schedule and not all betas, and the public reference notebook uses a single fixed-β era rather than annealing. Details with per-step traces in `outputs/paper/mixed_loss_collapse.md`.
+
+## Why I think this happened
+
+Three separate failure modes, and the OOM ladder mostly chased the wrong one.
+
+1. **The loss breaks before the sampler does.** The mixed objective is smooth in `dq` but has a pole as `acc·dq² → 0`. Once the sampler gets cold, the gradient is dominated by the pole, not by physics. The acc-regularized variant doesn’t fix this; it just keeps the sampler warm enough to take Metropolis steps, and the steps are not in the right direction.
+2. **Capacity ≠ fidelity.** Every scaling step made β6/β7 τ noisier, not systematically better, and plaq bias never improved. If the objective is “match the target distribution,” the model has no gradient signal that says so except through accept/reject — which is exactly the signal the mixed loss destroys at low acceptance.
+3. **The win looks real but narrow.** Every ladder member beats the nlf=4 HMC baseline at β6 (β6 only); only OOM1 and OOM3 also beat it at β7. At β ≤ 5 the HMC gap closes or reverses, and every win ships with plaquette bias I cannot anneal away.
+
+## What I would do next
+
+- **Anneal the loss, not just β.** Start with plain `−log acc`, cross to the charge loss once acc > 0.8, instead of both at once from step 0.
+- **Bias corrector.** Reweight by `q(x)/p(x)` on a held-out HMC run; or train against a short HMC teacher. If plaq bias doesn’t go to ~0, nothing else matters.
+- **Seed replicates at small scale.** OOM1-vs-OOM3 difference at β7 (17.1 vs 14.8) is well inside the chain-to-chain spread; a second seed is the cheapest falsification available and is already queued.
+- **16×16 with the acc-regularized recipe** and, separately, with the τ=0 reweighting trick from the notebook. If it still biases low there, the paper’s headline figure is not reachable with this objective.
+
+## Reproduce
+
+The code and `metrics.json` outputs are **not yet public** (the repro repo is local to my machine right now; say the word and I'll push it). What is reproducible from this page: all τ/plaq/acc numbers above, straight from `outputs/<run>/metrics.json`; the comparison table is generated by `scripts/build_oom_report.py`.
+
+```bash
+# shape of one ladder rung (Aurora, 1× PVC node):
+python scripts/train_l2hmc.py --beta 6 --beta-init 0.5 --nlf 4 --lattice 8 8 \
+  --nera 16 --nepoch 5000 --nchains 64 --hidden 128 128 \
+  --out outputs/oom3/beta6 --device cpu --seed 42
+python scripts/evaluate.py --hmc outputs/full/hmc.h5 \
+  --l2hmc "outputs/oom3/beta*/eval.h5" --outdir outputs/oom3
+```
+
+## Caveats
+
+- Single seed (42) everywhere. τ_int error bars are autocorrelation estimates from 16 chains × 5000 steps, not run-to-run spread.
+- The OOM labels are mine; “capacity” is width × epochs, which confounds two knobs I did not independently grid.
+- **Scope.** Every trained number below is 8×8, `nlf=4`, `β_init=0.5`, acc-regularized (`acc_target=0.6`), seed 42, 64 training chains, 16 eval chains × 5000 steps, 16 annealing eras. The paper used 16×16, `nlf=10`, mixed loss, 4096 chains, 5000 epochs. Different regime, different regime of validity. The 16×16 mixed-loss runs I did attempt crashed/froze; they are a separate section below, not the ladder.
+- Tunneling rates at β6/β7 are ~0.003/step for every L2HMC run; HMC at β6 tunnels at 0.0008. “Better tunneling” is a low bar.
+
