@@ -95,18 +95,18 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         ],
         // @variable.builtin (self/this) — @variable.builtin is eeaa25 in Lush
         [['variable.language'], '#EEA825'],
-        // numbers / constants — Number / @number
+        // numbers — @number; blue, matching the theme's module/def blue
         [
             [
                 'constant.numeric',
                 'constant.character',
                 'constant.character.escape',
             ],
-            '#FF5722',
+            '#118DC3',
         ],
         [
             ['constant.numeric.shell', 'constant.numeric.integer.shell'],
-            '#FF5722',
+            '#118DC3',
         ],
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
         [['constant.language', 'constant.language.python'], '#9A77CF'],
@@ -262,18 +262,18 @@ export const customDarkTheme = withOverrides(nvimDarkRole, {
         ],
         // @variable.builtin -> Special #ff5ea0
         [['variable.language'], '#FF5EA0'],
-        // Number / Float / @number — #ffbd5e
+        // Number / Float / @number — blue, matching the dark theme's function blue
         [
             [
                 'constant.numeric',
                 'constant.character',
                 'constant.character.escape',
             ],
-            '#FFBD5E',
+            '#5EA1FF',
         ],
         [
             ['constant.numeric.shell', 'constant.numeric.integer.shell'],
-            '#FFBD5E',
+            '#5EA1FF',
         ],
         // Constant / @constant — #ff5ea0
         [['constant.character.other', 'constant.other'], '#FF5EA0'],
