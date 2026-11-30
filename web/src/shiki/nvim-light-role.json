@@ -155,7 +155,7 @@
       "scope": "meta.link.inline.markdown",
       "settings": {
         "fontStyle": "underline",
-        "foreground": "#307b84"
+        "foreground": "#56b6c2"
       }
     },
     {
@@ -174,7 +174,7 @@
         "string.quoted.docstring.multi"
       ],
       "settings": {
-        "foreground": "#6e727b"
+        "foreground": "#9b9fa6"
       }
     },
     {
@@ -192,7 +192,7 @@
         "support"
       ],
       "settings": {
-        "foreground": "#307b84"
+        "foreground": "#56b6c2"
       }
     },
     {
@@ -209,7 +209,7 @@
         "punctuation.definition.template-expression"
       ],
       "settings": {
-        "foreground": "#865cc6"
+        "foreground": "#9a77cf"
       }
     },
     {
@@ -230,7 +230,7 @@
         "constant.keyword.clojure"
       ],
       "settings": {
-        "foreground": "#de165a"
+        "foreground": "#ec407a"
       }
     },
     {
@@ -256,13 +256,13 @@
     {
       "scope": "token.warn-token",
       "settings": {
-        "foreground": "#8f6a23"
+        "foreground": "#cd9731"
       }
     },
     {
       "scope": "token.error-token",
       "settings": {
-        "foreground": "#e3002c"
+        "foreground": "#FF1744"
       }
     },
     {
@@ -278,7 +278,7 @@
         "markup.bold.markdown"
       ],
       "settings": {
-        "foreground": "#de165a"
+        "foreground": "#ec407a"
       }
     },
     {
@@ -306,7 +306,7 @@
         "beginning.punctuation.definition.list.markdown"
       ],
       "settings": {
-        "foreground": "#de165a"
+        "foreground": "#ec407a"
       }
     },
     {
@@ -317,7 +317,7 @@
         "string.other.link.description.markdown"
       ],
       "settings": {
-        "foreground": "#865cc6"
+        "foreground": "#9a77cf"
       }
     }
   ],

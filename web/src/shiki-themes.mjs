@@ -1,13 +1,11 @@
 import nvimDarkRole from './shiki/nvim-dark-role.json' with { type: 'json' }
 import nvimLightRole from './shiki/nvim-light-role.json' with { type: 'json' }
 
-// Base scope map: the light/dark "role" JSON snapshots (nvim-*-role.json),
-// which came from the OneLight/Cyberdream palettes re-roled onto treesitter
-// captures. The explicit rules below are the web-side expression of the
-// highlight() overrides in ~/.config/nvim/after/plugin/auto-dark-mode.lua on
-// mbph. Light-theme hues are kept but lightness is solved per-hue so every
-// scope clears WCAG AA (4.5:1) against the white canvas, except the
-// light-theme string/markup scopes (#FF5722 by request, 3.2:1 — not AA).
+// These TextMate scope maps are based on the installed Onelight and Cyberdream
+// themes. Keep them as the broad syntax foundation, then append the explicit
+// highlight overrides from ~/.config/nvim/after/plugin/auto-dark-mode.lua and
+// cyberdream.lua. The Kitty themes supply the matching #fff / #1c1c1c canvas;
+// Vim supplies the foreground and syntax-role overrides.
 const withOverrides = (
     base,
     { name, displayName, foreground, background, rules },
@@ -44,33 +42,28 @@ const withOverrides = (
 export const customLightTheme = withOverrides(nvimLightRole, {
     name: 'custom-light',
     displayName: 'Lush OneLight',
-    // Derived from the active Nvim/Lush light theme (mbph auto-dark-mode.lua:
-    // colorscheme onelight + @module #01a9f4, @function.call #ec407a, etc.),
-    // canvas now the editor's own white (#FFFFFF from shiki's inline style).
-    // Lightness is solved per-hue so scopes clear WCAG AA (4.5:1) on white,
-    // except the orange string/markup scopes, which stay at the site's
-    // #FF5722 (3.16:1) by explicit request.
-    // Keep textmate scopes broadly grouped by treesitter role so the web
-    // theme tracks the editor instead of inventing its own roles.
+    // Derived from mbph /tmp/lushify-onelight.lua (the active Nvim/Lush
+    // light theme). Keep textmate scopes broadly grouped by treesitter role
+    // so the web theme tracks the editor instead of inventing its own roles.
     foreground: '#444444',
     background: '#FFFFFF',
     rules: [
         // comments / punctuation — Comment / Delimiter
-        [['comment', 'punctuation.definition.comment'], '#6E727B'],
+        [['comment', 'punctuation.definition.comment'], '#9B9FA6'],
         [['punctuation', 'punctuation.separator'], '#6A6A6A'],
         [
             [
                 'punctuation.definition.string.begin',
                 'punctuation.definition.string.end',
             ],
-            '#17840E',
+            '#1DA912',
         ],
         // @variable — Identifier-ish body text
         [['variable', 'variable.other.readwrite'], '#444444'],
         // @variable.member / @property
-        [['variable.other.member', 'variable.other.property'], '#D82D3B'],
-        // @variable.parameter — Lush @variable.parameter (red), AA-darkened
-        [['variable.parameter'], '#D82D3B'],
+        [['variable.other.member', 'variable.other.property'], '#E05661'],
+        // @variable.parameter — Lush @variable.parameter is #e05661
+        [['variable.parameter'], '#E05661'],
         // List[float] in an annotation: TextMate scopes the callee name as
         // meta.indexed-name.python under meta.item-access.python (not as a type).
         // Scope it to parameter annotations so `nums[0]` stays default-colored,
@@ -80,15 +73,15 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'meta.function.parameters.python meta.indexed-name.python',
                 'meta.function.parameters.python meta.item-access.python',
             ],
-            '#9A680C',
+            '#EEA825',
         ],
-        // function params: def f(<this>) — Lush @variable.parameter (red), AA-darkened
+        // function params: def f(<this>) — Lush @variable.parameter is #e05661
         [
             [
                 'variable.parameter.function',
                 'variable.parameter.function.language.python',
             ],
-            '#D82D3B',
+            '#E05661',
         ],
         // make sure def/class read as keywords (mauve), not type-amber
         [
@@ -98,10 +91,10 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'storage.type.function.python',
                 'storage.type.class.python',
             ],
-            '#865CC6',
+            '#9A77CF',
         ],
-        // @variable.builtin (self/this) — Lush eeaa25, AA-darkened
-        [['variable.language'], '#9A680C'],
+        // @variable.builtin (self/this) — @variable.builtin is eeaa25 in Lush
+        [['variable.language'], '#EEA825'],
         // numbers / constants — Number / @number
         [
             [
@@ -109,30 +102,29 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'constant.character',
                 'constant.character.escape',
             ],
-            '#A9600D',
+            '#EE9025',
         ],
         [
             ['constant.numeric.shell', 'constant.numeric.integer.shell'],
-            '#A9600D',
+            '#EE9025',
         ],
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
-        [['constant.language', 'constant.language.python'], '#865CC6'],
-        [['constant.language.boolean', 'constant.language.null'], '#865CC6'],
-        // strings — site orange #FF5722 (matches production and the
-        // site palette). 3.16:1 on #FFFFFF — deliberately NOT WCAG AA;
-        // Sam's call, this is the editor/site look. Regexes stay green.
-        [['string'], '#17840E'],
+        [['constant.language', 'constant.language.python'], '#9A77CF'],
+        [['constant.language.boolean', 'constant.language.null'], '#9A77CF'],
+        // strings — String (#1da912); @string interpolation stays orange-ish in editor,
+        // but keep the common path green so literals read as strings.
+        [['string'], '#1DA912'],
         [
             ['string.quoted', 'string.template', 'string.interpolated'],
             '#FF5722',
         ],
-        [['string.regexp', 'string.regexp.python'], '#17840E'],
+        [['string.regexp', 'string.regexp.python'], '#1DA912'],
         [
             ['string.unquoted.argument.shell', 'string.unquoted.argument'],
             '#6A6A6A',
         ],
-        // @operator — Lush teal, AA-darkened
-        [['keyword.operator', 'punctuation.accessor'], '#307B84'],
+        // @operator — Operator #56b6c2
+        [['keyword.operator', 'punctuation.accessor'], '#56B6C2'],
         // keywords — Keyword / Statement / Conditional / Repeat
         [
             [
@@ -145,11 +137,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'keyword.control.flow',
                 'keyword.control.repeat',
             ],
-            '#865CC6',
+            '#9A77CF',
         ],
         // storage/types-as-keywords — Lush keyword.type is amber; keep types amber
-        [['storage.type', 'storage.modifier', 'keyword.type'], '#9A680C'],
-        // @type / annotations — Lush amber, AA-darkened
+        [['storage.type', 'storage.modifier', 'keyword.type'], '#EEA825'],
+        // @type / annotations — Type #eea825
         [
             [
                 'entity.name.type',
@@ -158,22 +150,20 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.primitive',
                 'support.type.python',
             ],
-            '#9A680C',
+            '#EEA825',
         ],
-        // @module / @namespace — Lush paints @module with the same function
-        // blue (#118dc3), so keep it identical here rather than inventing a
-        // distinction the editor doesn't make. Shiki's pipeline only accepts
-        // hex foregrounds; AA-darkened to #0F7AA8 like the rest of the
-        // light palette.
+        // @module — oklch(from #118dc3 l c h) ≡ #118dc3. Shiki's TextMate
+        // pipeline rejects non-hex foregrounds, so the hex is used here;
+        // the oklch() spelling only survives in CSS.
         [
             [
                 'entity.name.namespace',
                 'support.module',
                 'entity.name.namespace.python',
             ],
-            '#0F7AA8',
+            '#118DC3',
         ],
-        // @function / defs — Function
+        // @function / defs — Function #118dc3
         [
             [
                 'entity.name.function',
@@ -182,9 +172,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'entity.name.function.method.python',
                 'support.function',
             ],
-            '#0F7AA8',
+            '#118DC3',
         ],
-        // @function.call / @function.method.call — call site
+        // @function.call / @function.method.call — @function.call #ec407a
         [
             [
                 'meta.function-call',
@@ -195,20 +185,20 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'entity.name.function.call',
                 'variable.function',
             ],
-            '#DE165A',
+            '#EC407A',
         ],
-        // @function.builtin
+        // @function.builtin — #1da912
         [
             ['support.function.builtin', 'support.function.builtin.python'],
-            '#17840E',
+            '#1DA912',
         ],
-        // @attribute / decorators
-        [['entity.other.attribute-name', 'meta.function.decorator'], '#865CC6'],
+        // @attribute / decorators — Attribute #9a77cf
+        [['entity.other.attribute-name', 'meta.function.decorator'], '#9A77CF'],
         // shell / flags
-        [['entity.name.function.call.shell'], '#0F7AA8'],
+        [['entity.name.function.call.shell'], '#118DC3'],
         [
             ['constant.other.option', 'constant.other.option.dash.shell'],
-            '#865CC6',
+            '#9A77CF',
         ],
     ],
 })
@@ -216,10 +206,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
 export const customDarkTheme = withOverrides(nvimDarkRole, {
     name: 'custom-dark',
     displayName: 'Lush Dark',
-    // Derived from the active Nvim/Lush dark theme (mbph auto-dark-mode.lua:
-    // colorscheme cyberdream + @keyword.import #00CCFF etc.). Keep textmate
-    // scopes grouped by treesitter role; canvas stays the Kitty #1c1c1c
-    // background.
+    // Derived from mbph /tmp/lushify-dark.lua (the active Nvim/Lush dark
+    // theme). Keep textmate scopes grouped by treesitter role; canvas stays
+    // the Kitty #1c1c1c background.
     foreground: '#FFFFFF',
     background: '#1C1C1C',
     rules: [
