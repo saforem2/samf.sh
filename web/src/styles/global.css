@@ -1403,11 +1403,17 @@ html[data-webtui-theme='catppuccin-latte'] .dark-content {
 /* Code blocks carry no fill (see pre.astro-code below); they are bounded by
    a language-tinted border instead. This rule used to repaint the panel with
    !important, which beat that. */
-html[data-webtui-theme='custom-light'] .astro-code,
 html[data-webtui-theme='doe'] .astro-code,
 html[data-webtui-theme='alcf'] .astro-code {
     --pre-background: transparent;
     background-color: transparent !important;
+}
+/* custom-light: the block sits on a pure-white card (same white as the page
+   and the shiki canvas), so code reads on one uniform surface. The border
+   is still what carries the frame. */
+html[data-webtui-theme='custom-light'] .astro-code {
+    --pre-background: var(--background0);
+    background-color: var(--background0) !important;
 }
 /* Don't paint span-level backgrounds — let the pre's background show
    through uniformly, including the top/bottom padding band. */
@@ -1842,7 +1848,8 @@ pre.astro-code {
        and are unaffected. */
     margin-block: 0.5lh 1lh;
     align-self: start;
-    /* No fill: the block is defined by its border, not a tinted panel.
+    /* No fill by default (custom-light fills #FFFFFF, see the rule above).
+       The block is defined by its border, not a tinted panel.
        --pre-background is the token every other rule reads (webtui's base
        pre, the per-theme overrides at ~1322, the gradient that fakes the
        padding band), so blanking it here turns them all off at once instead

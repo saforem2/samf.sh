@@ -6,7 +6,8 @@ import nvimLightRole from './shiki/nvim-light-role.json' with { type: 'json' }
 // captures. The explicit rules below are the web-side expression of the
 // highlight() overrides in ~/.config/nvim/after/plugin/auto-dark-mode.lua on
 // mbph. Light-theme hues are kept but lightness is solved per-hue so every
-// scope clears WCAG AA (4.5:1) against the #FAFAFA canvas.
+// scope clears WCAG AA (4.5:1) against the white canvas, except the
+// light-theme string/markup scopes (#FF5722 by request, 3.2:1 — not AA).
 const withOverrides = (
     base,
     { name, displayName, foreground, background, rules },
@@ -44,14 +45,15 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     name: 'custom-light',
     displayName: 'Lush OneLight',
     // Derived from the active Nvim/Lush light theme (mbph auto-dark-mode.lua:
-    // colorscheme onelight + @module #01a9f4, @function.call #ec407a, etc.).
-    // Every hue is the editor's; lightness is solved per-hue so each scope
-    // clears WCAG AA (4.5:1) on the #FAFAFA canvas — the editor hues are not
-    // all readable as text at 16px on a near-white page. Keep textmate scopes
-    // broadly grouped by treesitter role so the web theme tracks the editor
-    // instead of inventing its own roles.
+    // colorscheme onelight + @module #01a9f4, @function.call #ec407a, etc.),
+    // canvas now the editor's own white (#FFFFFF from shiki's inline style).
+    // Lightness is solved per-hue so scopes clear WCAG AA (4.5:1) on white,
+    // except the orange string/markup scopes, which stay at the site's
+    // #FF5722 (3.16:1) by explicit request.
+    // Keep textmate scopes broadly grouped by treesitter role so the web
+    // theme tracks the editor instead of inventing its own roles.
     foreground: '#444444',
-    background: '#FAFAFA',
+    background: '#FFFFFF',
     rules: [
         // comments / punctuation — Comment / Delimiter
         [['comment', 'punctuation.definition.comment'], '#6E727B'],
@@ -116,12 +118,13 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
         [['constant.language', 'constant.language.python'], '#865CC6'],
         [['constant.language.boolean', 'constant.language.null'], '#865CC6'],
-        // strings — Lush @string green, AA-darkened; keep literals green.
-        // @string interpolation stays orange-ish in the editor; keep it orange here.
+        // strings — site orange #FF5722 (matches production and the
+        // site palette). 3.16:1 on #FFFFFF — deliberately NOT WCAG AA;
+        // Sam's call, this is the editor/site look. Regexes stay green.
         [['string'], '#17840E'],
         [
             ['string.quoted', 'string.template', 'string.interpolated'],
-            '#AC5E02',
+            '#FF5722',
         ],
         [['string.regexp', 'string.regexp.python'], '#17840E'],
         [

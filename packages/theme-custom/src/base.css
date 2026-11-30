@@ -11,7 +11,9 @@
         --crust: oklch(from #e4e4e4 l c h);
         --pre-background: transparent;
         --pre-linenumber-fg: oklch(from #dddddd l c h);
-        --code-bg: var(--background1);
+        /* Inline <code> sits on the #FFFFFF page next to white code blocks;
+           keep the chip white instead of the cool --background1 gray. */
+        --code-bg: var(--background0);
         --code-fg: var(--foreground1);
         --bs-body-bg: var(--background1);
         --bs-border-color: var(--background2);
