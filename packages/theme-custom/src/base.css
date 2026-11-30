@@ -11,8 +11,8 @@
         --crust: oklch(from #e4e4e4 l c h);
         --pre-background: transparent;
         --pre-linenumber-fg: oklch(from #dddddd l c h);
-        --code-bg: #ffffff;
-        --code-fg: oklch(from #888888 l c h);
+        --code-bg: var(--background1);
+        --code-fg: var(--foreground1);
         --bs-body-bg: var(--background1);
         --bs-border-color: var(--background2);
         --callout-color: var(--foreground2);
