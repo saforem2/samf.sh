@@ -142,6 +142,23 @@
     }
 }
 
+/* Full article-column figure for charts whose labels need the room.
+   Spans the article column (wider than the 84ch prose measure) without
+   touching the reader-view breakout rules above — this is the in-flow,
+   normal-width variant for every post. */
+.figure-wide {
+    margin-block: 1lh;
+    width: 100%;
+}
+
+.figure-wide > :is(img, picture),
+.figure-wide img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
 /* Put related scaling plots together when the article has room. The inner
    grid stacks them when its container is narrower than 130ch, keeping labels
    readable beside the site sidebar. */
@@ -1695,13 +1712,15 @@ video {
    The three deliberate wide cases keep their own widths:
      .figure-margin  — right-floated margin figure (float rule above)
      .figure-row     — multi-figure row
+     .figure-wide    — full article-column width (charts that need the room)
      .svgbob-figure  — full-height ASCII diagrams, shown at native size */
 #main-content
     :is(img, picture):not(
         .svgbob-figure,
         .figure-margin,
         .figure-row,
-        :is(.figure-margin, .figure-row) *
+        .figure-wide,
+        :is(.figure-margin, .figure-row, .figure-wide) *
     ) {
     max-width: var(--prose-measure);
     height: auto;

@@ -2722,12 +2722,12 @@ figure:has(:is(img, svg, picture)) > figcaption::before {
    this override it expanded the chart to full width and crushed the prose
    into a ~130px ribbon. */
 #doc-article
-    figure:has(> :is(img, svg, picture)):not(.figure-margin, .figure-row) {
+    figure:has(> :is(img, svg, picture)):not(.figure-margin, .figure-row, .figure-wide) {
     width: fit-content;
     max-width: 100%;
 }
 #doc-article
-    figure:has(> :is(img, svg, picture)):not(.figure-margin, .figure-row)
+    figure:has(> :is(img, svg, picture)):not(.figure-margin, .figure-row, .figure-wide)
     > figcaption {
     width: 0;
     min-width: 100%;
