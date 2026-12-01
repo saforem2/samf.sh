@@ -64,7 +64,9 @@ const commits = [
             <span class="gl-line">
                 <span class="gl-hash">{c.hash}</span>
                 {c.branch && <span class="gl-branch">({c.branch})</span>}{' '}
-                <span class="gl-msg">{c.msg}</span>
+                <span class="gl-msg clip" data-clip>
+                    <span class="clip-inner">{c.msg}</span>
+                </span>
                 <span class="gl-date"> ({c.date})</span>
             </span>
         ))
@@ -89,6 +91,11 @@ const commits = [
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        display: block;
+    }
+    .gl-msg {
+        display: inline-block;
+        max-width: 100%;
     }
 
     .gl-hash {
@@ -108,3 +115,8 @@ const commits = [
         color: var(--foreground2);
     }
 </style>
+
+<script>
+    import { initOverflowMarquee } from '@/utils/overflow-marquee'
+    initOverflowMarquee()
+</script>
