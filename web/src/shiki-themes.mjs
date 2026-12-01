@@ -356,19 +356,23 @@ export const customDarkTheme = withOverrides(nvimDarkRole, {
             ],
             '#5EA1FF',
         ],
-        // @function.call — no distinct Lush capture; keep blue for defs/calls, unlike light theme,
-        // to match the editor where calls are also Function-colored.
+        // @function.call — the custom-dark theme's --pink (#f26eb4),
+        // so call sites match the UI palette and read distinctly from
+        // definitions (blue) and numbers (blue).
         [
             [
                 'meta.function-call',
                 'meta.function-call.generic',
+                // Python emits these too; the outer meta.function-call.python
+                // rule does not recolor the callee token itself in Shiki.
+                'meta.function-call.generic.python',
                 'meta.function-call.python',
                 'meta.method-call',
                 'meta.method-call.python',
                 'entity.name.function.call',
                 'variable.function',
             ],
-            '#5EA1FF',
+            '#F26EB4',
         ],
         // @function.builtin — Function #5ea1ff
         [
