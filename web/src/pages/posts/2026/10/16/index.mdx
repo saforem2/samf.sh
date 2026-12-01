@@ -469,24 +469,91 @@ Previous items from this post remain accurate — `fetch` and `logs` complement
 `status --watch`, while `completion` sits alongside the existing `resources` /
 `incidents` / `extend` surface rather than replacing it.
 
-## What's next
+## Update — 2026-12-01: v0.38.4 — IRI submit that actually lands
 
-Two small things, both already scoped:
+Second refresh. The short version: since the 2026-11-03 update, `ezpz` went
+from `v0.34.3` to `v0.38.4`, and nearly every IRI-facing edge that could bite
+you in the first post got hardened. The remote path is the same shape as
+before (IRI submit → `qstat`/`status`/`fetch`), but the sharp corners are
+gone.
+
+Highlights, all shipped and on `main`:
+
+- **IRI job scripts are now base64-encoded and self-cleaning.** Submitting a
+  multi-line script used to arrive mangled, or litter `~/.ezpz-remote-job.sh`
+  on the target. The script travels as an encoded blob and the wrapper
+  removes it on exit, so nothing is left behind on the login node. This was
+  the difference between "works on Aurora" and "works on Aurora twice."
+  [`8ee61ff`](https://github.com/saforem2/ezpz/commit/8ee61ff) ·
+  [`2ae4683`](https://github.com/saforem2/ezpz/commit/2ae4683) ·
+  PR [#310](https://github.com/saforem2/ezpz/pull/310).
+- **No more guessing the facility username.** IRI submits used to default
+  stdout to `/tmp/ezpz-iri.out` on the API host — unreadable to you. The
+  fallback also guessed `/home/<you>/...` from `ssh -G`, which on a CI runner
+  reports the local login, not your ALCF account. Now the default is
+  `/home/<user>/ezpz-iri-<stamp>-<rand>.{out,err}` with `<user>` taken from
+  `EZPZ_REMOTE_USER` or an explicit `User` in `~/.ssh/config`; if neither
+  exists, `--backend iri` refuses and asks for `--workdir`, and `auto` falls
+  back to SSH. The path is printed after the job id.
+  [`5a524b1`](https://github.com/saforem2/ezpz/commit/5a524b1) ·
+  [`6b77f69`](https://github.com/saforem2/ezpz/commit/6b77f69) ·
+  PR [#311](https://github.com/saforem2/ezpz/pull/311).
+- **`ezpz submit --ml` / `--module-load`.** Sugar for the common
+  "load these modules, then run" case, plus auto-routing of `--env *.sh` to
+  `--env-setup-script`. PBS targets keep the `CCL_OP_SYNC=1` default; SLURM no
+  longer inherits it. `ezpz submit job.pbs` still refuses IRI — the script has
+  to carry its own directives.
+  [`bb427c2`](https://github.com/saforem2/ezpz/commit/bb427c2) ·
+  [`8a46f56`](https://github.com/saforem2/ezpz/commit/8a46f56) ·
+  PR [#291](https://github.com/saforem2/ezpz/pull/291) ·
+  [#293](https://github.com/saforem2/ezpz/pull/293).
+- **`ezpz launch --copper` / `ezpz submit --copper*`** (PBS-only, Aurora and
+  Sunspot only, rejected elsewhere). Wraps the launch in
+  [ALCF Copper](https://docs.alcf.anl.gov/aurora/data-management/copper/copper/)
+  — a read-only FUSE cache so thousands of ranks don't all hammer Lustre for
+  the same site-packages at import time. Exports `PYTHONPATH` through the
+  mount, tears it down on exit, off by default. Verified on Aurora (facility
+  address book) and Sunspot (`--copper-address-book discover`).
+  [`ead0fea`](https://github.com/saforem2/ezpz/commit/ead0fea) ·
+  [`d244a41`](https://github.com/saforem2/ezpz/commit/d244a41) ·
+  PR [#309](https://github.com/saforem2/ezpz/pull/309).
+- **Status fanout actually returns.** `ezpz status` across hosts had a 90s
+  deadline it couldn't honour — the `ThreadPoolExecutor` context manager
+  joined every worker before returning. It now runs each host on a daemon
+  thread, a slow host no longer blocks the rest, and `--json`/piped output
+  reports stragglers instead of hanging forever.
+  [`1dde05b`](https://github.com/saforem2/ezpz/commit/1dde05b) ·
+  [`7ab9fcf`](https://github.com/saforem2/ezpz/commit/7ab9fcf) ·
+  [`c0caa5b`](https://github.com/saforem2/ezpz/commit/c0caa5b).
+- **Smaller correctness fixes.** `cancel --dry-run` is honoured locally;
+  `launch_args` is rejected for existing scripts; tar-env normalizes only the
+  final archive suffix; `get_hf_datasets` actually returns its splits;
+  `llama3` imports; `run_bash_command` no longer goes through `shell=True`.
+
+The _What's next_ list below is stale on two points now: `--watch` shipped, and
+the IRI-output-path work landed as part of the `v0.38.x` hardening above.
+Still open: dynamic `--queue`/`--account` completions from the resources
+endpoint, a `doctor` resource/incident cross-check, and `status --mine`.
+
+If you tried the IRI path on `v0.34.x` and got an unreadable
+`/tmp/ezpz-iri.out` or a job named `ezpz`, upgrade — both are fixed, and
+`--backend iri` now tells you when it can't place the output instead of
+silently writing it somewhere you can't see.
+
+## What's next
 
 - **Richer completions.** Queue and project names come from the resources
   endpoint already; exposing them as dynamic shell completions for `--queue`/`-q`
   and `--account`/`-A` is a short step on top of the now-shipped
   [`ezpz completion`](https://ezpz.cool/cli/completion/) (`bash`/`zsh`/`fish`).
-
-- **Watch is now shipped.** `ezpz status --watch` (see above) covers the
-  `rich.live.Live` poll + transition log sketched in the original post:
-  [`ezpz status --watch`](https://ezpz.cool/cli/status/) · PR
-  [#289](https://github.com/saforem2/ezpz/pull/289).
-
-Longer-term, the incident feed wants to be surfaced in `ezpz doctor` ("Polaris
-is degraded, your next submit targets Polaris — queue on Aurora instead?"),
-and the job list wants a `--mine` that fills `--owner` from the token's
-identity so you do not have to remember your ALCF username in every invocation.
+- **`ezpz doctor` × incidents.** Cross-check the incident feed against the
+  target before submitting — "Polaris is degraded, your next submit targets
+  Polaris — queue on Aurora instead?"
+- **`ezpz status --mine`.** Fill `--owner` from the token's identity so you
+  don't have to remember your ALCF username in every invocation.
+- **Copper preflight.** Aurora/Sunspot-only today; a read-only preflight that
+  says why `--copper` won't work *before* burning a debug allocation would make
+  it safe to hand to more people.
 
 For now, the thing that matters is simple: from a laptop, from CI, from anywhere
 with a token, `ezpz submit` just works.
@@ -505,14 +572,19 @@ ezpz incidents --resource aurora
 ezpz completion bash                        # new: shell completions
 ```
 
-_All of this is in `ezpz` `v0.34.3` on `main`
-([`211c6e7`](https://github.com/saforem2/ezpz/commit/211c6e7),
-[`54c069f`](https://github.com/saforem2/ezpz/commit/54c069f) — `v0.34.3`).
+_All of this is in `ezpz` `v0.38.4` on `main`
+([`1e1aaa6`](https://github.com/saforem2/ezpz/commit/1e1aaa6); IRI hardening in
+[`8ee61ff`](https://github.com/saforem2/ezpz/commit/8ee61ff),
+[`5a524b1`](https://github.com/saforem2/ezpz/commit/5a524b1),
+[`6b77f69`](https://github.com/saforem2/ezpz/commit/6b77f69)).
+The original post shipped against `v0.34.3`; the 2026-11-03 update against
+[`211c6e7`](https://github.com/saforem2/ezpz/commit/211c6e7) /
+[`54c069f`](https://github.com/saforem2/ezpz/commit/54c069f).
 Earlier IRI surface: `v0.32` at
 [`a87a828`](https://github.com/saforem2/ezpz/commit/a87a828),
 [`a324f7f`](https://github.com/saforem2/ezpz/commit/a324f7f),
 [`0bdc270`](https://github.com/saforem2/ezpz/commit/0bdc270).
-Docs: [Remote submission](https://ezpz.cool/guides/remote-submission.md) ·
+Docs: [Remote submission](https://ezpz.cool/guides/remote-submission/) ·
 [CLI index](https://ezpz.cool/cli/) · [status](https://ezpz.cool/cli/status/) ·
 [fetch](https://ezpz.cool/cli/fetch/) · [logs](https://ezpz.cool/cli/logs/) ·
 [completion](https://ezpz.cool/cli/completion/) · [profiler example](https://ezpz.cool/examples/profiler/).
