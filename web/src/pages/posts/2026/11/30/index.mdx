@@ -76,7 +76,7 @@ So the surface is not monotone in either knob independently: β6 likes width; at
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog-oom/tau_win.light.png" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>HMC tau / L2HMC tau as a function of beta, light theme, ε=0.05 baseline. Every trained run clears 1 at β = 5, 6 and 7 by an order of magnitude — but with HMC τ error bars of 200–1200, this ratio is a statement about how badly the old ε=0.2 chain was behaving, not a calibrated speedup. The original ε=0.2 ratios (1.6×–15.8× at β6; OOM1/OOM3 only at β7) are wrong and are not shown.</figcaption>
+    <figcaption>HMC tau / L2HMC tau as a function of beta, light theme, ε=0.05 baseline. Every trained run sits above 1 at β = 5, 6 and 7 — but the HMC τ error bars are 200–1200, so this ratio reflects how badly the frozen ε=0.2 chains behaved, not a calibrated speedup. The original ε=0.2 ratios (1.6×–15.8× at β6; OOM1/OOM3 only at β7) are wrong and are not shown.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/tau_win.dark.png" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
@@ -124,7 +124,7 @@ Three separate failure modes, and the OOM ladder mostly chased the wrong one.
 
 1. **The loss breaks before the sampler does.** The mixed objective is smooth in `dq` but has a pole as `acc·dq² → 0`. Once the sampler gets cold, the gradient is dominated by the pole, not by physics. The acc-regularized variant doesn’t fix this; it just keeps the sampler warm enough to take Metropolis steps, and the steps are not in the right direction.
 2. **Capacity ≠ fidelity.** Every scaling step made β6/β7 τ noisier, not systematically better, and plaq bias never improved. If the objective is “match the target distribution,” the model has no gradient signal that says so except through accept/reject — which is exactly the signal the mixed loss destroys at low acceptance.
-3. **The win looks real but narrow — and its size was an artifact.** Every ladder member beats both the old (frozen) and the new (ε=0.05) nlf=4 HMC reference at β6 and β7; only the magnitude changed (1.6–15.8× before, 8–69× after) because the old β7 “HMC is good” number was a frozen chain, not a reference. At β ≤ 5 the gap reverses (HMC wins). Every win ships with plaquette bias I cannot anneal away.
+3. **The win looks real but narrow — and its size was an artifact.** Every ladder member beats both the old (frozen) and the new (ε=0.05) nlf=4 HMC reference at β6 and β7; only the magnitude changed (1.6–15.8× before; 3.9–69× across β≥5 with the ε=0.05 reference) because the old β7 “HMC is good” number was a frozen chain, not a reference. At β ≤ 5 the gap reverses (HMC wins). Every win ships with plaquette bias I cannot anneal away.
 
 ## What I would do next
 
