@@ -151,8 +151,8 @@
     width: 100%;
 }
 
-.figure-wide > :is(img, picture),
-.figure-wide img {
+.figure-wide > :is(img, picture, svg),
+.figure-wide :is(img, svg) {
     width: 100%;
     max-width: 100%;
     height: auto;
