@@ -207,6 +207,24 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ['constant.other.option', 'constant.other.option.dash.shell'],
             '#9A77CF',
         ],
+        // --- base-role overrides (moved out of nvim-light-role.json so
+        // that file stays byte-identical to the upstream Lush export) ---
+        // markdown / markup literals and fenced code
+        [['string', 'markup.fenced_code', 'markup.inline'], '#05A551'],
+        [
+            [
+                'entity.name.tag',
+                'string.quoted',
+                'string.regexp',
+                'string.interpolated',
+                'string.template',
+                'string.unquoted.plain.out.yaml',
+                'keyword.other.template',
+            ],
+            '#05A551',
+        ],
+        // markdown links + markdown metadata delimiters
+        [['markup.underline.link', 'punctuation.definition.metadata.markdown'], '#FF5722'],
     ],
 })
 
