@@ -192,10 +192,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#EC407A',
         ],
-        // @function.builtin — #1da912
+        // @function.builtin — pink, in line with the call-site pink
+        // (#ec407a) rather than the old string-green.
         [
             ['support.function.builtin', 'support.function.builtin.python'],
-            '#1DA912',
+            '#FF4081',
         ],
         // @attribute / decorators — Attribute #9a77cf
         [['entity.other.attribute-name', 'meta.function.decorator'], '#9A77CF'],
