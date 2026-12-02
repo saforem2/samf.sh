@@ -19,6 +19,10 @@ interface Props {
     // decks that follow an outside template (frontmatter `theme: doe`). The
     // picker still works for the session; the pin returns on reload.
     deckTheme?: string
+    // A slide deck. Body/code fonts default to IBM Plex (Sans/Mono) instead
+    // of mIosevka; a stored explicit pick still wins, and the on-screen
+    // picker can override for the session. Set by SlideLayout.
+    deck?: boolean
 }
 
 const {
@@ -29,6 +33,7 @@ const {
     publishedTime,
     preloadCodeFont = true,
     deckTheme,
+    deck = false,
 } = Astro.props as Props
 const pageDescription = description || "Sam Foreman's Personal Website"
 const pageTitle = title || 'Sam Foreman'
@@ -56,11 +61,16 @@ const resolvedOgType = ogType ?? 'website'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import '@fontsource/ibm-plex-sans/latin-400.css'
+import '@fontsource/ibm-plex-sans/latin-600.css'
 import '@fontsource/ibm-plex-sans/latin-700.css'
 import '@fontsource/ibm-plex-sans/latin-400-italic.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-600.css'
 import '@fontsource/ibm-plex-mono/latin-700.css'
 import '@fontsource/ibm-plex-mono/latin-400-italic.css'
+import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url'
+import plexSans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url'
+import plexMono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url'
 const fontFaceCss = [
     'miosevka-qp/miosevka-qp.css',
     'miosevka-term/miosevka-term.css',
@@ -81,7 +91,8 @@ const fontFaceCss = [
 <html
     lang="en"
     data-webtui-theme={deckTheme ?? 'custom-light'}
-    data-deck-theme={deckTheme}>
+    data-deck-theme={deckTheme}
+    data-deck={deck ? '' : undefined}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -196,6 +207,12 @@ const fontFaceCss = [
             // visitors only have 'mono-font' stored; 'code-font' defaults to
             // term, matching the old QP-body behavior. See the two-axis CSS in
             // global.css.
+            // Decks (SlideLayout) default to IBM Plex Sans / IBM Plex Mono
+            // instead — presentation type needs weight and aperture, not
+            // quasi-proportional frugality. A stored pick still wins.
+            const isDeck = document.documentElement.hasAttribute('data-deck')
+            const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'miosevka-qp'
+            const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'miosevka-term'
             // One-time migration: the picker this replaced persisted
             // its miosevka-qp fallback on load, so a stored
             // 'miosevka-qp' from before the explicit-pick marker
@@ -205,13 +222,14 @@ const fontFaceCss = [
             // pickers write the marker on an explicit pick). Any other
             // stored value could only ever come from a real pick.
             if (
+                !isDeck &&
                 localStorage.getItem('mono-font') === 'miosevka-qp' &&
                 localStorage.getItem('mono-font-explicit') === null
             ) {
                 localStorage.removeItem('mono-font')
             }
             const storedBodyFont =
-                localStorage.getItem('mono-font') ?? 'miosevka-qp'
+                localStorage.getItem('mono-font') ?? defaultBodyFont
             document.documentElement.setAttribute(
                 'data-mono-font',
                 storedBodyFont,
@@ -224,7 +242,7 @@ const fontFaceCss = [
                 document.documentElement.setAttribute('data-font-default', '')
             }
             const storedCodeFont =
-                localStorage.getItem('code-font') ?? 'miosevka-term'
+                localStorage.getItem('code-font') ?? defaultCodeFont
             document.documentElement.setAttribute(
                 'data-code-font',
                 storedCodeFont,
@@ -253,7 +271,7 @@ const fontFaceCss = [
                 localStorage.removeItem('mono-font-explicit')
                 document.documentElement.setAttribute(
                     'data-mono-font',
-                    'miosevka-qp',
+                    isDeck ? 'ibm-plex-sans' : 'miosevka-qp',
                 )
                 document.documentElement.setAttribute('data-font-default', '')
             }).observe(document.documentElement, {
@@ -290,14 +308,22 @@ const fontFaceCss = [
                         html.setAttribute('data-mono-font', v)
                         html.removeAttribute('data-font-default')
                     } else {
-                        html.setAttribute('data-mono-font', 'miosevka-qp')
+                        html.setAttribute(
+                            'data-mono-font',
+                            document.documentElement.hasAttribute('data-deck')
+                                ? 'ibm-plex-sans'
+                                : 'miosevka-qp',
+                        )
                         html.setAttribute('data-font-default', '')
                     }
                 }
                 if (e.key === 'code-font' || e.key === null) {
                     html.setAttribute(
                         'data-code-font',
-                        (e.key === null ? null : e.newValue) ?? 'miosevka-term',
+                        (e.key === null ? null : e.newValue) ??
+                            (document.documentElement.hasAttribute('data-deck')
+                                ? 'ibm-plex-mono'
+                                : 'miosevka-term'),
                     )
                 }
             })
@@ -373,16 +399,46 @@ const fontFaceCss = [
              (code blocks, via the [data-mono-font='miosevka-qp']
              override in global.css). Preload the Regular weight of
              each so first paint doesn't FOUT through Iosevka or a
-             system fallback. -->
-        <link
-            rel="preload"
-            href="/fonts/miosevka-qp/MIosevkaQp-Regular.woff2"
-            as="font"
-            type="font/woff2"
-            crossorigin
-        />
+             system fallback. Decks default to IBM Plex instead — preload
+             those faces instead. -->
         {
-            preloadCodeFont && (
+            deck ? (
+                <>
+                    <link
+                        rel="preload"
+                        href={plexSans400}
+                        as="font"
+                        type="font/woff2"
+                        crossorigin
+                    />
+                    <link
+                        rel="preload"
+                        href={plexSans700}
+                        as="font"
+                        type="font/woff2"
+                        crossorigin
+                    />
+                    <link
+                        rel="preload"
+                        href={plexMono400}
+                        as="font"
+                        type="font/woff2"
+                        crossorigin
+                    />
+                </>
+            ) : (
+                <link
+                    rel="preload"
+                    href="/fonts/miosevka-qp/MIosevkaQp-Regular.woff2"
+                    as="font"
+                    type="font/woff2"
+                    crossorigin
+                />
+            )
+        }
+
+        {
+            !deck && preloadCodeFont && (
                 <link
                     rel="preload"
                     href="/fonts/miosevka-term/MIosevkaTerm-Regular.woff2"
@@ -394,9 +450,8 @@ const fontFaceCss = [
         }
         {
             /* Italics are used by figcaptions/blockquotes and by the
-               comment spans in fenced code, so this face is requested on
-               first paint — preload it alongside Regular. */
-            preloadCodeFont && (
+               comment spans in fenced code; preload alongside Regular. */
+            !deck && preloadCodeFont && (
                 <link
                     rel="preload"
                     href="/fonts/miosevka-term/MIosevkaTerm-Italic.woff2"
