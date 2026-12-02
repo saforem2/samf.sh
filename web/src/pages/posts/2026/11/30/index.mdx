@@ -15,16 +15,14 @@ description: 'Full report of the LeapfrogLayers reproduction: 8x8 capacity ladde
 
 **Eval statistics, 12/12 seeds (128 chains × 450 recorded steps, `eval_data.h5`):**
 
-| quantity | L2HMC (12 seeds) | HMC arm of the same runs |
-|---|---|---|
-| plaquette | 0.9122–0.9123 (all seeds) | 0.9123–0.9124 |
-| acceptance | 0.82–0.90 | — |
-| ⟨Q²⟩ | 1.13–1.29 (mean ≈ 1.22) | 1.18–1.34 (mean ≈ 1.25) |
-| ⟨\|Q\|⟩ | 0.78–0.85 | 0.79–0.87 |
-| integer-Q jump rate | ~0.048 / step (~22 jumps/chain/450 steps) | ~0.025 / step (~11/chain) |
-| τ(Q) at this trajectory length | **not measurable** — 450 steps is far too short; initial-positive Σ2ρ on the raw intQ trace returns ≈ 0 for most chains by construction | same caveat |
-| P(Q=0) | 0.34–0.38 | — |
-| Q range | [−4,4], one seed [−5,4]/[−4,5] | [−5,5] |
+- **Plaquette** — L2HMC 0.9122–0.9123 (all seeds); HMC 0.9123–0.9124
+- **Acceptance** — L2HMC 0.82–0.90; HMC not applicable
+- **⟨Q²⟩** — L2HMC 1.13–1.29 (mean ≈ 1.22); HMC 1.18–1.34 (mean ≈ 1.25)
+- **⟨|Q|⟩** — L2HMC 0.78–0.85; HMC 0.79–0.87
+- **Integer-Q jump rate** — L2HMC ~0.048 / step (~22 jumps/chain/450 steps); HMC ~0.025 / step (~11/chain)
+- **τ(Q) at this trajectory length** — **not measurable** either way; 450 steps is far too short — the initial-positive Σ2ρ on the raw intQ trace returns ≈ 0 for most chains by construction
+- **P(Q=0)** — L2HMC 0.34–0.38
+- **Q range** — L2HMC [−4,4], one seed [−5,4]/[−4,5]; HMC [−5,5]
 
 Every seed produces chains that leave the sector they started in, at a higher per-step jump rate than the matched HMC arm (≈2×). That is a statement about *this* protocol (hot start + 100 HMC steps of warmup, 450 recorded steps), not about cold-start tunneling. Nothing here shows the frozen-ensemble failure mode either — but the upstream protocol is not designed to see it. Treat the table as: the eval recipe reproduces, across twelve seeds, and it does not reproduce a freeze.
 
@@ -384,7 +382,7 @@ The sign never flips. This is not a seed artifact, an LR bug, or a bug in my pla
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog/qfreezing_hmc.light.svg" alt="HMC topological charge per beta, one horizontal lane per beta from beta=2 top to beta=7 bottom." />
-    <figcaption>HMC, one horizontal lane per β (β=2 top … β=7 bottom); the y axis is real Q_Z offset per lane, x is chain index. Same chain index as the L2HMC panel below. Numbers from an earlier eval do not match the current `metrics.json` (L2HMC β=5: τ=392 vs HMC 277 — L2HMC loses; β=6: τ=265 vs HMC 435 — 1.6× win). Treat panel shapes as indicative; quote τ from the tables, not from this figure.</figcaption>
+    <figcaption>HMC, one horizontal lane per β (β=2 top … β=7 bottom); y is Q_ℤ offset per lane, x is MCMC step for a single chain. Same lane layout as the L2HMC panel. Treat shapes as indicative — quote τ from the tables, not from this figure. The ε=0.2 baseline froze at β ≥ 5, so these lanes at β ≥ 5 are frozen-chain behavior, not a physical equilibrium.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog/qfreezing_hmc.dark.svg" alt="HMC topological charge per beta, one horizontal lane per beta, dark theme." />
@@ -401,48 +399,48 @@ The sign never flips. This is not a seed artifact, an LR bug, or a bug in my pla
 
 <figure class="figure-wide">
     <img src="/leapfrog/tunneling_vs_training.ambivalent.svg" alt="Acceptance and charge displacement during training, aggregated across 8 eras from beta=1.5." />
-    <figcaption>Fig. 2 — Acceptance and charge displacement during training (epochs aggregated across 8 eras from β=1.5). OOM: 8×500=4000 epochs for β=4–7 (vs 4×300=1200 before). Only β=6 shows a win (1.6×, marginal).</figcaption>
+    <figcaption>Acceptance and charge displacement during training (epochs aggregated across 8 eras from β=1.5). OOM: 8×500=4000 epochs for β=4–7 (vs 4×300=1200 before). Only β=6 shows a win (1.6×, marginal).</figcaption>
 </figure>
 
 HMC, 8×8 vs 16×16 — τ_int and ⟨|ΔQ|⟩ vs β (2000 steps, vs 5000 on 8×8, so not the same run length):
 
 <figure class="figure-wide">
     <img src="/leapfrog/volume_comparison.ambivalent.svg" alt="HMC tau and tunneling vs beta, 8x8 vs 16x16." />
-    <figcaption>Fig. 3 — Volume scaling (HMC). τ rises with β on both lattices at low β; at β=6 the 16×16 chain tunnels <em>more</em> than the 8×8, so the "freezing steepens with volume" reading does not hold here.</figcaption>
+    <figcaption>Volume scaling (HMC). τ rises with β on both lattices at low β; at β=6 the 16×16 chain tunnels <em>more</em> than the 8×8, so the "freezing steepens with volume" reading does not hold here.</figcaption>
 </figure>
 
-<figure class="figure-wide light-content">
+<figure class="figure-wide">
     <img src="/leapfrog/hmc_tau_and_tunneling.ambivalent.svg" alt="HMC tau_int and tunneling vs beta, split by N_LF." />
-    <figcaption>Fig. 4 — τ_int(sin Q_ℝ) (log scale, left) and ⟨|ΔQ|⟩ (right) vs β, by N_LF. Both show exponential β dependence. Single-theme figure.</figcaption>
+    <figcaption>τ_int(sin Q) (log scale, left) and ⟨|ΔQ|⟩ (right) vs β, by N_LF. Both fall steeply with β; panels share the β axis. Single-theme (readable on light and dark).</figcaption>
 </figure>
 
-τ_int vs N_LF, faceted by β — the paper's Fig. 6 trend, HMC only:
+τ_int vs N_LF, one line per β — the paper's trajectory-length scaling, HMC only:
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog/hmc_tau_vs_beta.light.svg" alt="HMC tau_int vs beta for NLF=4." />
-    <figcaption>Fig. 5 — HMC τ_int vs β for N_LF=4, light theme. No trained-model overlay — L2HMC τ at these settings is not better than HMC (see the L2HMC section below); the dashed paper idealization is omitted deliberately.</figcaption>
+    <figcaption>HMC τ_int vs β for N_LF=4, light theme. No trained-model overlay — L2HMC τ at these settings is not better than HMC (see the L2HMC section below); the dashed paper idealization is omitted deliberately.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog/hmc_tau_vs_beta.dark.svg" alt="HMC tau_int vs beta for NLF=4, dark theme." />
-    <figcaption>Fig. 5 — same, dark theme.</figcaption>
+    <figcaption>same, dark theme.</figcaption>
 </figure>
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog/tint.light.svg" alt="tau_int vs number of leapfrog steps, faceted by beta." />
-    <figcaption>Fig. 6 — τ_int vs N_LF, faceted by β 3/4/5/6. Longer trajectories reduce τ_int at every β.</figcaption>
+    <figcaption>τ_int vs N_LF, one line per β (2–7). Longer trajectories reduce τ_int at β ≤ 4; β = 5–7 are flat within error bars — the frozen regime does not yield to more leapfrog steps.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog/tint.dark.svg" alt="tau_int vs number of leapfrog steps, dark theme." />
-    <figcaption>Fig. 6 — same, dark theme.</figcaption>
+    <figcaption>same, dark theme.</figcaption>
 </figure>
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog/plaq_vs_lf.light.svg" alt="HMC plaquette vs leapfrog step count, one line per beta." />
-    <figcaption>Fig. 7 — Plaquette vs leapfrog trajectory length N_LF (mean over chains), one line per β. Flat by construction — HMC has no trained mid-trajectory correction; this is the control the L2HMC curve is compared against. Horizontal guides are the exact I₁/I₀ at each β.</figcaption>
+    <figcaption>Plaquette vs leapfrog trajectory length N_LF, mean over chains, one line per β. Flat by construction — HMC has no trained mid-trajectory correction. This is the control the L2HMC curve would be compared against. Exact I₁/I₀ values are tabulated in the HMC baseline section above, not drawn here.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog/plaq_vs_lf.dark.svg" alt="HMC plaquette vs leapfrog step count, dark theme." />
-    <figcaption>Fig. 7 — same, dark theme.</figcaption>
+    <figcaption>same, dark theme.</figcaption>
 </figure>
 
 ## The 16×16 runs
@@ -740,26 +738,26 @@ Green-light reading of that table: wins at β=5–7 for the wide/slow-annealed r
 
 <figure class="figure-wide">
     <img src="/leapfrog/training_curves.ambivalent.svg" alt="Per-beta learning curves aggregated across 8 eras from beta=1.5." />
-    <figcaption>Fig. 8 — Training curves: loss / acceptance / |ΔQ| per era. Per-beta learning curves aggregated across 8 eras from β=1.5. Vertical dotted lines are era boundaries (each 500 epochs for β=4–7 canonical runs; the 16/20-era slow-anneal variants are separate runs, not this figure). Dashed line marks the acc target 0.6; early eras start near HMC (acc≈1) and converge as the barrier grows.</figcaption>
+    <figcaption>Training curves: loss / acceptance / |ΔQ| per era. Per-beta learning curves aggregated across 8 eras from β=1.5. Vertical dotted lines are era boundaries (each 500 epochs for β=4–7 canonical runs; the 16/20-era slow-anneal variants are separate runs, not this figure). Dashed line marks the acc target 0.6; early eras start near HMC (acc≈1) and converge as the barrier grows.</figcaption>
 </figure>
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog/plaq_bias.light.svg" alt="Plaquette bias vs beta for HMC and L2HMC." />
-    <figcaption>Fig. 9 — |⟨plaq⟩ − I₁/I₀| per β for HMC (solid) vs L2HMC (dashed), light theme. Dotted horizontal = 1e−3 tolerance. High-β L2HMC bias tracks frozen HMC at β=7, confirming the barrier-limited regime.</figcaption>
+    <figcaption>|⟨plaq⟩ − I₁/I₀| per β for HMC (solid) vs L2HMC (dashed), light theme. Horizontal grey line = 1e−3 tolerance. At high β the L2HMC bias stays above it while HMC stays below — L2HMC is sampling the wrong ensemble.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog/plaq_bias.dark.svg" alt="Plaquette bias vs beta for HMC and L2HMC, dark theme." />
-    <figcaption>Fig. 9 — same, dark theme.</figcaption>
+    <figcaption>same, dark theme.</figcaption>
 </figure>
 
 <figure class="figure-wide">
     <img src="/leapfrog/arch_comparison.ambivalent.svg" alt="Plaquette bias and tunneling for 32x32 vs 64x64 networks." />
-    <figcaption>Fig. 10 — Architecture comparison: 32×32 (4000 epochs) vs 64×64 (8000 epochs) at β=4, 6, 7. Wider net does not rescue high-β freezing either: β=7 bias 0.30 in the canonical 4k-epoch 32×32 run (plaq 0.62) vs 0.010 in OOM1 (64×64, 8k epochs, plaq 0.915 vs 0.9255 exact). Note: the OOM1 64×64/8k-epoch result is the wide-net run, not a separate slow-anneal run — both labels have been applied to it in earlier drafts. The dedicated slow-anneal runs (Fig. 11) did not reproduce it.</figcaption>
+    <figcaption>Architecture comparison: 32×32 (4000 epochs) vs 64×64 (8000 epochs) at β=4, 6, 7. Wider net does not rescue high-β freezing either: β=7 bias 0.30 in the canonical 4k-epoch 32×32 run (plaq 0.62) vs 0.010 in OOM1 (64×64, 8k epochs, plaq 0.915 vs 0.9255 exact). Note: the OOM1 64×64/8k-epoch result is the wide-net run, not a separate slow-anneal run — both labels have been applied to it in earlier drafts. The dedicated slow-anneal runs did not reproduce it.</figcaption>
 </figure>
 
 <figure class="figure-wide">
     <img src="/leapfrog/annealing_schedule.ambivalent.svg" alt="Beta vs training step, fast 8-era 1.5 to 7 versus slow 16/20-era 0.5 to 7." />
-    <figcaption>Fig. 11 — Annealing schedule: fast (8 eras 1.5→7) vs slow (16/20-era 0.5→7), schedules only, not retraining curves. Outcomes (`outputs/slow_anneal/`): the 20-era 0.5→7 run collapsed (plaq 0.140, acc 0.078). The 16-era run produced plaq 0.920 / acc 0.673, τ_int=176±295 — statistically indistinguishable from the canonical 8-era run (plaq 0.9202, acc 0.673, τ=176±295; identical metrics), so there is no evidence the slow schedule helped. Neither beats HMC at β=7 (HMC τ=35).</figcaption>
+    <figcaption>Annealing schedule: fast (8 eras 1.5→7) vs slow (16/20-era 0.5→7), schedules only, not retraining curves. Outcomes (`outputs/slow_anneal/`): the 20-era 0.5→7 run collapsed (plaq 0.140, acc 0.078). The 16-era run produced plaq 0.920 / acc 0.673, τ_int=176±295 — statistically indistinguishable from the canonical 8-era run (plaq 0.9202, acc 0.673, τ=176±295; identical metrics), so there is no evidence the slow schedule helped. Neither beats HMC at β=7 (HMC τ=35).</figcaption>
 </figure>
 
 ## Why I think this happened
@@ -880,13 +878,11 @@ This post is the writeup of record for the campaign. The standalone HTML report 
 
 ## Assessment
 
-| Claim | Verdict |
-|---|---|
-| Plaquette exact | ✅ reproduced to 10⁻³ |
-| Charge freezing / tunneling collapse | ✅ reproduced (0.45→0.0008) |
-| τ_int scaling with β (HMC) | ✅ reproduced in sign, but β≥5 numbers were frozen-chain artifacts (ε=0.2). With ε=0.05: τ(N_LF=10) = 545 / 1351 / 1203 at β=5/6/7 (16×16: 529 / 919 / 856). The “dip at β=7” is gone. |
-| τ_int vs N_LF | ⚠️ partial — HMC scaling reproduced; trained-model sweep not completed to the paper’s N_LF values; HMC-only scaling holds on 8×8 (Fig. 6) |
-| L2HMC beats HMC on τ_int | ⚠️ **not reproduced** — the paper-faithful 16×16 run (β 0→6, N_LF=20, 24 eras) loses to ε=0.05 HMC (τ 506 vs 919/628) at half the acceptance; τ_int wins are inconsistent across capacity/budget. OOM ladder (128×128/256×256, OOM2–OOM6): best β=6 τ=44.9 (OOM6, 80k ep) and β=7 τ=14.8 (OOM3, 80k ep), but OOM4 (more capacity, 40k) is worse than OOM3 at both β (147 / 101). Canonical 8×8 4k-epoch runs: β=6 only, 1.6×. Plaquette bias is β-independent ≈ 0.004–0.014 across OOM1–OOM6 (canonical 8×8: 0.0003–0.032); it never reaches the 0.005 target consistently at β≥2. Capacity and epochs stop helping once plaq bias, not tunneling, binds. |
+- **Plaquette exact** — ✅ reproduced to 10⁻³
+- **Charge freezing / tunneling collapse** — ✅ reproduced (0.45→0.0008)
+- **τ_int scaling with β (HMC)** — ✅ reproduced in sign, but β≥5 numbers were frozen-chain artifacts (ε=0.2). With ε=0.05: τ(N_LF=10) = 545 / 1351 / 1203 at β=5/6/7 (16×16: 529 / 919 / 856). The “dip at β=7” is gone.
+- **τ_int vs N_LF** — ⚠️ partial — HMC scaling reproduced; trained-model sweep not completed to the paper’s N_LF values; see the τ_int vs N_LF chart
+- **L2HMC beats HMC on τ_int** — ⚠️ **not reproduced** — the paper-faithful 16×16 run (β 0→6, N_LF=20, 24 eras) loses to ε=0.05 HMC (τ 506 vs 919/628) at half the acceptance; τ_int wins are inconsistent across capacity/budget. OOM ladder (128×128/256×256, OOM2–OOM6): best β=6 τ=44.9 (OOM6, 80k ep) and β=7 τ=14.8 (OOM3, 80k ep), but OOM4 (more capacity, 40k) is worse than OOM3 at both β (147 / 101). Canonical 8×8 4k-epoch runs: β=6 only, 1.6×. Plaquette bias is β-independent ≈ 0.004–0.014 across OOM1–OOM6 (canonical 8×8: 0.0003–0.032); it never reaches the 0.005 target consistently at β≥2. Capacity and epochs stop helping once plaq bias, not tunneling, binds.
 
 **Overall:** HMC physics and the HMC baseline reproduce. The L2HMC training pipeline is correct (loss, annealing, NCP+FB dynamics), but the paper’s headline claim — trained model beating HMC across β 2 through 7 — is **not reproduced**. The paper-faithful 16×16 β=0→6 slow-anneal run (job 12485945, nlf=20, 24 eras, 128×128 hidden) **finished and does not beat HMC**: τ_int 506±294 vs HMC ε=0.05 919/628 (N_LF=10/20), acc 0.63 vs 0.93/0.93, plaq bias −0.0013. In our runs L2HMC only wins at β≥5, and only with wide/slow-annealed networks (64×64, 8–16k epochs). The canonical 16×16, 4-layer, 10-era configuration from `l2hmc-qcd/conf/experiment/beta6-16x16.yaml` has now been run — see the 2026-12-02 update at the top of this post; it lands the plaquette on exact across twelve seeds but says nothing about cold-start tunneling. 16×16 HMC baseline completed (`outputs/repro16/hmc.h5`, 2000 steps × 16 chains, β=2–7 × N_LF∈{4,5,10,20}): τ_int(N_LF=4) = 13.4 / 54.2 / 218 / 340 / 169 / 115 at β=2..7 — the volume dependence is not monotone (τ ratios 16²/8² ≈ 1.2–2.0 at β=2,4 but 0.09–0.78 at β=6; see the 16×16 cross-check section). β=6–7 acceptance is 0.065 / 0.045, so those τ values carry very large error bars.
 
