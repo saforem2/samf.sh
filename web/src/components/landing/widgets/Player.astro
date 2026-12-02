@@ -439,6 +439,9 @@
     .history-section {
         overflow: hidden;
         min-height: 0;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
     }
 
     #stats-widget {
@@ -450,12 +453,13 @@
         overflow-x: hidden;
         overflow-y: auto;
         min-height: 0;
+        flex: 1 1 auto;
         scrollbar-width: thin;
         scrollbar-color: var(--foreground2) transparent;
         scrollbar-gutter: stable;
     }
     #playing {
-        --box-border-color: var(--background2);
+        --box-border-color: var(--background1);
         color: var(--widget-accent, var(--red));
         line-height: 1.2;
         gap: 0;
@@ -474,7 +478,7 @@
         background-color: oklch(from var(--red) l c h / 0.15);
         color: var(--red);
         text-decoration: none;
-        font-weight: 600;
+        font-weight: inherit;
 
         &:hover {
             background-color: oklch(from var(--red) l c h / 0.25);
@@ -493,7 +497,6 @@
         );
         a {
             color: var(--color);
-            font-weight: bold;
         }
     }
 

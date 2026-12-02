@@ -280,8 +280,9 @@
            independent of the body font. Overridden by [data-code-font]. */
         --code-font-family:
             var(--font-stack-miosevka-term), 'Symbols Nerd Font';
-        /* The site's body text follows the reader's browser font size. */
-        --font-size: 1rem;
+        /* Body type: back to the default 16px. Absolute px so
+           descendants using this token don't double-apply the rem bump. */
+        --font-size: 16px;
         /* --line-height: 1.5; */
         --line-height: initial;
         --font-family-sans-serif: var(--font-family);
@@ -457,24 +458,6 @@
            reads as a physical cap rather than a flat outline. */
         box-shadow: 0 1px 0 0
             color-mix(in srgb, var(--background0), var(--foreground0) 22%);
-    }
-
-    /* External link indicator: a small ↗ glyph after any anchor that
-       targets _blank, signaling "this leaves the site". Scoped to
-       links inside prose so navbar/widget chips don't get tagged.
-       Suppressed when the anchor wraps an image (chip/badge links) or
-       resolves to nothing (heading-anchor, footnote refs, etc.). */
-    :is(p, blockquote, li, [is-~='typography-block'])
-        a[target='_blank']:not(.heading-anchor):not([data-footnote-ref]):not(
-            [data-footnote-backref]
-        ):not(:has(img))::after {
-        content: ' ↗';
-        font-size: 0.8em;
-        opacity: 0.7;
-        margin-inline-start: 0.15ch;
-        text-decoration: none;
-        display: inline-block;
-        vertical-align: baseline;
     }
 
     /* Headings carry NO hover/focus/active background of their own. They each
@@ -1268,9 +1251,9 @@
 
 @media (max-width: 480px) {
     :root {
-        /* Same value as the desktop root now, but kept as its own declaration
-           so a future mobile-only tweak has somewhere to go. */
-        --font-size: 1rem;
+        /* Kept in sync with the desktop value; left separate so a
+           mobile-only tweak has somewhere to go. */
+        --font-size: 16px;
     }
 
     body,
@@ -1403,18 +1386,24 @@ html[data-webtui-theme='catppuccin-latte'] .dark-content {
 /* Code blocks carry no fill (see pre.astro-code below); they are bounded by
    a language-tinted border instead. This rule used to repaint the panel with
    !important, which beat that. */
-html[data-webtui-theme='custom-light'] .astro-code,
 html[data-webtui-theme='doe'] .astro-code,
 html[data-webtui-theme='alcf'] .astro-code {
     --pre-background: transparent;
     background-color: transparent !important;
+}
+/* custom-light: the block sits on a pure-white card (same white as the page
+   and the shiki canvas), so code reads on one uniform surface. The border
+   is still what carries the frame. */
+html[data-webtui-theme='custom-light'] .astro-code {
+    --pre-background: var(--background0);
+    background-color: var(--background0) !important;
 }
 /* Don't paint span-level backgrounds — let the pre's background show
    through uniformly, including the top/bottom padding band. */
 html[data-webtui-theme='custom-light'] .astro-code span:not(.line),
 html[data-webtui-theme='doe'] .astro-code span:not(.line),
 html[data-webtui-theme='alcf'] .astro-code span:not(.line) {
-    --pre-background: oklch(from var(--code-bg, #f8f8f8) l c h);
+    --pre-background: transparent;
     background-color: transparent !important;
 }
 
@@ -1429,6 +1418,12 @@ html[data-webtui-theme='alcf'] .astro-code span[style*='#C2C3C5'] {
 html[data-webtui-theme='doe'] .astro-code span[style*='#FF9800'],
 html[data-webtui-theme='alcf'] .astro-code span[style*='#FF9800'] {
     color: #ff5722 !important;
+}
+
+html[data-webtui-theme='custom-light']
+    .astro-code
+    span:not(.line):not([class*='ansi-']) {
+    font-style: var(--shiki-custom-light-font-style, inherit) !important;
 }
 
 html[data-webtui-theme='custom-dark']
@@ -1842,7 +1837,8 @@ pre.astro-code {
        and are unaffected. */
     margin-block: 0.5lh 1lh;
     align-self: start;
-    /* No fill: the block is defined by its border, not a tinted panel.
+    /* No fill by default (custom-light fills #FFFFFF, see the rule above).
+       The block is defined by its border, not a tinted panel.
        --pre-background is the token every other rule reads (webtui's base
        pre, the per-theme overrides at ~1322, the gradient that fakes the
        padding band), so blanking it here turns them all off at once instead
@@ -3584,5 +3580,96 @@ html[data-webtui-theme='catppuccin-latte'] {
     }
     html {
         scroll-behavior: auto !important;
+    }
+}
+
+/* ── Overflow marquee for single-line clipped text ───────────────────
+   Opt-in via `.clip[data-clip] > .clip-inner`. The outer element keeps
+   `white-space: nowrap; overflow: hidden; text-overflow: ellipsis`, so the
+   resting state is unchanged. On hover/focus-within, JS sets --clip-dx to
+   the overflow distance; the inner span translates left by that amount,
+   hiding the head behind the (still-clipped) left edge and revealing the
+   tail. Movement is transform-only; the ellipsis is disabled while active. */
+.clip[data-clip] {
+    display: inline-block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+}
+.clip[data-clip] > .clip-inner {
+    display: inline-block;
+    white-space: nowrap;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+    opacity: 1;
+    /* Returning to rest: quick, no delay. Filter/opacity ride along so the
+       text sharpens as it settles back into place. */
+    transition:
+        transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
+        filter 220ms ease-out,
+        opacity 220ms ease-out;
+}
+.clip[data-clip].is-clippable {
+    text-overflow: clip;
+    cursor: default;
+}
+/* While sweeping, fade both edges so the text dissolves in/out of the
+   clip instead of hard-clipping at the boundary — reads as “de-focused"
+   rather than chopped. --clip-fade is the fade width, ~half an em-ish. */
+.clip[data-clip].is-clippable:is(:hover, :focus-within) {
+    text-overflow: clip;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black var(--clip-fade, 0.75em),
+        black calc(100% - var(--clip-fade, 0.75em)),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black var(--clip-fade, 0.75em),
+        black calc(100% - var(--clip-fade, 0.75em)),
+        transparent 100%
+    );
+}
+/* Pause briefly before the sweep so a passing glance doesn't trigger it.
+   Ease stays near-symmetric (no overshoot): the de-focus blur does the
+   "soft landing" work, so the text never has to travel past the edge. */
+.clip[data-clip].is-clippable:is(:hover, :focus-within) > .clip-inner {
+    transform: translate3d(var(--clip-dx, 0), 0, 0);
+    transition: transform var(--clip-duration, 1500ms)
+        cubic-bezier(0.33, 0, 0.2, 1);
+    transition-delay: 350ms;
+}
+/* While the text is actually travelling, blur it slightly and drop opacity.
+   This is the "de-focus" — the eye tracks motion without reading every
+   glyph, and the mask fades the clip edges so nothing pops. */
+.clip[data-clip].is-clippable.is-moving > .clip-inner {
+    filter: blur(0.6px);
+    opacity: 0.92;
+    transition:
+        transform var(--clip-duration, 1500ms) cubic-bezier(0.33, 0, 0.2, 1)
+            350ms,
+        filter 180ms ease-in,
+        opacity 180ms ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+    .clip[data-clip] > .clip-inner,
+    .clip[data-clip].is-clippable.is-moving > .clip-inner {
+        transition: none !important;
+        filter: none !important;
+        opacity: 1 !important;
+    }
+    .clip[data-clip].is-clippable:is(:hover, :focus-within) > .clip-inner {
+        /* No sweep; keep the ellipsis so the clipped state stays explicit. */
+        transform: none;
+    }
+    .clip[data-clip].is-clippable:is(:hover, :focus-within) {
+        text-overflow: ellipsis;
+        -webkit-mask-image: none;
+        mask-image: none;
     }
 }

@@ -392,12 +392,26 @@ const fontFaceCss = [
                 />
             )
         }
+        {
+            /* Italics are used by figcaptions/blockquotes and by the
+               comment spans in fenced code, so this face is requested on
+               first paint — preload it alongside Regular. */
+            preloadCodeFont && (
+                <link
+                    rel="preload"
+                    href="/fonts/miosevka-term/MIosevkaTerm-Italic.woff2"
+                    as="font"
+                    type="font/woff2"
+                    crossorigin
+                />
+            )
+        }
         <!-- All @font-face decls (default + alternate families) inlined at
              build time from public/fonts/*.css — see fontFaceCss in the
              frontmatter. Replaces 4 render-blocking <link rel=stylesheet>
              round-trips. The actual WOFF2 weights still fetch lazily (only
-             when an element resolves to a family), and the two defaults are
-             preloaded above. -->
+             when an element resolves to a family), and the default code
+             faces (Regular + Italic) are preloaded above. -->
         <style is:inline set:html={fontFaceCss}></style>
         <style is:inline>
             .mermaid svg {
@@ -413,6 +427,11 @@ const fontFaceCss = [
                 /* Breathing room above and below the figure so it doesn't
                    crowd the surrounding text. */
                 margin-block: 1lh;
+                /* Match the code blocks / tables: never wider than the
+                   structured measure, and on narrow columns never wider
+                   than the column itself. */
+                width: 100%;
+                max-width: min(var(--structured-measure), 100%);
             }
             /* On slides the slide-inner already provides the visual
                container, and the diagram is the dominant content of
@@ -422,6 +441,9 @@ const fontFaceCss = [
                 background-color: transparent;
                 border: none;
                 margin-block: 0;
+                /* Slides size diagrams to the slide; the prose measure
+                   cap must not shrink them. */
+                max-width: none;
             }
             .mermaid.mermaid-interactive:focus-visible {
                 outline: 0.125ch solid var(--accent, var(--blue));
@@ -575,16 +597,6 @@ const fontFaceCss = [
                 outline-offset: 0.125ch;
             }
         </style>
-        <!-- <link rel="preconnect" href="https://fonts.googleapis.com" /> -->
-        <!-- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> -->
-        <!-- <link -->
-        <!--     href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" -->
-        <!--     rel="stylesheet" -->
-        <!-- /> -->
-        <!-- <link -->
-        <!--     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..600;1,400..600&display=swap" -->
-        <!--     rel="stylesheet" -->
-        <!-- /> -->
         <script
             type="application/ld+json"
             set:html={JSON.stringify({
