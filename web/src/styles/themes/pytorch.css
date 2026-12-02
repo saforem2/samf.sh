@@ -102,13 +102,22 @@ html[data-webtui-theme='pytorch'] {
     --flamingo: var(--pt-panel-2);
 }
 
-/* Body face — same opt-in-default rule as doe/alcf. */
+/* Body face — same opt-in-default rule as doe/alcf. Decks pin IBM Plex
+   (Layout.astro sets data-deck); everywhere else keeps mIosevka. */
 html[data-webtui-theme='pytorch'][data-font-default] {
     --font-stack: var(--font-stack-miosevka-qp);
+}
+html[data-webtui-theme='pytorch'][data-font-default][data-deck] {
+    --font-stack: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI',
+        sans-serif;
 }
 
 html[data-webtui-theme='pytorch']:not([data-code-font]) {
     --code-font-family: var(--font-stack-miosevka-term), 'Symbols Nerd Font';
+}
+html[data-webtui-theme='pytorch']:not([data-code-font])[data-deck] {
+    --code-font-family:
+        'IBM Plex Mono', 'Symbols Nerd Font', ui-monospace, monospace;
 }
 
 /* Keep language colors, with enough contrast for projection. */

@@ -1073,12 +1073,16 @@ const codeFontOptions = {
             font,
         )
 
+    // Decks default to IBM Plex; the site stays on mIosevka.
+    const isDeck = document.documentElement.hasAttribute('data-deck')
+    const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'miosevka-qp'
+    const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'miosevka-term'
+
     // Themes whose stylesheet supplies a default body font under the
-    // [data-font-default] mark (themes/doe.css, themes/alcf.css).
-    // While one is live and no body font is stored, the theme font is
-    // what renders — no picker font is in effect, so the marking sync
-    // below leaves every chip unmarked instead of marking the fallback
-    // the attribute carries.
+    // [data-font-default] mark (themes/doe.css, themes/alcf.css, and the
+    // pytorch deck with data-deck). While one is live and no body font
+    // is stored, the theme font is what renders — no picker chip is
+    // marked.
     const themeDefaultActive = () =>
         document.documentElement.hasAttribute('data-font-default') &&
         ['doe', 'alcf'].includes(
@@ -1096,13 +1100,13 @@ const codeFontOptions = {
     const syncBodyFontMarks = () => {
         markBodyFontChips(
             localStorage.getItem('mono-font') ??
-                (themeDefaultActive() ? '' : 'miosevka-qp'),
+                (themeDefaultActive() ? '' : defaultBodyFont),
         )
     }
 
     const storedBodyFont = localStorage.getItem('mono-font')
-    setBodyFont(storedBodyFont ?? 'miosevka-qp', storedBodyFont !== null)
-    setCodeFont(localStorage.getItem('code-font') ?? 'miosevka-term')
+    setBodyFont(storedBodyFont ?? defaultBodyFont, storedBodyFont !== null)
+    setCodeFont(localStorage.getItem('code-font') ?? defaultCodeFont)
     syncBodyFontMarks()
     // Theme switches change which font renders when none is stored;
     // keep the marking truthful across them.
