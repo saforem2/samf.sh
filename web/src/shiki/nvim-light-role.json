@@ -160,16 +160,6 @@
     },
     {
       "scope": [
-        "string",
-        "markup.fenced_code",
-        "markup.inline"
-      ],
-      "settings": {
-        "foreground": "#FF5722"
-      }
-    },
-    {
-      "scope": [
         "comment",
         "string.quoted.docstring.multi"
       ],
@@ -213,12 +203,6 @@
       }
     },
     {
-      "scope": "variable.parameter.function",
-      "settings": {
-        "foreground": "#FF5722"
-      }
-    },
-    {
       "scope": [
         "support.function",
         "entity.name.type",
@@ -231,20 +215,6 @@
       ],
       "settings": {
         "foreground": "#ec407a"
-      }
-    },
-    {
-      "scope": [
-        "entity.name.tag",
-        "string.quoted",
-        "string.regexp",
-        "string.interpolated",
-        "string.template",
-        "string.unquoted.plain.out.yaml",
-        "keyword.other.template"
-      ],
-      "settings": {
-        "foreground": "#FF5722"
       }
     },
     {
@@ -290,15 +260,6 @@
       ],
       "settings": {
         "foreground": "#6a6a6a"
-      }
-    },
-    {
-      "scope": [
-        "markup.underline.link",
-        "punctuation.definition.metadata.markdown"
-      ],
-      "settings": {
-        "foreground": "#FF5722"
       }
     },
     {

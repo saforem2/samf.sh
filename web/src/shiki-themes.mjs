@@ -56,7 +56,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'punctuation.definition.string.begin',
                 'punctuation.definition.string.end',
             ],
-            '#1DA912',
+            '#FF5722',
         ],
         // @variable — Identifier-ish body text
         [['variable', 'variable.other.readwrite'], '#444444'],
@@ -73,7 +73,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'meta.function.parameters.python meta.indexed-name.python',
                 'meta.function.parameters.python meta.item-access.python',
             ],
-            '#EEA825',
+            '#FF5722',
         ],
         // function params: def f(<this>) — Lush @variable.parameter is #e05661
         [
@@ -83,7 +83,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#E05661',
         ],
-        // make sure def/class read as keywords (mauve), not type-amber
+        // make sure def/class read as keywords (mauve), not type-orange
         [
             [
                 'storage.type.function',
@@ -93,8 +93,8 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#9A77CF',
         ],
-        // @variable.builtin (self/this) — @variable.builtin is eeaa25 in Lush
-        [['variable.language'], '#EEA825'],
+        // @variable.builtin (self/this) — now theme orange
+        [['variable.language'], '#FF5722'],
         // numbers — @number; blue, matching the theme's module/def blue
         [
             [
@@ -111,9 +111,10 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
         [['constant.language', 'constant.language.python'], '#9A77CF'],
         [['constant.language.boolean', 'constant.language.null'], '#9A77CF'],
-        // strings — String (#1da912); @string interpolation stays orange-ish in editor,
-        // but keep the common path green so literals read as strings.
-        [['string'], '#1DA912'],
+        // strings — theme --green (#05a551) for the literal body; the
+        // quote/backtick delimiters stay theme orange via the
+        // punctuation.definition.string.* override above.
+        [['string'], '#05A551'],
         [
             [
                 'string.quoted',
@@ -121,9 +122,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'string.interpolated',
                 'storage.type.string.python',
             ],
-            '#FF5722',
+            '#05A551',
         ],
-        [['string.regexp', 'string.regexp.python'], '#1DA912'],
+        [['string.regexp', 'string.regexp.python'], '#05A551'],
         [
             ['string.unquoted.argument.shell', 'string.unquoted.argument'],
             '#6A6A6A',
@@ -144,9 +145,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#9A77CF',
         ],
-        // storage/types-as-keywords — Lush keyword.type is amber; keep types amber
-        [['storage.type', 'storage.modifier', 'keyword.type'], '#EEA825'],
-        // @type / annotations — Type #eea825
+        // storage/types-as-keywords — Type; theme orange instead of amber
+        [['storage.type', 'storage.modifier', 'keyword.type'], '#FF5722'],
+        // @type / annotations — Type; theme orange instead of warm amber
         [
             [
                 'entity.name.type',
@@ -155,7 +156,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.primitive',
                 'support.type.python',
             ],
-            '#EEA825',
+            '#FF5722',
         ],
         // @module — oklch(from #118dc3 l c h) ≡ #118dc3. Shiki's TextMate
         // pipeline rejects non-hex foregrounds, so the hex is used here;
@@ -192,10 +193,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#EC407A',
         ],
-        // @function.builtin — #1da912
+        // @function.builtin — pink, in line with the call-site pink
+        // (#ec407a) rather than the old string-green.
         [
             ['support.function.builtin', 'support.function.builtin.python'],
-            '#1DA912',
+            '#FF4081',
         ],
         // @attribute / decorators — Attribute #9a77cf
         [['entity.other.attribute-name', 'meta.function.decorator'], '#9A77CF'],
@@ -205,6 +207,24 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ['constant.other.option', 'constant.other.option.dash.shell'],
             '#9A77CF',
         ],
+        // --- base-role overrides (moved out of nvim-light-role.json so
+        // that file stays byte-identical to the upstream Lush export) ---
+        // markdown / markup literals and fenced code
+        [['string', 'markup.fenced_code', 'markup.inline'], '#05A551'],
+        [
+            [
+                'entity.name.tag',
+                'string.quoted',
+                'string.regexp',
+                'string.interpolated',
+                'string.template',
+                'string.unquoted.plain.out.yaml',
+                'keyword.other.template',
+            ],
+            '#05A551',
+        ],
+        // markdown links + markdown metadata delimiters
+        [['markup.underline.link', 'punctuation.definition.metadata.markdown'], '#FF5722'],
     ],
 })
 
