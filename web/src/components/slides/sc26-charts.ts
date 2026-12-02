@@ -133,6 +133,14 @@ function mount(
         : ''
     const postTrain = Boolean(sftPanel || grpoPanel)
     const task = tasks.indexOf(root.dataset.sc26Chart ?? '')
+    // Panels opt into a shared-x stack by setting data-x-axis="hide":
+    // they drop their x tick labels and axis title, and the panel below
+    // announces the shared scale instead. On narrow screens the panels
+    // stack full-width and each needs its own scale, so the opt-out is
+    // ignored below the same 700px breakpoint the CSS uses.
+    const narrowQuery = window.matchMedia('(max-width: 700px)')
+    const hideXAxis = () =>
+        root.dataset.xAxis === 'hide' && !narrowQuery.matches
     const compact = root.classList.contains('compact')
     // Resolve any CSS <color> (oklch(), color-mix(), vars, …) to an rgb() string
     // both canvas and chart.js's (hex/rgb/hsl-only) color parser accept: paint
@@ -605,9 +613,15 @@ function mount(
                     type: 'linear',
                     min: 0,
                     // Pin the axis so a fully-hidden loss chart (stage 0) doesn't collapse to 0-1.
-                    max: isLoss ? 8 : undefined,
+                    // Shared-x stacked grids pin both panels to one range so
+                    // the axes line up.
+                    max: isLoss ? 8 : optimizer ? 5 : undefined,
+                    ticks: hideXAxis()
+                        ? { ...axis.ticks, display: false }
+                        : axis.ticks,
                     title: {
                         ...axisTitle,
+                        display: hideXAxis() ? false : titleFits(),
                         text: postTrain
                             ? sftPanel
                                 ? 'global step'
@@ -944,10 +958,29 @@ function mount(
     placeLegendRef = placeLegend
 
     let lastWidth = frameWidth()
+    let lastHideX = hideXAxis()
     const resizeObserver = new ResizeObserver((entries) => {
         const width = entries[0]?.contentRect.width ?? frame.clientWidth
-        if (!width || Math.abs(width - lastWidth) < 24) return
+        if (!width) return
+        const hide = hideXAxis()
+        const crossed = hide !== lastHideX
+        if (Math.abs(width - lastWidth) < 24 && !crossed) return
         lastWidth = width
+        if (crossed) {
+            // Breakpoint crossed: toggle tick labels and the x axis title
+            // in place so the shared-axis stack degrades to per-panel axes
+            // (and back) without a remount.
+            const xAxis = chart.options.scales?.x
+            if (xAxis) {
+                xAxis.ticks = hide
+                    ? { ...axis.ticks, display: false }
+                    : axis.ticks
+                if (xAxis.title) {
+                    xAxis.title.display = hide ? false : titleFits()
+                }
+                lastHideX = hide
+            }
+        }
         applyFontSize(fontSizeFor(width, frameHeight()))
         chart.update('none')
         placeLegend()
