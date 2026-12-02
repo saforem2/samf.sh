@@ -103,12 +103,12 @@ First, is the lattice code right? HMC plaquette vs the analytic `I₁(β)/I₀(�
 
 | β | ⟨plaq⟩ HMC | exact | Δ | acc |
 |---|---|---|---|---|
-| 2 | 0.6975 | 0.6978 | +0.0003 | 0.82 |
-| 3 | 0.8100 | 0.8100 | 0.0000 | 0.78 |
-| 4 | 0.8628 | 0.8635 | −0.0007 | 0.65 |
-| 5 | 0.8925 | 0.8934 | −0.0009 | 0.46 (ε=0.05: acc 0.97, τ=545) |
-| 6 | 0.9113 | 0.9124 | −0.0011 | 0.35 (ε=0.05: acc 0.97, τ=1351) |
-| 7 | 0.9217 | 0.9255 | −0.0038 | 0.29 (ε=0.05: acc 0.97, τ=1203) |
+| 2 | 0.6975 | 0.6978 | <span class="cell-bar" style="--v: 0.08">+0.0003</span> | <span class="cell-bar" style="--v: 0.82">0.82</span> |
+| 3 | 0.8100 | 0.8100 | <span class="cell-bar" style="--v: 0.00">0.0000</span> | <span class="cell-bar" style="--v: 0.78">0.78</span> |
+| 4 | 0.8628 | 0.8635 | <span class="cell-bar" style="--v: 0.16">−0.0007</span> | <span class="cell-bar" style="--v: 0.65">0.65</span> |
+| 5 | 0.8925 | 0.8934 | <span class="cell-bar" style="--v: 0.21">−0.0009</span> | <span class="cell-bar" style="--v: 0.46">0.46 <span class="cell-note">ε=0.05: acc 0.97, τ=545</span></span> |
+| 6 | 0.9113 | 0.9124 | <span class="cell-bar" style="--v: 0.26">−0.0011</span> | <span class="cell-bar" style="--v: 0.35">0.35 <span class="cell-note">ε=0.05: acc 0.97, τ=1351</span></span> |
+| 7 | 0.9217 | 0.9255 | <span class="cell-bar" style="--v: 0.87">−0.0038</span> | <span class="cell-bar" style="--v: 0.29">0.29 <span class="cell-note">ε=0.05: acc 0.97, τ=1203</span></span> |
 
 Agreement to 1e-3 confirms the Wilson action, force and MH accept/reject are correct. Finite-volume caveat: `I₁/I₀` is the infinite-volume limit; an 8×8 lattice carries an O(1/V) correction. The residual ~0.001–0.004 at high β (e.g. 0.0038 at β=7) is seen by HMC with the same float32 code — float32 alone would be 7e-8 at plaq≈0.9 — so it is physics, not precision. **HMC is the truth serum:** HMC matching `I₁/I₀` to ~1e-3 already proves the lattice code correct; L2HMC vs HMC is the real bias check.
 
