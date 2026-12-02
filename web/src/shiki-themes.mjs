@@ -73,7 +73,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'meta.function.parameters.python meta.indexed-name.python',
                 'meta.function.parameters.python meta.item-access.python',
             ],
-            '#EEA825',
+            '#FF5722',
         ],
         // function params: def f(<this>) — Lush @variable.parameter is #e05661
         [
@@ -83,7 +83,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#E05661',
         ],
-        // make sure def/class read as keywords (mauve), not type-amber
+        // make sure def/class read as keywords (mauve), not type-orange
         [
             [
                 'storage.type.function',
@@ -93,8 +93,8 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#9A77CF',
         ],
-        // @variable.builtin (self/this) — @variable.builtin is eeaa25 in Lush
-        [['variable.language'], '#EEA825'],
+        // @variable.builtin (self/this) — now theme orange
+        [['variable.language'], '#FF5722'],
         // numbers — @number; blue, matching the theme's module/def blue
         [
             [
@@ -145,9 +145,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#9A77CF',
         ],
-        // storage/types-as-keywords — Lush keyword.type is amber; keep types amber
-        [['storage.type', 'storage.modifier', 'keyword.type'], '#EEA825'],
-        // @type / annotations — Type #eea825
+        // storage/types-as-keywords — Type; theme orange instead of amber
+        [['storage.type', 'storage.modifier', 'keyword.type'], '#FF5722'],
+        // @type / annotations — Type; theme orange instead of warm amber
         [
             [
                 'entity.name.type',
@@ -156,7 +156,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.primitive',
                 'support.type.python',
             ],
-            '#EEA825',
+            '#FF5722',
         ],
         // @module — oklch(from #118dc3 l c h) ≡ #118dc3. Shiki's TextMate
         // pipeline rejects non-hex foregrounds, so the hex is used here;
