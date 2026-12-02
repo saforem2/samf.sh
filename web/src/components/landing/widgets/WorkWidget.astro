@@ -148,9 +148,11 @@ const works = [
             works.map((w) => (
                 <a href={w.href} target="_blank" class="ww-item">
                     <span class="ww-year">{w.year}</span>
-                    <span class="ww-name">
-                        {w.title}
-                        {w.badge && <span class="ww-badge">{w.badge}</span>}
+                    <span class="ww-name clip" data-clip>
+                        <span class="clip-inner">
+                            {w.title}
+                            {w.badge && <span class="ww-badge">{w.badge}</span>}
+                        </span>
                     </span>
                 </a>
             ))
@@ -179,7 +181,6 @@ const works = [
         );
         a {
             color: var(--color);
-            font-weight: bold;
         }
     }
 
@@ -272,7 +273,7 @@ const works = [
        WCAG 24px tap-target minimum. Grow them only for coarse pointers so
        desktop keeps its dense TUI listing; center the content in the taller
        box. lh keeps the target scaling with the font. */
-    @media (pointer: coarse) {
+    @media (pointer: coarse) and (max-width: 1024px) {
         .ww-item {
             min-height: 2lh;
             padding-block: 0.22lh;
@@ -291,6 +292,7 @@ const works = [
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        display: inline-block;
     }
 
     .ww-badge {
@@ -302,5 +304,7 @@ const works = [
 
 <script>
     import { initWidgetAccentShuffle } from './shuffle-accents'
+    import { initOverflowMarquee } from '@/utils/overflow-marquee'
     initWidgetAccentShuffle()
+    initOverflowMarquee()
 </script>

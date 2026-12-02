@@ -23,7 +23,7 @@ const deckTheme = fm.theme
 const ogSlug = Astro.url.pathname.replace(/^\//, '').replace(/\/$/, '')
 ---
 
-<Layout {title} {description} {deckTheme} {ogSlug}>
+<Layout {title} {description} {deckTheme} {ogSlug} deck>
     <Presentation {title} {deckTheme}>
         <slot />
     </Presentation>

@@ -107,9 +107,11 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
 <style is:global>
     #widgets-grid {
         position: absolute;
-        top: 50vh;
+        /* Center in the area above the fixed vim statusline (1lh), not
+           the full viewport — otherwise the grid reads ~0.5lh low. */
+        top: calc((100vh - 1lh) / 2);
         left: 50%;
-        transform: translate(round(-50%, 1ch), round(-50%, 1lh));
+        transform: translate(-50%, -50%);
         display: grid;
         max-width: 150ch;
         max-height: 90vh;
@@ -656,33 +658,35 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
         overflow-y: auto;
         scrollbar-width: thin;
         scrollbar-color: var(--foreground2) transparent;
-        top: 50vh;
-        transform: translate(round(-50%, 1ch), round(-50%, 1lh));
+        top: calc((100vh - 1lh) / 2);
+        transform: translate(-50%, -50%);
 
         #intro-widget {
             grid-column: 1 / 6;
             grid-row: 2;
-            max-height: 15lh;
+            /* Cap widget heights at 60vh so a tall intro/player can't
+               overflow the grid vertically. */
+            max-height: min(13lh, 60vh);
         }
         #stats-widget {
             grid-column: 6 / 11;
             grid-row: 2;
-            max-height: 15lh;
+            max-height: min(13lh, 60vh);
         }
         .work-widget {
             grid-column: 1 / 5;
             grid-row: 3;
-            max-height: 15lh;
+            max-height: min(15lh, 66vh);
         }
         .posts-widget {
             grid-column: 5 / 8;
             grid-row: 3;
-            max-height: 15lh;
+            max-height: min(15lh, 66vh);
         }
         .talks-widget {
             grid-column: 8 / 11;
             grid-row: 3;
-            max-height: 15lh;
+            max-height: min(15lh, 66vh);
         }
 
         .cal-widget,
@@ -705,6 +709,11 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
             height: auto;
             margin-inline: auto;
             padding-block: 1.2lh 1lh;
+            /* Small trailing breathing room so the final (last.fm) card
+               isn't pinned flush to the viewport edge. Full scroll-snap
+               travel would need ~45vh of dead space; 20vh is enough to clear
+               the flush edge without leaving a huge blank tail. */
+            padding-block-end: 20vh;
             row-gap: 1.4lh;
             column-gap: 1ch;
 
@@ -715,7 +724,13 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
             .talks-widget {
                 grid-column: auto;
                 grid-row: auto;
-                max-height: none;
+                /* Same 66vh cap as desktop so long lists can't run the page. */
+                max-height: 66vh;
+                /* Keep the cards off the viewport edges on tablets where
+                   the stacked layout still runs near full width. */
+                max-width: calc(100% - 2ch);
+                margin-inline: auto;
+                width: 100%;
                 flex-shrink: 0;
                 /* Snap each widget into focus as the user scrolls
                    (restores the older multi-section home behavior).
@@ -753,11 +768,13 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
         }
     }
 
-    /* v17: Shrink to fit — remove max-height caps */
+    /* v17: Shrink to fit — remove max-height caps (desktop only; mobile keeps the 66vh cap) */
     #widgets-grid.intro-v17 {
-        #intro-widget,
-        #stats-widget {
-            max-height: none;
+        @media (min-width: 1025px) {
+            #intro-widget,
+            #stats-widget {
+                max-height: none;
+            }
         }
     }
 

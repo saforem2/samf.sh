@@ -13,11 +13,17 @@ interface Props {
     fallback?: string
     label: string
     compact?: boolean
+    /** Set 'hide' when the panel sits above another panel sharing the
+        same x-axis; drops this panel's x tick labels + axis title. */
+    xAxis?: 'hide'
 }
-const { kind, fallback, label, compact = false } = Astro.props
+const { kind, fallback, label, compact = false, xAxis } = Astro.props
 ---
 
-<div class:list={['sc26-chart', { compact }]} data-sc26-chart={kind}>
+<div
+    class:list={['sc26-chart', { compact }]}
+    data-sc26-chart={kind}
+    data-x-axis={xAxis}>
     {fallback && <img src={fallback} alt={label} />}
     <div class="canvas-frame" hidden>
         <canvas role="img" aria-label={label}></canvas>

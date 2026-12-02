@@ -161,10 +161,13 @@
 
 /* Put related scaling plots together when the article has room. The inner
    grid stacks them when its container is narrower than 130ch, keeping labels
-   readable beside the site sidebar. */
+   readable beside the site sidebar. Capped at the structured measure so the
+   pair lines up with code blocks and tables instead of bleeding across the
+   full article column. */
 .mermaid-chart-pair {
     container-type: inline-size;
     margin-block: 1lh;
+    max-width: min(var(--structured-measure), 100%);
 }
 
 .mermaid-chart-grid {

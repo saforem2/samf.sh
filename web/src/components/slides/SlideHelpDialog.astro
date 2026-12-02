@@ -21,13 +21,13 @@ const themeOptions = {
     doe: 'DOE',
     alcf: 'ALCF',
 }
-// Body font chips, grouped the same way as the command dialog in
-// Filter.astro: the two defaults first, then the mono, then the
-// proportional Iosevka cuts, then the generic system stacks.
+// Body font chips for decks: IBM Plex first (the deck default), then
+// mIosevka, the proportional Iosevka cuts, then the generic system stacks.
 const fontRows: { options: [string, string][] }[] = [
     {
         options: [
-            ['miosevka-qp', 'Default (mIosevka-QP)'],
+            ['ibm-plex-sans', 'Default (IBM Plex Sans)'],
+            ['miosevka-qp', 'mIosevka-QP'],
             ['miosevka-term', 'mIosevka-Term'],
         ],
     },
@@ -58,10 +58,10 @@ const fontRows: { options: [string, string][] }[] = [
     },
 ]
 // Code font: true-monospace only — no QP (it breaks ASCII / column
-// alignment). Mirrors the code axis in Filter.astro's command dialog.
+// alignment). IBM Plex Mono first — the deck default.
 const codeFontOptions = {
-    'miosevka-term': 'Default (mIosevka-Term)',
-    'ibm-plex-mono': 'IBM Plex Mono',
+    'ibm-plex-mono': 'Default (IBM Plex Mono)',
+    'miosevka-term': 'mIosevka-Term',
     iosevka: 'Iosevka',
     'iosevka25-condensed': 'Iosevka25 Condensed',
     'victor-mono': 'Victor Mono',
@@ -632,14 +632,14 @@ const deckThemeOptions: Record<string, string> = {
                     ? ''
                     : (document.documentElement.getAttribute(
                           'data-mono-font',
-                      ) ?? 'miosevka-qp'))
+                      ) ?? 'ibm-plex-sans'))
             fontChips.forEach((btn) => {
                 const v = btn.getAttribute('data-font-option')
                 btn.setAttribute('aria-selected', String(v === curFont))
             })
             const curCodeFont =
                 document.documentElement.getAttribute('data-code-font') ??
-                'miosevka-term'
+                'ibm-plex-mono'
             codeFontChips.forEach((btn) => {
                 const v = btn.getAttribute('data-code-font-option')
                 btn.setAttribute('aria-selected', String(v === curCodeFont))
