@@ -108,8 +108,8 @@ html[data-webtui-theme='pytorch'][data-font-default] {
     --font-stack: var(--font-stack-miosevka-qp);
 }
 html[data-webtui-theme='pytorch'][data-font-default][data-deck] {
-    --font-stack: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI',
-        sans-serif;
+    --font-stack:
+        'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html[data-webtui-theme='pytorch']:not([data-code-font]) {
