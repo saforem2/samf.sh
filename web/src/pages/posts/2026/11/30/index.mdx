@@ -9,7 +9,7 @@ description: 'Capacity ladder plus twelve 16x16 upstream-codebase replicas at be
 
 ## Update — 2026-12-02
 
-**What the 16×16 replica work actually shows, stated plainly:** the upstream-codebase β=6 recipe trains stably, lands the plaquette on the exact value across twelve independent seeds, and produces an eval table whose topology statistics match HMC. None of that proves the trained sampler tunnels topology by itself — the upstream eval protocol pre-thermalizes with HMC before the recorded steps begin, which I confirmed by reading the source, not by assumption.
+**What is and is not established, stated plainly:** the upstream-codebase β=6 recipe trains stably and lands the plaquette on the exact value across twelve independent seeds. That part is solid. The claim that this says anything about *cold-start* topological tunneling is **not established** — the upstream eval protocol pre-thermalizes chains with 100 HMC steps before recording, and I verified that in the source, not by assumption. The discriminating cold-start experiment was attempted and crashed before producing a measurement. Read the rest of this section as a ledger, not a verdict.
 
 **What was built (Sunspot, 2026-12-01 → 2026-12-02).** Upstream `l2hmc-qcd` at `aabc490a`, patched only for XPU device binding and optional-TensorBoard import, driven through the upstream Hydra entrypoint (`python -m l2hmc +experiment=beta6-16x16 framework=pytorch backend=DDP precision=float32`). One 1-node 12-rank DDP run (job 12486156, seed 9992) plus a 12-seed replica sweep (jobs 12486159–12486170; seeds 1234, 1618, 2718, 3141, 7777, 8888, 11235, 24680, 31415, 13579, 97531, 27182) — every one of them trained to completion (exit 0) and wrote `eval_data.h5`. Two 4-node PALS-launched 12-rank-per-node runs (jobs 12486180/81, seeds 424242/525252, 48 ranks total) are in flight and past era 9 at the time of writing. Two earlier multi-node attempts under Intel MPI died at collective init (SIGKILL/140); `/opt/cray/pals/bin/mpiexec --pmi=pmix` is the launcher that works on Sunspot. A 2-node PALS smoke (12486172, tiny 512-step run) reached the eval phase before hitting its 10-minute wall.
 
@@ -22,11 +22,11 @@ description: 'Capacity ladder plus twelve 16x16 upstream-codebase replicas at be
 | ⟨Q²⟩ | 1.13–1.29 (mean ≈ 1.22) | 1.18–1.34 (mean ≈ 1.25) |
 | ⟨|Q|⟩ | 0.78–0.85 | 0.79–0.87 |
 | integer-Q jump rate | ~0.048 / step (~22 jumps/chain/450 steps) | ~0.025 / step (~11/chain) |
-| per-chain τ(Q) (quick initial-positive estimate) | 50–62 | 75–82 |
+| τ(Q) at this trajectory length | **not measurable** — 450 steps is far too short; initial-positive Σ2ρ on the raw intQ trace returns ≈ 0 for most chains by construction | same caveat |
 | P(Q=0) | 0.34–0.38 | — |
 | Q range | [−4,4], one seed [−5,4]/[−4,5] | [−5,5] |
 
-Every seed produces chains that leave the sector they started in, with fewer autocorrelation times than the matched HMC arm. Nothing here shows the frozen-ensemble failure mode that the 8×8 ladder work and my earlier 16×16 reimplementation showed.
+Every seed produces chains that leave the sector they started in, at a higher per-step jump rate than the matched HMC arm (≈2×). That is a statement about *this* protocol (hot start + 100 HMC steps of warmup, 450 recorded steps), not about cold-start tunneling. Nothing here shows the frozen-ensemble failure mode either — but the upstream protocol is not designed to see it. Treat the table as: the eval recipe reproduces, across twelve seeds, and it does not reproduce a freeze.
 
 **The catch, found in the source (`trainer.py`, `trainer.eval()` → `self.warmup(...)`):** before any *recorded* L2HMC step is taken, upstream runs 100 HMC steps on the initial chains (`LatticeU1.random()` → hot uniform SU(2) angles). So the numbers above describe *L2HMC steps applied to an HMC-thermalized distribution*, not cold-start tunneling by the trained kernel. This is not a flaw in the code per se — it's the established recipe — but it means **the upstream eval table is not evidence about cold-start sector escape**, which is the quantity the paper's headline τ claim lives or dies on. The honest reading: "after HMC pre-thermalization, the trained kernel maintains correct sector statistics at least as well as HMC, at acceptance ≈ 0.87." That is a real, useful result. It is not the paper's thesis.
 
