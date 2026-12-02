@@ -3,9 +3,38 @@ layout: '@/layouts/Doc.astro'
 title: 'LeapfrogLayers at 8x8: more compute made beta-6 tau better and the sampler worse'
 date: 2026-11-30
 date-created: 2026-11-30
-date-modified: today
-description: 'Capacity ladder for LeapfrogLayers on 2D U(1): every trained run accepts where HMC freezes, every run is biased low on plaquette, and the single-seed beta-6/7 rankings do not survive a second seed. Figures re-rendered legible; HMC reference clarified. Updated 2026-12-01.'
+date-modified: 2026-12-02
+description: 'Capacity ladder plus twelve 16x16 upstream-codebase replicas at beta=6: plaquette lands on exact (0.9122-0.9123 vs 0.9124), ⟨Q²⟩≈1.22 across all seeds, and the eval protocol turns out to pre-thermalize with HMC — which means the open question is cold-start tunneling, not the eval table. Probe crashed OOM; honest status, not a verdict. Updated 2026-12-02.'
 ---
+
+## Update — 2026-12-02
+
+**What the 16×16 replica work actually shows, stated plainly:** the upstream-codebase β=6 recipe trains stably, lands the plaquette on the exact value across twelve independent seeds, and produces an eval table whose topology statistics match HMC. None of that proves the trained sampler tunnels topology by itself — the upstream eval protocol pre-thermalizes with HMC before the recorded steps begin, which I confirmed by reading the source, not by assumption.
+
+**What was built (Sunspot, 2026-12-01 → 2026-12-02).** Upstream `l2hmc-qcd` at `aabc490a`, patched only for XPU device binding and optional-TensorBoard import, driven through the upstream Hydra entrypoint (`python -m l2hmc +experiment=beta6-16x16 framework=pytorch backend=DDP precision=float32`). One 1-node 12-rank DDP run (job 12486156, seed 9992) plus a 12-seed replica sweep (jobs 12486159–12486170; seeds 1234, 1618, 2718, 3141, 7777, 8888, 11235, 24680, 31415, 13579, 97531, 27182) — every one of them trained to completion (exit 0) and wrote `eval_data.h5`. Two 4-node PALS-launched 12-rank-per-node runs (jobs 12486180/81, seeds 424242/525252, 48 ranks total) are in flight and past era 9 at the time of writing. Two earlier multi-node attempts under Intel MPI died at collective init (SIGKILL/140); `/opt/cray/pals/bin/mpiexec --pmi=pmix` is the launcher that works on Sunspot. A 2-node PALS smoke (12486172, tiny 512-step run) reached the eval phase before hitting its 10-minute wall.
+
+**Eval statistics, 12/12 seeds (128 chains × 450 recorded steps, `eval_data.h5`):**
+
+| quantity | L2HMC (12 seeds) | HMC arm of the same runs |
+|---|---|---|
+| plaquette | 0.9122–0.9123 (all seeds) | 0.9123–0.9124 |
+| acceptance | 0.82–0.90 | — |
+| ⟨Q²⟩ | 1.13–1.29 (mean ≈ 1.22) | 1.18–1.34 (mean ≈ 1.25) |
+| ⟨|Q|⟩ | 0.78–0.85 | 0.79–0.87 |
+| integer-Q jump rate | ~0.048 / step (~22 jumps/chain/450 steps) | ~0.025 / step (~11/chain) |
+| per-chain τ(Q) (quick initial-positive estimate) | 50–62 | 75–82 |
+| P(Q=0) | 0.34–0.38 | — |
+| Q range | [−4,4], one seed [−5,4]/[−4,5] | [−5,5] |
+
+Every seed produces chains that leave the sector they started in, with fewer autocorrelation times than the matched HMC arm. Nothing here shows the frozen-ensemble failure mode that the 8×8 ladder work and my earlier 16×16 reimplementation showed.
+
+**The catch, found in the source (`trainer.py`, `trainer.eval()` → `self.warmup(...)`):** before any *recorded* L2HMC step is taken, upstream runs 100 HMC steps on the initial chains (`LatticeU1.random()` → hot uniform SU(2) angles). So the numbers above describe *L2HMC steps applied to an HMC-thermalized distribution*, not cold-start tunneling by the trained kernel. This is not a flaw in the code per se — it's the established recipe — but it means **the upstream eval table is not evidence about cold-start sector escape**, which is the quantity the paper's headline τ claim lives or dies on. The honest reading: "after HMC pre-thermalization, the trained kernel maintains correct sector statistics at least as well as HMC, at acceptance ≈ 0.87." That is a real, useful result. It is not the paper's thesis.
+
+**The discriminating experiment is partially done and currently broken.** A dedicated probe (`freeze_probe.py`) loads the trained `model-9-0-20000-*` checkpoint and runs the pure L2HMC kernel from (a) exact-identity gauge field Q=0, (b) hot-random links, and (c) Q=0 + 100 HMC steps as control. Arm (a) ran 1250 steps before the process died: `level_zero backend failed … UR_RESULT_ERROR_OUT_OF_RESOURCES` inside `_update_v_fwd` → conv2d during the backward pass, 32 chains × NL=10 at β=6 on a single Max-1550 tile. Within those 1250 steps the q=0 chains did *not* stay pinned at Q=0 (meanIntQ drifted to ≈ −0.34) — encouraging but not interpretable, since the run died and the harness had no recorded per-chain trajectories before the crash. Arms (b)/(c) never ran. Nothing has yet falsified or confirmed cold-start tunneling on the official checkpoint; the claim is **open**, not settled either way.
+
+**What this changes in this post:** nothing about the 8×8 ladder numbers. It does mean the "what I would do next" list gets a new first item: rerun the cold-start probe with a smaller chain count (8–16 chains) or with grad-enabled segments broken up, at β ∈ {4, 6}, plus a matched HMC-pre-thermalized control arm, and only then touch the τ question. The smoking-gun comparison is `q0` vs `hot_hmc100`: if the trained kernel tunnels from Q=0 on its own, both agree with HMC-from-Q=0; if it doesn't, the gap is the paper's mechanism or the lack of it.
+
+**Job log (all 2026-12-02, Sunspot, account `datascience`, queue `workq`):** done — 12486156 (1-node, exit 0, era 10), 12486159–12486170 (12 seeds, exit 0). Running — 12486180/81 (4-node PALS, era 9, ~4h in). Failed as expected — 12486233/235/236/238/239/240/241 (probe harness bugs and one GPU OOM); 12486158/171 (Intel MPI SIGKILL at collective init, expected — PALS is the correct launcher); 12486172 (PALS smoke, hit its own walltime). None of the failures touched the training runs.
 
 ## Update — 2026-12-01
 
