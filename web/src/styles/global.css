@@ -1006,17 +1006,14 @@
         /* Rest state: just a thick per-type accent bar on the left, no
            full perimeter border. The hover rule above drops a shadow
            (samforeman.me effect); `transition` animates it. */
-        border-left: 2px solid var(--callout-color);
+        border-left: 3px solid var(--callout-color);
         transition: box-shadow 120ms ease-out;
         /* Breathing room inside the box so the title/body aren't cramped
-           against the border/edges. Tight (0.15lh) so compact collapsed
-           toggles don't feel bloated. */
-        padding: 0.15lh 1.25ch;
-        /* One line-box of outer margin, matching paragraphs + inline callouts.
-           0.4lh was too small: adjacent callouts' margins collapse to the max
-           of the two, so stacked callouts sat ~11px apart vs 21px next to
-           prose; 1lh evens the rhythm. */
-        margin-block: 1lh;
+           against the border/edges. */
+        padding: 0lh 1ch;
+        /* One line-box of outer margin above, matching paragraphs + inline
+           callouts. */
+        margin-block-start: 1lh;
         /* Small right margin so the hover down-right box-shadow (2px
            offset) renders instead of being clipped: callouts are otherwise
            flush with #main-content's right edge (overflow-x: hidden). */

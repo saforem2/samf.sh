@@ -67,13 +67,16 @@ const { variant, total, home = false } = Astro.props
             at the{' '}
             <a href="https://www.alcf.anl.gov/" target="_blank">
                 Argonne Leadership Computing Facility (ALCF)</a
+            >{' '}
+            where I co-lead the Models &amp; Training group for{' '}
+            <a href="https://auroragpt.anl.gov" target="_blank">AuroraGPT</a
+            ><sup class="iw-fnref" id="iw-fnref-1"><a href="#iw-fn-1">1</a></sup
             >.
         </p>
         <p>
-            AI for science; co-lead Models &amp; Pre-Training for{' '}
-            <a href="https://auroragpt.anl.gov" target="_blank">AuroraGPT</a>.
+            I&apos;m generally interested in AI for science and spend my days
+            training big models on big computers.
         </p>
-        <p> Generally interested in training big models on big computers. </p>
         <details is-="accordion" class="callout callout-tip" data-callout="tip">
             <summary>More</summary>
             <p>
@@ -103,6 +106,16 @@ const { variant, total, home = false } = Astro.props
                 Computing-Based COVID-19 Research.
             </p>
         </details>
+        <p class="iw-footnote" id="iw-fn-1">
+            <sup>1</sup> Argonne&rsquo;s internal LLM development effort; see our
+            recent paper on{' '}
+            <a
+                href="https://www.computer.org/csdl/proceedings-article/sc-w/2026/122100a636/2lkuEi9dZFS"
+                target="_blank"
+                rel="noopener">Pre-Training AuroraGPT on Intel XPUs</a
+            >{' '}
+            for more details!
+        </p>
     </div>
     <div class="iw-social-wrap">
         <row class="iw-social-links">
@@ -407,6 +420,20 @@ const { variant, total, home = false } = Astro.props
 
     .iw-about > p {
         margin-block-start: 0;
+    }
+    .iw-fnref {
+        font-size: 0.75em;
+        line-height: 0;
+        a {
+            text-decoration: none;
+        }
+    }
+    .iw-footnote {
+        font-size: 0.8em;
+        color: var(--foreground2);
+        border-top: 1px solid var(--background2);
+        padding-top: 0.5lh;
+        margin-top: 0.25lh;
     }
     .iw-about {
         overflow-x: hidden;

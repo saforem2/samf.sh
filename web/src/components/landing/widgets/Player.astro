@@ -285,7 +285,7 @@
 
 <style>
     #progress-bar {
-        color: var(--blue);
+        color: var(--wbl-accent, var(--blue));
         margin-top: 0.25lh;
         --progress-h: 2px;
         /* Inset content off the rounded border — brackets + track don't kiss the edge (Image #14) */
@@ -303,12 +303,12 @@
         }
     }
 
-    /* Live: ticker is the accent — thick green bar + pulsing dot on the head.
-       Paused: guttered empty trough (existing colors, 0 width) reads as idle. */
+    /* Live: ticker is the widget accent — thick accent bar + pulsing dot on the
+       head. Paused: guttered empty trough (existing colors, 0 width) reads as idle. */
     #playing[data-live='true'] #progress-bar #progress {
-        --separator-color: var(--green);
+        --separator-color: var(--wbl-accent, var(--green));
         --separator-width: 3px;
-        filter: drop-shadow(0 0 2px var(--green));
+        filter: drop-shadow(0 0 2px var(--wbl-accent, var(--green)));
         /* Anchor the live dot so ::after can ride the fill edge */
         position: relative;
         overflow: visible;
@@ -324,8 +324,8 @@
         width: 1.05ch;
         height: 1.05ch;
         border-radius: 999px;
-        background: var(--green);
-        box-shadow: 0 0 3px var(--green);
+        background: var(--wbl-accent, var(--green));
+        box-shadow: 0 0 3px var(--wbl-accent, var(--green));
         animation: live-dot-pulse 900ms ease-in-out infinite alternate;
         pointer-events: none;
     }
