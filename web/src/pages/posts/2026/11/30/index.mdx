@@ -338,12 +338,12 @@ Canonical numbers from `outputs/full/metrics.json`. Note β=6 win is 435→265 (
 So the surface is not monotone in either knob independently: β6 likes width; at fixed width the ranking at β7 flips across seeds (OOM3 vs OOM6). There is no clean scaling law here — and, post-update, the β6/β7 orderings themselves are not seed-stable. Treat every specific ranking on this page as seed-42-only unless the seed-123 pair is quoted alongside it.
 
 <figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/tau_comparison.light.svg" alt="L2HMC tau_int vs beta for HMC and all six OOM runs, log scale, with the ε=0.05 HMC baseline as a dashed line." />
-    <figcaption>tau_int(sin Q) vs beta, log scale, light theme. HMC dashed — re-measured at ε=0.05 (jobs 12485956 for β≥5, 12485967 for β≤4), not the frozen ε=0.2 chain used in the original version of this figure. Note the cost: N_LF=4 at ε=0.05 is a much shorter trajectory, so the dashed line is <em>not</em> the paper-comparable HMC — it is a different integrator setting, and the τ-per-step comparison is not apples-to-apples across ε. Lower is better; trained runs sit below the line for β ≥ 5.</figcaption>
+    <img src="/leapfrog-oom/tau_comparison.light.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
+    <figcaption>OOM ladder vs an ε=0.05 HMC baseline (dashed, shaded = ±1σ across chains; jobs 12485956 for β≥5, 12485967 for β≤4), light theme. Canon is omitted — it is the 32×32 control, not the capacity ladder. Trained runs carry no error bars: every point sits within its own error of its neighbours, and the whiskers turned the panel into noise. Read the band, not the line: at β≥5 the trained runs sit at/below the bottom edge of the HMC 1σ band, but the band is very wide (τ_std ≈ 680 at β=5, ≈1200 at β=6–7), so the “win” is not a clean separation. Lower is better; below the dashed line means beating ε=0.05 HMC step-for-step, which is <em>not</em> the paper's longer-trajectory HMC.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="L2HMC tau_int vs beta for HMC and all six OOM runs, log scale, with the ε=0.05 HMC baseline as a dashed line." />
-    <figcaption>tau_int(sin Q) vs beta, log scale, dark theme. HMC dashed — re-measured at ε=0.05 (jobs 12485956 for β≥5, 12485967 for β≤4), not the frozen ε=0.2 chain used in the original version of this figure. N_LF=4 at ε=0.05 is a short trajectory; treat the dashed line as a different integrator setting, not a stronger HMC.</figcaption>
+    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
+    <figcaption>Same panel, dark theme. HMC dashed with ±1σ band — τ_std ≈ 680 at β=5 and ≈1200 at β=6–7, so treat the dashed line as a noisy reference, not a hard threshold. N_LF=4 at ε=0.05 is a short trajectory; it is <em>not</em> the paper's HMC setting.</figcaption>
 </figure>
 
 <figure class="figure-wide light-content">
