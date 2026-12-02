@@ -165,7 +165,7 @@
         "markup.inline"
       ],
       "settings": {
-        "foreground": "#FF5722"
+        "foreground": "#05A551"
       }
     },
     {
@@ -244,7 +244,7 @@
         "keyword.other.template"
       ],
       "settings": {
-        "foreground": "#FF5722"
+        "foreground": "#05A551"
       }
     },
     {

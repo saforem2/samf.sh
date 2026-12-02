@@ -56,7 +56,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'punctuation.definition.string.begin',
                 'punctuation.definition.string.end',
             ],
-            '#1DA912',
+            '#FF5722',
         ],
         // @variable — Identifier-ish body text
         [['variable', 'variable.other.readwrite'], '#444444'],
@@ -111,9 +111,10 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
         [['constant.language', 'constant.language.python'], '#9A77CF'],
         [['constant.language.boolean', 'constant.language.null'], '#9A77CF'],
-        // strings — String (#1da912); @string interpolation stays orange-ish in editor,
-        // but keep the common path green so literals read as strings.
-        [['string'], '#1DA912'],
+        // strings — theme --green (#05a551) for the literal body; the
+        // quote/backtick delimiters stay theme orange via the
+        // punctuation.definition.string.* override above.
+        [['string'], '#05A551'],
         [
             [
                 'string.quoted',
@@ -121,9 +122,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'string.interpolated',
                 'storage.type.string.python',
             ],
-            '#FF5722',
+            '#05A551',
         ],
-        [['string.regexp', 'string.regexp.python'], '#1DA912'],
+        [['string.regexp', 'string.regexp.python'], '#05A551'],
         [
             ['string.unquoted.argument.shell', 'string.unquoted.argument'],
             '#6A6A6A',
