@@ -2615,6 +2615,13 @@ const articleSchema =
         &:not([open]) > summary {
             font-style: italic;
 
+            /* The collapsed-heading hash prefix is generated content, not
+               prose — keep it upright so the '##' reads as a marker, not
+               as emphasis. */
+            .heading-anchor {
+                font-style: normal;
+            }
+
             &::before {
                 content: '+';
                 color: var(--callout-color, var(--foreground3));

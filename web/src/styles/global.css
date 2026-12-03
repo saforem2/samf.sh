@@ -741,6 +741,10 @@
 
     details[is-~='accordion'] > summary {
         list-style: none;
+        /* One line-box tall, matching the block callouts' summary rule.
+           Without this the summary inherits line-height:normal (~1.29x),
+           which reads as extra vertical air inside every accordion. */
+        line-height: 1lh;
     }
     details[is-~='accordion'] > summary::-webkit-details-marker {
         display: none;
@@ -962,12 +966,12 @@
            callouts used to inherit these from the shared block rule, but
            that rule is now scoped :not(.callout-inline) (border/toggle
            shouldn't apply to the one-line variant), so declare them here
-           directly. Same padding the block rule used, minus the border,
+           directly. Same rhythm as the block rule, minus the border,
            so the "Updated:" band keeps its breathing room. (margin-block
            is set below with the rest of the inline layout.) */
         background-color: var(--callout-bg);
         color: var(--callout-color);
-        padding: 0.15lh 1.25ch;
+        padding: 0.25lh 1.25ch;
         /* Cap at the prose measure to match block callouts + paragraphs. */
         max-width: var(--prose-measure);
         /* Icon→text spacing is handled by a negative margin-inline-end on the
@@ -1115,7 +1119,7 @@
         transition: box-shadow 120ms ease-out;
         /* Breathing room inside the box so the title/body aren't cramped
            against the border/edges. */
-        padding: 0lh 1ch;
+        padding: 0.25lh 1ch;
         /* One line-box of outer margin above, matching paragraphs + inline
            callouts. */
         margin-block-start: 1lh;
@@ -3812,5 +3816,26 @@ html[data-webtui-theme='catppuccin-latte'] {
         text-overflow: ellipsis;
         -webkit-mask-image: none;
         mask-image: none;
+    }
+}
+/* Headings: ease the heading weight off the 700 default and opt back into
+   subpixel antialiasing. --font-weight-bold is redefined on the headings
+   themselves (not :root) so only heading subtrees see 600 — strong, table
+   headers, callout summaries, etc. keep 700. Fallback kept at the requested
+   600 so the declaration still resolves if the var is ever unset.
+   Note: OpenMono only ships 400/700, so font matching resolves "600" to the
+   700 face — the win here is the smoothing plus the token, not a lighter
+   face. Headings on fonts without a 600 face render at 700 regardless. */
+@layer components {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        --font-weight-bold: 600;
+        font-weight: var(--font-weight-bold, 600);
+        -webkit-font-smoothing: subpixel-antialiased;
+        -moz-osx-font-smoothing: subpixel-antialiased;
     }
 }
