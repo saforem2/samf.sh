@@ -1664,6 +1664,19 @@ const ICON_ABOUT = '\u{f1028}'
             from var(--h6, #f44336) calc(l * var(--oklch-scale, 0.85)) c h / 0.1
         );
     }
+    /* Full-bleed active marker: pull the tinted band back under the
+       .sidebar-toc 2ch padding so the highlight reaches the container edge
+       instead of stopping short of it. padding-left keeps the text at its
+       original x (base 2ch for h2, base 2ch + 3ch depth-3 indent for h3). */
+    .sidebar-toc .toc-heading.depth-2.active {
+        margin-left: -2ch;
+        padding-left: 2ch;
+    }
+    .sidebar-toc .toc-heading.depth-3.active {
+        margin-left: -2ch;
+        padding-left: 5ch;
+    }
+
     .sidebar-toc .toc-heading.active .toc-hash {
         color: inherit;
         opacity: 1;
