@@ -36,6 +36,17 @@ The 2026-12-02 section said this experiment had not produced a measurement. It n
 
 At matched acceptance, HMC tunnels in the same step count as L2HMC, sometimes sooner. The ε=0.17 arms — HMC at the trained model's own step size — never moved (acc = 0.000, Q frozen, jobs `12486361/62/64/65/67/68` cancelled): the trained kernel's step size is only available to the trained kernel. **The 4–6× "L2HMC tunnels first" gap was an artifact of comparing against a half-rejected HMC.** Nothing here controls for cost — one L2HMC step is one forward+backward pass, one NLF=16 HMC step is 16 force evaluations — and that comparison has not been run.
 
+**Cost per independent sample (the comparison that actually matters).** Step count is not the same as wall-clock. Measured on one Sunspot XPU node, 64 chains at 16×16: HMC at ε=0.05 runs at 233 / 105 / 56 steps per second for N_LF = 4 / 10 / 20; the retrained L2HMC model runs at 33.9 steps/s. τ_int × (1/rate) gives the wall-clock cost of one independent sample:
+
+| sampler | τ_int(β=6) | steps/s | cost per independent sample |
+|---|---|---|---|
+| HMC ε=0.05 NLF=4 | 2146 ± 792 | 233 | 9.2 s |
+| HMC ε=0.05 NLF=10 | 1504 ± 621 | 105 | 14.3 s |
+| HMC ε=0.05 NLF=20 | 904 ± 429 | 56 | 16.1 s |
+| L2HMC (retrained 16×16) | 1510 ± 1247 | 34 | 44.5 s |
+
+and at β=7: HMC 3.8 s (NLF=4) / 18.3 s (NLF=10) / 34.9 s (NLF=20) vs L2HMC 24.1 s. At β=7 the trained model (24.1 s) sits between NLF=10 (18.3 s) and NLF=20 (34.9 s) HMC — cheaper than the longest trajectory, dearer than the medium one, and far dearer than NLF=4 (3.8 s). Nowhere in β ∈ {6,7} is the trained model cheaper than the cheapest HMC. At β=6 the trained model is worse than every HMC setting tested. Caveats: τ error bars are large (bimodal per-chain τ); the L2HMC rate is for one forward+backward pass per step at N_LF=4 vs HMC's N_LF force evaluations, and neither number includes the (large) training cost amortized over the run. Cost per *independent* sample, not per step, is the honest ledger.
+
 **Retrained 16×16 (the 8×8 recipe, not the paper recipe).** 64×64 hidden, 16 eras × 1000 epochs, β annealed 0.5→β linearly, `nlf=4`, plain loss with `acc_weight=1.0` toward `acc_target=0.6`, grad clip 1.0, seed 42, jobs `12486374` (β=6) and `12486375` (β=7). Eval 20 000 steps × 64 chains, 2000-step burn-in, jobs `12486386`/`12486387` (the first attempt `12486384/85` died on a batch-norm key mismatch — `eval_beta6_long.py` defaults `use_batch_norm=True` while training built the net with `use_batch_norm=False`; fixed by pinning both in `oom16_eval2.pbs`):
 
 | β | exact plaq | plaq (bias) | acc | τ_int(sin Q) | tunnel events |
@@ -397,22 +408,22 @@ Canonical numbers from `outputs/full/metrics.json`. Note β=6 win is 435→265 (
 
 So the surface is not monotone in either knob independently: β6 likes width; at fixed width the ranking at β7 flips across seeds (OOM3 vs OOM6). There is no clean scaling law here — and, post-update, the β6/β7 orderings themselves are not seed-stable. Treat every specific ranking on this page as seed-42-only unless the seed-123 pair is quoted alongside it.
 
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
-    <figcaption>Same panel, dark theme. HMC dashed with ±1σ band — τ_std ≈ 680 at β=5 and ≈1200 at β=6–7, so treat the dashed line as a noisy reference, not a hard threshold. N_LF=4 at ε=0.05 is a short trajectory; it is <em>not</em> the paper's HMC setting.</figcaption>
+<figure class="figure-wide light-content">
+    <img src="/leapfrog-oom/tau_comparison.light.svg" alt="OOM ladder versus the ε=0.05 NLF=20 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
+    <figcaption>Log <em>τ</em><sub>int</sub>(sin Q) vs β, light theme. HMC reference is ε=0.05, N_LF=20 (β ≤ 4: 20000 steps × 32 chains; β ≥ 5: 40000 × 64), dashed with a ±1σ band. N_LF=20 is the tuned end of the ε=0.05 sweep — not the frozen ε=0.2 baseline and not a short trajectory; at β=6 this reference sits at τ_int ≈ 1220 ± 645.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
-    <figcaption>Same panel, dark theme. HMC dashed with ±1σ band — τ_std ≈ 680 at β=5 and ≈1200 at β=6–7, so treat the dashed line as a noisy reference, not a hard threshold. N_LF=4 at ε=0.05 is a short trajectory; it is <em>not</em> the paper's HMC setting.</figcaption>
+    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 NLF=20 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
+    <figcaption>Same panel, dark theme. Reference is ε=0.05 N_LF=20, not the frozen ε=0.2 integrator and not N_LF=4.</figcaption>
 </figure>
 
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/tau_win.dark.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>HMC tau / L2HMC tau as a function of beta, dark theme, ε=0.05 baseline. See the light-theme caption: the ratio is dominated by how frozen the ε=0.2 baseline was, not by a clean sampling speedup.</figcaption>
+<figure class="figure-wide light-content">
+    <img src="/leapfrog-oom/tau_win.light.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
+    <figcaption>HMC τ / L2HMC τ per run vs β, light theme, against the ε=0.05 N_LF=20 reference. The β=2–4 points are below 1 (L2HMC loses); β ≥ 5 bars are all above 1 but carry the error bars of a baseline with τ_std ≈ 650–1400, so the ordering among OOM rungs is not resolved. Ratios against the frozen ε=0.2 baseline were 3–10× larger and are not shown.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/tau_win.dark.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>HMC tau / L2HMC tau as a function of beta, dark theme, ε=0.05 baseline. See the light-theme caption: the ratio is dominated by how frozen the ε=0.2 baseline was, not by a clean sampling speedup.</figcaption>
+    <figcaption>Same panel, dark theme. Above 1 means L2HMC has the smaller τ_int; the y-axis is log.</figcaption>
 </figure>
 ## The part that actually matters: plaquette bias
 
@@ -430,13 +441,13 @@ Every single run, at every β, is biased low on plaquette (except the 32×32 bas
 
 The sign never flips. This is not a seed artifact, an LR bug, or a bug in my plaquette measurement — every run shares the same evaluator, and HMC agrees with I₁/I₀ to ~1e-3. It is a real bias of the learned sampler toward *disordered* configurations. Whatever τ win remains, it is sampling the wrong ensemble more efficiently.
 
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/plaq_bias_comparison.dark.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
-    <figcaption>|⟨plaq⟩ − I₁/I₀| vs β, log scale, dark theme. Dashed lines mark 1e-2 and 1e-3. Every trained run is biased low at every β; the ε=0.05 HMC reference (x markers) sits inside 1e-3.</figcaption>
+<figure class="figure-wide light-content">
+    <img src="/leapfrog-oom/plaq_bias_comparison.light.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
+    <figcaption>|⟨plaq⟩ − I₁/I₀| vs β, log scale, light theme. Dashed lines mark 1e-2 and 1e-3. Every trained run is biased low at every β; the ε=0.05 HMC reference (x markers) sits inside 1e-3.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/plaq_bias_comparison.dark.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
-    <figcaption>|⟨plaq⟩ − I₁/I₀| vs β, log scale, dark theme. Dashed lines mark 1e-2 and 1e-3. Every trained run is biased low at every β; the ε=0.05 HMC reference (x markers) sits inside 1e-3.</figcaption>
+    <figcaption>Same panel, dark theme.</figcaption>
 </figure>
 ### Charge freezing, lane view
 
