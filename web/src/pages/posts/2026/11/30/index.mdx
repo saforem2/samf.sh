@@ -419,11 +419,11 @@ So the surface is not monotone in either knob independently: β6 likes width; at
 
 <figure class="figure-wide light-content">
     <img src="/leapfrog-oom/tau_win.light.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>HMC τ / L2HMC τ per run vs β, light theme, against the ε=0.05 N_LF=20 reference. The β=2–4 points are below 1 (L2HMC loses); β ≥ 5 bars are all above 1 but carry the error bars of a baseline with τ_std ≈ 650–1400, so the ordering among OOM rungs is not resolved. Ratios against the frozen ε=0.2 baseline were 3–10× larger and are not shown.</figcaption>
+    <figcaption>HMC τ / L2HMC τ per run vs β, light theme, against the ε=0.05 N_LF=20 reference. Small labels beside each β ≥ 5 marker are that run’s plaquette bias ×10<sup>−3</sup> (all negative — every trained run sits off-shell), so a ratio &gt; 1 above β = 5 reflects a chain decorrelating faster on a biased ensemble, not a correct sampler that beats HMC. The β=2–4 points are below 1 regardless of the bias sign. The ordering among OOM rungs is not resolved; the HMC baseline has τ_std ≈ 650–1400 at β ≥ 5. Ratios against the frozen ε=0.2 baseline were 3–10× larger and are not shown.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/tau_win.dark.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>Same panel, dark theme. Above 1 means L2HMC has the smaller τ_int; the y-axis is log.</figcaption>
+    <figcaption>Same panel, dark theme. Integer labels are Δplaq ×10<sup>−3</sup> (negative, i.e. biased low). Above 1 means L2HMC has the smaller τ_int — on a biased ensemble at β ≥ 5.</figcaption>
 </figure>
 ## The part that actually matters: plaquette bias
 
