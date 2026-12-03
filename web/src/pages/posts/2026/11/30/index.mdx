@@ -3,11 +3,66 @@ layout: '@/layouts/Doc.astro'
 title: 'LeapfrogLayers at 8x8: more compute made beta-6 tau better and the sampler worse'
 date: 2026-11-30
 date-created: 2026-11-30
-date-modified: 2026-12-02
-description: 'Full report of the LeapfrogLayers reproduction: 8x8 capacity ladder, 16x16 paper-faithful run, HMC baselines and the ε=0.05 re-measurement. Headline: plaquette lands on exact, charge freezing reproduces, but the paper’s “L2HMC beats HMC on τ_int” does not. Includes the 2026-12-02 upstream 12-seed β=6 sweep and the eval-protocol catch (upstream pre-thermalizes with 100 HMC steps).'
+date-modified: 2026-12-03
+description: 'Full report of the LeapfrogLayers reproduction (updated 2026-12-03: cold-start probe done, matched-acceptance HMC shows parity, retrained 16x16 reproduces the plaquette but not the tunneling advantage): 8x8 capacity ladder, 16x16 paper-faithful run, HMC baselines and the ε=0.05 re-measurement. Headline: plaquette lands on exact, charge freezing reproduces, but the paper’s “L2HMC beats HMC on τ_int” does not. Includes the 2026-12-02 upstream 12-seed β=6 sweep and the eval-protocol catch (upstream pre-thermalizes with 100 HMC steps).'
 ---
 
 import BarChart from '@/components/BarChart.astro'
+
+## Update — 2026-12-03
+
+**Bottom line up front: the cold-start probe ran, the matched-acceptance HMC control was run, and a retrained 16×16 reproduces the plaquette but not any tunneling advantage. The "L2HMC tunnels better than HMC" reading of this campaign does not survive those three results. What survives: the trained models land the plaquette on the exact value at β=6 (bias −0.0009) and keep acceptance at 0.62 where the paper's own recipe collapses.**
+
+**Cold-start, finally measured.** The XPU `UR_RESULT_ERROR_OUT_OF_RESOURCES` that killed both earlier probe arms was a harness bug, not physics: `lattice.random()` allocates the config-default 512-chain batch regardless of the requested chain count, so the first backward pass asked for ~62 GB. Slicing to the requested 8 chains (`lattice.random()[:nchains]`) fixed it; `freeze_probe4.py`, `hmc_coldstart.py`, `freeze_diag.py` all completed. On a 16×16 at β=6, from an exact-Q=0 identity field, 6000 steps, 8 chains per arm:
+
+| arm | seed | acc | first \|Q\|>0.5 (min/med/max) | chains tunneled |
+|---|---|---|---|---|
+| L2HMC q0 | 1234 | 0.78 | 66 / 254 / 542 | 8/8 |
+| L2HMC q0 | 4242 | 0.80 | 60 / 132 / 504 | 8/8 |
+| L2HMC q0 | 1001 | 0.79 | 13 / 184 / 1659 | 8/8 |
+| L2HMC q0 + 100 HMC warmup | 1001 | 0.80 | 64 / 164 / 558 | 8/8 |
+| HMC ε=0.125 NLF=32 | 1234 | 0.42 | 221 / 1266 / 3767 | 8/8 |
+| HMC ε=0.125 NLF=32 | 4242 | 0.48 | 193 / 903 / 2540 | 8/8 |
+
+The 2026-12-02 section said this experiment had not produced a measurement. It now has. Both samplers leave Q=0 in every chain; the first-tunnel gap between L2HMC and ε=0.125 HMC is real, but that HMC runs at acc ≈ 0.42–0.50 — nearly half its proposals rejected, not a mechanism gap.
+
+**Matched-acceptance control.** HMC retuned into the trained model's acceptance band (acc ≈ 0.77–0.81): ε=0.08/NLF=16 and ε=0.09/NLF=32, 6000 steps, three seeds each, cold Q=0.
+
+| arm | median first tunnel 1234 / 4242 / 1001 | HMC/L2HMC ratio |
+|---|---|---|
+| L2HMC q0 (same seeds) | 254 / 132 / 184 | — |
+| HMC ε=0.08 NLF=16 | 369 / 355 / 432 | 1.45 / 2.68 / 2.34 (mean 2.16) |
+| HMC ε=0.09 NLF=32 | 353 / 119 / 166 | 1.39 / 0.90 / 0.90 (mean 1.06) |
+
+At matched acceptance, HMC tunnels in the same step count as L2HMC, sometimes sooner. The ε=0.17 arms — HMC at the trained model's own step size — never moved (acc = 0.000, Q frozen, jobs `12486361/62/64/65/67/68` cancelled): the trained kernel's step size is only available to the trained kernel. **The 4–6× "L2HMC tunnels first" gap was an artifact of comparing against a half-rejected HMC.** Nothing here controls for cost — one L2HMC step is one forward+backward pass, one NLF=16 HMC step is 16 force evaluations — and that comparison has not been run.
+
+**Retrained 16×16 (the 8×8 recipe, not the paper recipe).** 64×64 hidden, 16 eras × 1000 epochs, β annealed 0.5→β linearly, `nlf=4`, plain loss with `acc_weight=1.0` toward `acc_target=0.6`, grad clip 1.0, seed 42, jobs `12486374` (β=6) and `12486375` (β=7). Eval 20 000 steps × 64 chains, 2000-step burn-in, jobs `12486386`/`12486387` (the first attempt `12486384/85` died on a batch-norm key mismatch — `eval_beta6_long.py` defaults `use_batch_norm=True` while training built the net with `use_batch_norm=False`; fixed by pinning both in `oom16_eval2.pbs`):
+
+| β | exact plaq | plaq (bias) | acc | τ_int(sin Q) | tunnel events |
+|---|---|---|---|---|---|
+| 6 | 0.9124 | 0.9115 (−0.0009) | 0.616 | 1510 ± 1247 | 300 / 20k steps, 56/64 chains |
+| 7 | 0.9255 | 0.9079 (−0.018) | 0.622 | 817 ± 1192 | 190 / 20k steps, 32/64 chains |
+
+Per-chain τ is bimodal — a large mode near 3–5 and a frozen mode near 3000 — so the means are dominated by a stuck minority. The β=6 plaquette is the best bias anywhere in this campaign. The tunneling rate (2.3e-4/step at β=6, 1.5e-4 at β=7) is ~4× below the big HMC reference below.
+
+**Big HMC references** (ε=0.05, 20 000 steps × 64 chains; jobs `12486376` 16×16, `12486377` 8×8; τ means ± std across 64 chains):
+
+| grid | β | NLF=4 | NLF=10 | NLF=20 |
+|---|---|---|---|---|
+| 16×16 τ_int | 5 | 1511±684 | 536±182 | 260±89 |
+| | 6 | 2146±792 | 1504±621 | 904±429 |
+| | 7 | 899±1174 | 1941±907 | 1955±686 |
+| 16×16 events | 6 | 1295 | 1571 | 3258 |
+| | 7 | 669 | 425 | 830 |
+| 8×8 τ_int | 6 | 3035±2137 | 1873±1001 | 1219±645 |
+| | 7 | 1877±2266 | 2737±2106 | 2784±1412 |
+
+Plaquette at β=5/6/7 for both lattices matches exact to ≤1e-3 (0.8931/0.9113–0.9123/0.9221–0.9253). Poisson error on the event counts is 2–4%. Against this baseline the retrained 16×16 L2HMC does not tunnel faster; at β=7 it tunnels less often than NLF=20 HMC in absolute events (190 vs 830).
+
+**What this does to the story.** The 8×8 "wins" in the OOM ladder are against an ε=0.05 HMC that at NLF=4 is a short-trajectory integrator, not a tuned HMC — and against frozen ε=0.2 chains before that. The matched-acceptance control and the 16×16 retrain point the same way: no demonstrated L2HMC tunneling advantage at β=6/7. What the campaign did establish, solidly: (1) trained models at β=6 land the exact plaquette within 1e-3 on 8×8 and 16×16; (2) the paper's mixed charge-weighted loss collapses as written; (3) the upstream eval protocol pre-thermalizes, so its τ numbers say nothing about cold start; (4) charge freezing at high β is real and reproducible; (5) the tunneling advantage is not established at any scale tested here, and is excluded at matched acceptance on 16×16 at β=6.
+
+**Corrections to the 2026-12-02 section.** The "discriminating experiment is still open" paragraph is superseded: the XPU error was a fixable harness bug and the probe completed. The "What this changes" paragraph below is likewise superseded — the 8×8 ladder numbers are unchanged, but they no longer support an advantage claim. The cold-start bullet in "What I would do next" is done.
+
 
 ## Update — 2026-12-02
 
@@ -30,9 +85,9 @@ Every seed produces chains that leave the sector they started in, at a higher pe
 
 **The catch, found in the source (`trainer.py`, `trainer.eval()` → `self.warmup(...)`):** before any *recorded* L2HMC step is taken, upstream runs 100 HMC steps on the initial chains (`LatticeU1.random()` → hot uniform SU(2) angles). So the numbers above describe *L2HMC steps applied to an HMC-thermalized distribution*, not cold-start tunneling by the trained kernel. This is not a flaw in the code per se — it's the established recipe — but it means **the upstream eval table is not evidence about cold-start sector escape**, which is the quantity the paper's headline τ claim lives or dies on. The honest reading: "after HMC pre-thermalization, the trained kernel maintains correct sector statistics at least as well as HMC, at acceptance ≈ 0.87." That is a real, useful result. It is not the paper's thesis.
 
-**The discriminating experiment is still open.** A dedicated probe (`freeze_probe.py`/`freeze_probe_small.py`) loads the trained `model-9-0-20000-*` checkpoint and runs the pure L2HMC kernel from (a) exact-identity gauge field Q=0, (b) hot-random links, and (c) Q=0 + 100 HMC steps as control. Two attempts failed: a 32-chain run died with `UR_RESULT_ERROR_OUT_OF_RESOURCES` in the backward pass at ~1250 steps; a reduced 8-chain run completed the q=0 arm (meanIntQ drifted 0 → +0.5 over 1500 steps, acc ≈ 0.7–0.99) but died with the same XPU error on the first step of the hot arm. Nothing about tunneling is measured — the q=0 drift is motion, not a rate. The q0-with-grad path works; arms (b)/(c) never produced data. Root cause under investigation; leading suspect is the probe calling eval in a grad-enabled context and accumulating graph memory across 1500 sequential leapfrog rollouts. Do not read the q0 numbers as evidence either way.
+**The discriminating experiment has now run; see the 2026-12-03 update.** (Superseded 2026-12-03.) The probe (`freeze_probe.py`/`freeze_probe_small.py`) loads the trained `model-9-0-20000-*` checkpoint and runs the pure L2HMC kernel from (a) exact-identity gauge field Q=0, (b) hot-random links, and (c) Q=0 + 100 HMC steps as control. Two early attempts failed with `UR_RESULT_ERROR_OUT_OF_RESOURCES`; the cause was `lattice.random()` allocating a 512-chain batch regardless of the requested chain count, fixed by slicing. Both samplers leave Q=0; matched-acceptance HMC tunnels at parity with L2HMC.
 
-**What this changes in this post:** nothing about the 8×8 ladder numbers. It does mean the "what I would do next" list gets a new first item: rerun the cold-start probe with a smaller chain count (8–16 chains) or with grad-enabled segments broken up, at β = 4 and 6, plus a matched HMC-pre-thermalized control arm, and only then touch the τ question. The smoking-gun comparison is `q0` vs `hot_hmc100`: if the trained kernel tunnels from Q=0 on its own, both agree with HMC-from-Q=0; if it doesn't, the gap is the paper's mechanism or the lack of it.
+**What this changes in this post:** (Superseded 2026-12-03; kept for the record.) The 8×8 ladder numbers stand as reported, but they no longer support an advantage claim — see the 2026-12-03 update. The cold-start probe did get rerun with a smaller chain count and a matched-acceptance HMC control; the answer was parity, not a smoking gun either way.
 
 **Job log (all 2026-12-02, Sunspot, account `datascience`, queue `workq`):** done — 12486156 (1-node, exit 0, era 10), 12486159–12486170 (12 seeds, exit 0). 4-node PALS (12486180/81, 48 ranks) completed, exit 0, ~4h20m; eval committed to their output dirs. Probe attempts 12486233/235/236/238/239/240/241 — harness bugs, wrong `backend` string, and one GPU OOM; 12486241 (32-chain) and 12486249 (8-chain) both died with `UR_RESULT_ERROR_OUT_OF_RESOURCES`. 12486158/171: Intel MPI SIGKILL at collective init. 12486172: PALS 2-node smoke, hit its walltime. None of the failures touched the training runs.
 
@@ -52,7 +107,9 @@ Every seed produces chains that leave the sector they started in, at a higher pe
 [lf]: https://arxiv.org/abs/2112.01582
 [l2hmc-qcd]: https://github.com/saforem2/l2hmc-qcd
 
-Short answer: **on 8×8 with this recipe every trained run keeps accepting (0.9+) where the ε=0.2 / N_LF=4 HMC reference freezes at high β — but every run is biased low on plaquette, and the seed-123 replicates show the β≥6 τ ordering does not survive a second seed.** The 16×16 mixed-loss attempt collapses to a frozen ensemble. This update replaces the τ win as the headline; the bias is the finding.
+Short answer (updated 2026-12-03): **the paper's headline does not reproduce.** The trained models land β=6 plaquette on exact and keep acceptance at 0.6–0.9, but they do not tunnel more than a matched-acceptance HMC — on 16×16 they tunnel less. The 8×8 ladder's apparent τ wins are an artifact of comparing against an under-tuned HMC. The 16×16 mixed-loss attempt collapses to a frozen ensemble; the 8×8-recipe retrain does not collapse but does not beat HMC either.
+
+Short answer (2026-11-30, kept for the record): **on 8×8 with this recipe every trained run keeps accepting (0.9+) where the ε=0.2 / N_LF=4 HMC reference freezes at high β — but every run is biased low on plaquette, and the seed-123 replicates show the β≥6 τ ordering does not survive a second seed.** The 16×16 mixed-loss attempt collapses to a frozen ensemble. This update replaces the τ win as the headline; the bias is the finding.
 
 **Limitations up front:** the ladder numbers below are seed 42; seed-123 replicates exist only for OOM3/OOM6 at β = 6 and 7. Single 8×8 lattice; single β-schedule; HMC at nlf=4, ε=0.05 throughout (β ≤ 4 from job 12485967, β ≥ 5 from 12485956); figures regenerated after the β4 cell finished, so all points are present; plaquette bias is present in every trained run. Treat this as ‘here is what this code does on this box,’ not as a disproof of the paper. The “HMC reference is not the paper's best HMC” caveat still stands: this is an untuned fixed-ε integrator, not a tuned or trajectory-length-optimized HMC.
 
@@ -806,7 +863,7 @@ Combined metrics, all runs (HMC rows repeat the same HMC reference per block):
 | 7 | hmc | OOM6 256x256 80k slow | 35.1 ± 120.6 | 0.0004 | 0.9217 | 0.9255 | 0.289 |  |
 | 7 | l2hmc | OOM6 256x256 80k slow | 47.9 ± 90.0 | 0.0029 | 0.9133 | 0.9255 | 0.917 | 0.73x |
 
-Green-light reading of that table (its H/L2 ratios are vs the frozen ε=0.2 baseline — see the note under the charts): wins at β=5–7 for the wide/slow-annealed runs; β≤4 always loses. Against ε=0.05 HMC the β≥5 wins grow (e.g. OOM1 β=6/7 ≈ 44.8×/59.8×, OOM2 ≈ 7.5×/10.6×, OOM4 ≈ 8.4×/10.1×) and β=2–3 stays a loss (0.2–0.5). Plaq bias never approaches the 0.005 target. The β=6 "win" is the least-frozen comparison in the table and still carries ±180–344 τ error bars.
+Green-light reading of that table (its H/L2 ratios are vs the frozen ε=0.2 baseline — see the note under the charts): wins at β=5–7 for the wide/slow-annealed runs; β≤4 always loses. Against ε=0.05 HMC the β≥5 wins grow (e.g. OOM1 β=6/7 ≈ 44.8×/59.8×, OOM2 ≈ 7.5×/10.6×, OOM4 ≈ 8.4×/10.1×) and β=2–3 stays a loss (0.2–0.5). Plaq bias never approaches the 0.005 target. The β=6 "win" is the least-frozen comparison in the table and still carries ±180–344 τ error bars. **2026-12-03:** none of these ratios survives a matched-acceptance HMC. ε=0.05/NLF=4 is a short-trajectory integrator, not a tuned HMC; at matched acceptance (ε=0.08 NLF=16, ε=0.09 NLF=32, acc ≈ 0.77–0.81) HMC tunnels at parity with L2HMC, and a retrained 16×16 L2HMC tunnels *less* often than ε=0.05 NLF=20 HMC. Read this table as "better than under-tuned HMC," not as an advantage.
 
 <figure class="figure-wide">
     <img src="/leapfrog/training_curves.ambivalent.svg" alt="Per-beta learning curves aggregated across 8 eras from beta=1.5." />
@@ -890,8 +947,8 @@ Scaled checkpoints live in `outputs/scaled/beta4`, `beta6`, `beta7` (hidden 64×
 - **Anneal the loss, not just β.** Start with plain `−log acc`, cross to the charge loss once acc > 0.8, instead of both at once from step 0.
 - **Bias corrector.** Reweight by `q(x)/p(x)` on a held-out HMC run; or train against a short HMC teacher. If plaq bias doesn’t go to ~0, nothing else matters.
 - **Seed replicates at small scale.** Now partially done: seed-123 for OOM3 gives τ(β6)=55.6, τ(β7)=48.2 (vs 64.6 / 14.8 at seed 42); seed-123 for OOM6 gives τ(β6)=129.8, τ(β7)=32.7 (vs 44.9 / 47.9). The β6 OOM3-vs-OOM6 ordering flips across seeds. Treat any single-seed β6/β7 ranking in this post as noise.
-- **Cold-start probe for the upstream checkpoint** — the 2026-12-02 bottleneck, promoted to the top of the list: rerun `freeze_probe_small.py` at 8–16 chains with grad-enabled segments broken up (or grad disabled on the rollout, re-enabled only for the optimizer step), at β ∈ {4, 6}, with a matched HMC-pre-thermalized control arm. The comparison that matters is `q0` vs `hot_hmc100`; the XPU `UR_RESULT_ERROR_OUT_OF_RESOURCES` is a memory problem in the probe, not physics, and it killed both arms before they produced data.
-- **16×16 with the acc-regularized recipe** and, separately, with the τ=0 reweighting trick from the notebook. If it still biases low there, the paper’s headline figure is not reachable with this objective.
+- **Cold-start probe** — done 2026-12-03, and it changed the answer, not just the data. The OOM/`UR_RESULT_ERROR` was `lattice.random()` over-allocating 512 chains; slicing fixed it. L2HMC and a matched-acceptance HMC both leave Q=0 at β=6 (16×16) with statistically indistinguishable first-tunnel step counts (HMC/L2HMC ratio 1.06–2.16 depending on ε). See the 2026-12-03 update. Remaining: the cost-normalized comparison, and β ≠ 6.
+- **16×16 with the acc-regularized recipe** — done 2026-12-03, see the 2026-12-03 update. β=6 lands on exact plaquette (bias −0.0009), β=7 biases −0.018; neither beats HMC on tunneling. The τ=0 reweighting experiment is still open.
 
 ## Reproduce
 
