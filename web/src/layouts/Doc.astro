@@ -3028,9 +3028,19 @@ const articleSchema =
                         'iosevka-etoile':
                             '/fonts/iosevka-etoile/iosevka-etoile.css',
                         openmono: '/fonts/openmono/openmono.css',
+                        'openmono-condensed': '/fonts/openmono/openmono.css',
+                        'openmono-regular': '/fonts/openmono/openmono.css',
                         'openmono-kinky':
                             '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-condensed':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-regular':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
                         'openmono-nerd':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-condensed':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-regular':
                             '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const codeFontStylesheets: Record<string, string> = {
@@ -3041,13 +3051,24 @@ const articleSchema =
                         'miosevka-term':
                             '/fonts/miosevka-term/miosevka-term.css',
                         openmono: '/fonts/openmono/openmono.css',
+                        'openmono-condensed': '/fonts/openmono/openmono.css',
+                        'openmono-regular': '/fonts/openmono/openmono.css',
                         'openmono-kinky':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-condensed':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-regular':
                             '/fonts/openmono-kinky/openmono-kinky.css',
                         'openmono-nerd':
                             '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-condensed':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-regular':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const fontKey =
-                        html.getAttribute('data-mono-font') ?? 'openmono'
+                        html.getAttribute('data-mono-font') ??
+                        'openmono-condensed'
                     const fontHref = fontStylesheets[fontKey]
                     let fontLink = previewDoc.querySelector<HTMLLinkElement>(
                         '#selected-body-font',

@@ -250,17 +250,35 @@
             'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-miosevka-qp:
             'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
-        /* OpenMono (UltraCondensed) — site subset ships 400/700 + italics.
-           Nerd carries the site's PUA icon subset baked in; Kinky is the
-           decorative curled-terminal cut. Kitty config equivalent:
-           style=UltraCondensed features='calt cv03 cv04 +NWID'. */
+        /* OpenMono — Condensed is the site default, UltraCondensed for code,
+           Regular available;
+           widths for each cut. Nerd carries the site's PUA icon subset
+           baked in; Kinky is the decorative curled-terminal cut. Kitty
+           config equivalent: style=UltraCondensed features='calt cv03
+           cv04 +NWID'. */
         --font-stack-openmono:
             'OpenMono Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-condensed:
+            'OpenMono Condensed Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-regular:
+            'OpenMono Regular Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-openmono-kinky:
             'OpenMono Kinky Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-kinky-condensed:
+            'OpenMono Kinky Condensed Web', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
+        --font-stack-openmono-kinky-regular:
+            'OpenMono Kinky Regular Web', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
         --font-stack-openmono-nerd:
             'OpenMono Nerd Web', 'Symbols Nerd Font', 'JetBrains Mono', Menlo,
             Monaco, monospace;
+        --font-stack-openmono-nerd-condensed:
+            'OpenMono Nerd Condensed Web', 'Symbols Nerd Font',
+            'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-nerd-regular:
+            'OpenMono Nerd Regular Web', 'Symbols Nerd Font', 'JetBrains Mono',
+            Menlo, Monaco, monospace;
         --font-stack-system:
             ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas,
             'Liberation Mono', 'Courier New', monospace;
@@ -280,15 +298,15 @@
         --font-stack-iosevka-etoile:
             'Iosevka Etoile Web', ui-serif, Georgia, serif;
         /* Two independent font axes, each set by its own picker / attribute:
-             body  → --font-stack      via [data-mono-font]   (default QP)
-             code  → --code-font-family via [data-code-font]   (default Term)
+             body  → --font-stack      via [data-mono-font]   (default OpenMono Condensed)
+             code  → --code-font-family via [data-code-font]   (default OpenMono UltraCondensed)
            Code-block rules reference --code-font-family (NOT --font-family),
            so the two never bleed into each other. 'Symbols Nerd Font' is
            appended to both so icons render regardless of either choice. */
-        --font-stack: var(--font-stack-openmono);
+        --font-stack: var(--font-stack-openmono-condensed);
         --font-family: var(--font-stack), 'Symbols Nerd Font';
-        /* Code default = Term (mono metrics for ASCII / column alignment),
-           independent of the body font. Overridden by [data-code-font]. */
+        /* Code default = OpenMono UltraCondensed. Overridden by
+           [data-code-font]. */
         --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
         /* Body type: back to the default 16px. Absolute px so
            descendants using this token don't double-apply the rem bump. */
@@ -383,11 +401,29 @@
     :root[data-mono-font='openmono'] {
         --font-stack: var(--font-stack-openmono);
     }
+    :root[data-mono-font='openmono-condensed'] {
+        --font-stack: var(--font-stack-openmono-condensed);
+    }
+    :root[data-mono-font='openmono-regular'] {
+        --font-stack: var(--font-stack-openmono-regular);
+    }
     :root[data-mono-font='openmono-kinky'] {
         --font-stack: var(--font-stack-openmono-kinky);
     }
+    :root[data-mono-font='openmono-kinky-condensed'] {
+        --font-stack: var(--font-stack-openmono-kinky-condensed);
+    }
+    :root[data-mono-font='openmono-kinky-regular'] {
+        --font-stack: var(--font-stack-openmono-kinky-regular);
+    }
     :root[data-mono-font='openmono-nerd'] {
         --font-stack: var(--font-stack-openmono-nerd);
+    }
+    :root[data-mono-font='openmono-nerd-condensed'] {
+        --font-stack: var(--font-stack-openmono-nerd-condensed);
+    }
+    :root[data-mono-font='openmono-nerd-regular'] {
+        --font-stack: var(--font-stack-openmono-nerd-regular);
     }
 
     /* ── CODE font axis — [data-code-font] sets --code-font-family,
@@ -414,13 +450,37 @@
     :root[data-code-font='openmono'] {
         --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
     }
+    :root[data-code-font='openmono-condensed'] {
+        --code-font-family:
+            var(--font-stack-openmono-condensed), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-regular'] {
+        --code-font-family:
+            var(--font-stack-openmono-regular), 'Symbols Nerd Font';
+    }
     :root[data-code-font='openmono-kinky'] {
         --code-font-family:
             var(--font-stack-openmono-kinky), 'Symbols Nerd Font';
     }
+    :root[data-code-font='openmono-kinky-condensed'] {
+        --code-font-family:
+            var(--font-stack-openmono-kinky-condensed), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-kinky-regular'] {
+        --code-font-family:
+            var(--font-stack-openmono-kinky-regular), 'Symbols Nerd Font';
+    }
     :root[data-code-font='openmono-nerd'] {
         --code-font-family:
             var(--font-stack-openmono-nerd), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-nerd-condensed'] {
+        --code-font-family:
+            var(--font-stack-openmono-nerd-condensed), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-nerd-regular'] {
+        --code-font-family:
+            var(--font-stack-openmono-nerd-regular), 'Symbols Nerd Font';
     }
 
     /* Apply the code font to all code-bearing elements. References

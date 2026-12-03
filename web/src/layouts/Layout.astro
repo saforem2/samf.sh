@@ -87,7 +87,7 @@ const fontFaceCss = [
     data-webtui-theme={deckTheme ?? 'custom-light'}
     data-deck-theme={deckTheme}
     data-deck={deck ? '' : undefined}
-    data-mono-font={deck ? 'ibm-plex-sans' : 'openmono'}
+    data-mono-font={deck ? 'ibm-plex-sans' : 'openmono-condensed'}
     data-code-font={deck ? 'ibm-plex-mono' : 'openmono'}>
     <head>
         <meta charset="UTF-8" />
@@ -197,17 +197,16 @@ const fontFaceCss = [
             }
 
             // Font preferences — two independent axes, set before paint to
-            // avoid FOUC. Body font (default mIosevka-QP, quasi-proportional
-            // for prose) via data-mono-font; code font (default mIosevka-Term,
-            // mono metrics for ASCII/alignment) via data-code-font. Returning
-            // visitors only have 'mono-font' stored; 'code-font' defaults to
-            // term, matching the old QP-body behavior. See the two-axis CSS in
-            // global.css.
+            // avoid FOUC. Body font defaults to OpenMono Condensed and code
+            // font to OpenMono (UltraCondensed) on the site; decks get IBM
+            // Plex Sans/Mono — see the two-axis CSS in global.css.
             // Decks (SlideLayout) default to IBM Plex Sans / IBM Plex Mono
             // instead — presentation type needs weight and aperture, not
             // quasi-proportional frugality. A stored pick still wins.
             const isDeck = document.documentElement.hasAttribute('data-deck')
-            const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'openmono'
+            const defaultBodyFont = isDeck
+                ? 'ibm-plex-sans'
+                : 'openmono-condensed'
             const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'openmono'
             // One-time migration: the picker this replaced persisted
             // its miosevka-qp fallback on load, so a stored
@@ -267,7 +266,7 @@ const fontFaceCss = [
                 localStorage.removeItem('mono-font-explicit')
                 document.documentElement.setAttribute(
                     'data-mono-font',
-                    isDeck ? 'ibm-plex-sans' : 'openmono',
+                    isDeck ? 'ibm-plex-sans' : 'openmono-condensed',
                 )
                 document.documentElement.setAttribute('data-font-default', '')
             }).observe(document.documentElement, {
@@ -308,7 +307,7 @@ const fontFaceCss = [
                             'data-mono-font',
                             document.documentElement.hasAttribute('data-deck')
                                 ? 'ibm-plex-sans'
-                                : 'openmono',
+                                : 'openmono-condensed',
                         )
                         html.setAttribute('data-font-default', '')
                     }
