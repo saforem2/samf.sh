@@ -3253,7 +3253,7 @@ html[data-webtui-theme='catppuccin-latte'] {
         background-color: var(--background1);
         border-bottom: 0.075ch solid
             color-mix(in oklch, var(--foreground3) 50%, var(--background2));
-        color: var(--accent, var(--blue));
+        color: var(--foreground0);
         font-weight: 700;
     }
     /* Zebra striping for body rows. Soft tint = --background1 at low
