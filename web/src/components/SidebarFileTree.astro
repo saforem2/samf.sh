@@ -1122,9 +1122,6 @@ const ICON_ABOUT = '\u{f1028}'
                             class:list={['toc-heading', `depth-${h.depth}`]}
                             data-heading-slug={h.slug}
                             data-depth={h.depth}>
-                            <span class="toc-hash" aria-hidden="true">
-                                {'#'.repeat(h.depth)}
-                            </span>
                             <span class="toc-text">{h.text}</span>
                         </a>
                     ))}
@@ -1558,7 +1555,7 @@ const ICON_ABOUT = '\u{f1028}'
            heading outline reads as nested *under* that page, not as a sibling
            sitting flush with it. */
         margin-inline-start: 0;
-        /* Indent the heading hashes a modest step in from the active page
+        /* Indent the headings a modest step in from the active page
            link so the outline reads as nested under that page. */
         padding-inline-start: 2ch;
     }
@@ -1572,43 +1569,26 @@ const ICON_ABOUT = '\u{f1028}'
         text-decoration: none;
         line-height: 1.3;
     }
-    .sidebar-toc .toc-hash {
-        flex-shrink: 0;
-        /* auto width — no fixed box to overflow; right-aligned so the deeper
-           markers (##, ###) stay visually anchored to the label. */
-        color: var(--foreground2);
-        font-size: 0.8em;
-        letter-spacing: -0.05ch;
-        opacity: 0.85;
-    }
     .sidebar-toc .toc-text {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    /* Depth indent: each level's `#` marker sits roughly under the first
-       character of its parent's title, so the outline reads like nested
-       markdown:
-
-           ## Heading 2
-           ### Heading 3
-              #### Heading 4
-
-       depth-2 is flush (the row base is 0 inset); each deeper level steps in
-       by ~3ch (one `#` worth of marker + the hash→text gap), growing slightly
-       at the deepest levels since each adds another `#`. */
+    /* Depth indent: deeper headings step in so the outline reads as
+       nested under the active page. depth-2 is flush with the base pad;
+       each level steps in by 2.5ch. */
     .sidebar-toc .toc-heading.depth-3 {
-        padding-inline-start: 3ch;
+        padding-inline-start: 2.5ch;
     }
     .sidebar-toc .toc-heading.depth-4 {
-        padding-inline-start: 6ch;
+        padding-inline-start: 5ch;
     }
     .sidebar-toc .toc-heading.depth-5 {
-        padding-inline-start: 10ch;
+        padding-inline-start: 7.5ch;
     }
     .sidebar-toc .toc-heading.depth-6 {
-        padding-inline-start: 14ch;
+        padding-inline-start: 10ch;
     }
 
     /* Collapse depth-3+ subheadings by default; reveal only the ones whose
@@ -1667,20 +1647,16 @@ const ICON_ABOUT = '\u{f1028}'
     /* Full-bleed active marker: pull the tinted band back under the
        .sidebar-toc 2ch padding so the highlight reaches the container edge
        instead of stopping short of it. padding-left keeps the text at its
-       original x (base 2ch for h2, base 2ch + 3ch depth-3 indent for h3). */
+       original x (base 2ch for h2, base 2ch + 2.5ch depth-3 indent for h3). */
     .sidebar-toc .toc-heading.depth-2.active {
         margin-left: -2ch;
         padding-left: 2ch;
     }
     .sidebar-toc .toc-heading.depth-3.active {
         margin-left: -2ch;
-        padding-left: 5ch;
+        padding-left: 4.5ch;
     }
 
-    .sidebar-toc .toc-heading.active .toc-hash {
-        color: inherit;
-        opacity: 1;
-    }
     .sidebar-toc .toc-heading:hover {
         background-color: var(--focus-hover-bg, var(--background1));
         color: var(--foreground0);
