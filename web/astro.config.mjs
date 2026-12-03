@@ -45,7 +45,12 @@ import { rehypeAnsi } from './src/utils/rehype-ansi.mjs'
 
 import { createHighlighter } from 'shiki'
 import { createCssVariablesTheme } from 'shiki'
-import { customDarkTheme, customLightTheme } from './src/shiki-themes.mjs'
+import {
+    customDarkTheme,
+    customLightTheme,
+    catppuccinMocha,
+    catppuccinLatte,
+} from './src/shiki-themes.mjs'
 
 // The default light/dark slots use the site's Vim/Kitty palette-matched
 // themes. They replace min-light and one-dark-pro in place, so the number of
@@ -506,8 +511,8 @@ export default defineConfig({
             themes: {
                 'custom-light': customLightTheme,
                 'custom-dark': customDarkTheme,
-                catppuccin: 'catppuccin-mocha',
-                'catppuccin-latte': 'catppuccin-latte',
+                catppuccin: catppuccinMocha,
+                'catppuccin-latte': catppuccinLatte,
             },
             colorReplacements: {
                 'one-light': {
