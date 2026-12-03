@@ -267,14 +267,8 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
     position: sticky;
     top: 0;
     z-index: 3;
-    /* A sticky element paints over nothing by default, and border-collapse
-       hands the cell borders to the table, so the band needs its own opaque
-       fill and its border redrawn as an inset shadow. */
+    /* Opaque fill so the rows passing underneath don't bleed through. */
     background-color: var(--background1);
-    box-shadow:
-      inset 0 1px 0 var(--foreground3),
-      inset 0 -1px 0 var(--foreground3),
-      inset -1px 0 0 var(--foreground3);
   }
   /* The first header cell is sticky on both axes. Keep it above the other
      sticky header cells, which otherwise paint over its label when the table
