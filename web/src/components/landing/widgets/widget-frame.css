@@ -23,7 +23,7 @@
 
 #widgets-grid.home-grid > [data-widget-card] {
     position: relative;
-    /* overflow must stay visible: the injected frame badge / [a]bout chip
+    /* overflow must stay visible: the injected frame badge / about chip
        translate -50% above the card edge. Clipping lives on the widget
        root / inner scroll container instead. */
     overflow: visible !important;
@@ -239,16 +239,9 @@
         transform 0.1s ease-out,
         box-shadow 0.1s ease-out;
 }
-#widgets-grid.home-grid .wbl-frame-badge u::before {
-    content: '[';
-    color: var(--wbl-accent);
-}
-#widgets-grid.home-grid .wbl-frame-badge u::after {
-    content: ']';
-    color: var(--wbl-accent);
-}
 #widgets-grid.home-grid .wbl-frame-badge u {
     text-decoration: none !important;
+    color: var(--accent);
 }
 #widgets-grid.home-grid #intro-widget .wbl-frame-badge {
     left: 1.2ch;

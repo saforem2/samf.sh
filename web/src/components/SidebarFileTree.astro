@@ -288,10 +288,10 @@ const labelWithKey = (slug: string) => {
     const label = categoryLabels[slug]
     if (key === undefined) return label
     const keyIndex = label.toLowerCase().indexOf(key.toLowerCase())
-    if (keyIndex === -1) return `[${key}] ${label}`
+    if (keyIndex === -1) return label
     return (
         label.slice(0, keyIndex) +
-        `<span class="cat-key">[</span>${label[keyIndex]}<span class="cat-key">]</span>` +
+        `<span class="cat-key">${label[keyIndex]}</span>` +
         label.slice(keyIndex + 1)
     )
 }
@@ -1729,10 +1729,11 @@ const ICON_ABOUT = '\u{f1028}'
         display: none;
     }
 
-    /* ── Keybind bracket styling ── */
-
-    .cat-key {
-        opacity: 0.35;
+    /* ── Keybind hint: accent-colored mnemonic letter ──
+       The label HTML is injected via set:html, so it never gets this
+       component's scope attribute — the rule has to be global. */
+    :global(.cat-key) {
+        color: var(--accent);
     }
 
     /* ── Hidden items ── */
@@ -1799,7 +1800,7 @@ const ICON_ABOUT = '\u{f1028}'
     // Single-letter shortcuts for sidebar categories.
     // Order MUST match the children of #category-list in
     // SidebarFileTree's rendered DOM (see categoryKeybinds above):
-    //   0 = [a]bout, 1 = [p]osts, 2 = [t]alks, 3 = [m]ore, 4 = [s]tyle
+    //   0 = about, 1 = posts, 2 = talks, 3 = more, 4 = style
     const categoryKeys: Record<string, number> = {
         a: 0,
         p: 1,

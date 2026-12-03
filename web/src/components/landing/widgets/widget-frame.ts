@@ -74,7 +74,7 @@ function mountFrameBadges(root: Element) {
                 const chip = document.createElement('a')
                 chip.className = 'wbl-about-chip'
                 chip.href = cta.getAttribute('href') ?? '/about'
-                chip.textContent = (cta.textContent ?? '[a]bout →')
+                chip.textContent = (cta.textContent ?? 'about →')
                     .trim()
                     .replace(/\s+/g, ' ')
                 card.prepend(chip)

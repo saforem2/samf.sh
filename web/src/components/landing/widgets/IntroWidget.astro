@@ -36,7 +36,7 @@ const { variant, total, home = false } = Astro.props
                 </span>
                 {home && (
                     <a href="/about" class="iw-title-about">
-                        [a]bout &rarr;
+                        <span class="key-letter">a</span>bout &rarr;
                     </a>
                 )}
             </div>
@@ -333,16 +333,16 @@ const { variant, total, home = false } = Astro.props
         }
     }
 
-    /* ── Title row: avatar name + right-justified [a]bout CTA ────────────
-       The "Sam Foreman" title badge and the [a]bout link share one line,
-       with [a]bout pushed to the far right (margin-left:auto). */
+    /* ── Title row: avatar name + right-justified about CTA ─────────────
+       The "Sam Foreman" title badge and the about link share one line,
+       with the about link pushed to the far right (margin-left:auto). */
     .iw-title-row {
         display: flex;
         align-items: center;
         gap: 1ch;
     }
     .iw-title-row .iw-about-title {
-        /* Stretch the title band across the row (up to the [a]bout CTA),
+        /* Stretch the title band across the row (up to the about CTA),
            so its tinted background spans the available width instead of
            hugging just the name. */
         flex: 1 1 auto;
@@ -378,6 +378,15 @@ const { variant, total, home = false } = Astro.props
             border-color 0.1s linear,
             transform 0.1s ease-out,
             box-shadow 0.1s ease-out;
+
+        .key-letter {
+            color: var(--accent);
+        }
+    }
+    .iw-title-about:hover .key-letter,
+    .iw-title-about:focus-visible .key-letter,
+    .iw-title-about[data-vim-focused='true'] .key-letter {
+        color: inherit;
     }
     /* !important on the hover background: the chip is an <a>, so the base
        layer's `body a:hover` relative-color rule otherwise repaints it a
@@ -454,7 +463,7 @@ const { variant, total, home = false } = Astro.props
         }
     }
 
-    /* Wrap: icon row + [a]bout CTA. On wide containers they sit
+    /* Wrap: icon row + about CTA. On wide containers they sit
        side-by-side (about pinned right); on narrow (mobile) the
        about chip drops to its own row, full-width. */
     .iw-social-wrap {
@@ -468,7 +477,7 @@ const { variant, total, home = false } = Astro.props
         padding-block-start: 0.6lh;
         margin-top: auto;
     }
-    /* [a]bout → CTA chip. Same keycap-chip language as the icon row,
+    /* About → CTA chip. Same keycap-chip language as the icon row,
        with a wider tap target and the accent blue palette. */
     .iw-social-wrap > .iw-nav-home {
         margin-left: auto;

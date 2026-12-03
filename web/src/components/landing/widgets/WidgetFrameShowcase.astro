@@ -216,7 +216,7 @@ const { framed = true } = Astro.props
     .wbl-root.framed :global(#intro-widget h1 [is-='badge']) {
         display: none !important;
     }
-    /* Promote [a]bout → from inline CTA to a second border chip on the
+    /* Promote the about link from inline CTA to a second border chip on the
        intro card (top-right) so the Sam Foreman chip owns the top-left
        and the about affordance mirrors it. Hidden from the title row so
        it doesn't leave dead space, then re-injected as a positioned clone. */
@@ -335,21 +335,11 @@ const { framed = true } = Astro.props
             transform 0.1s ease-out,
             box-shadow 0.1s ease-out;
     }
-    /* Restore the colored [brackets] that global.css renders on <u>
-       inside .widget-link — they were suppressed by the previous rule's
-       inline override; re-enable only inside the chip so the badge reads
-       `[w]ork` / `[p]osts` as before. The `p osts` gap was the missing
-       bracket content leaving an empty inline box. */
-    .wbl-root.framed :global(.wbl-frame-badge u::before) {
-        content: '[';
-        color: var(--wbl-accent);
-    }
-    .wbl-root.framed :global(.wbl-frame-badge u::after) {
-        content: ']';
-        color: var(--wbl-accent);
-    }
+    /* The framed badge keeps the widget's <u>-marked keybind letter,
+       tinted with the chip accent (global.css paints it var(--accent)). */
     .wbl-root.framed :global(.wbl-frame-badge u) {
         text-decoration: none !important;
+        color: var(--accent);
     }
 
     /* All chips on the left now — the About exception is no longer needed,
@@ -360,7 +350,7 @@ const { framed = true } = Astro.props
         right: auto;
     }
 
-    /* Showcase-only grid swap: [w]ork ↔ [l]ast.fm (work bottom-left →
+    /* Showcase-only grid swap: work ↔ last.fm (work bottom-left →
        top-right, last.fm top-right → bottom-left). Keeps 10-col math
        intact — just exchange their grid-column/row. */
     .wbl-root.framed :global(#widgets-grid.intro-v21 .work-widget) {
@@ -725,7 +715,7 @@ const { framed = true } = Astro.props
                     chip.className = 'wbl-about-chip'
                     chip.href = cta.getAttribute('href') ?? '/about'
                     // Preserve the bracketed label without double-encoding the arrow.
-                    chip.textContent = (cta.textContent ?? '[a]bout →')
+                    chip.textContent = (cta.textContent ?? 'about →')
                         .trim()
                         .replace(/\s+/g, ' ')
                     card.prepend(chip)

@@ -2759,25 +2759,18 @@ pre.astro-code span.line.is-line-linked > .code-line-link {
     }
 }
 
+/* Keybind hint: the bound letter is tinted with --accent, no brackets.
+   Used by the home widget link titles (.widget-link) and the sidebar
+   category labels (.cat-key). The <u> element is purely a hook; it renders
+   as plain inline text. */
 .widget-link {
     text-decoration: none;
     color: inherit;
 
     u {
-        /* text-decoration: underline; */
         text-decoration: none !important;
-        /* font-weight: bold; */
-        /* text-decoration-color: inherit; */
-        /* text-decoration-thickness: 2pt; */
+        color: var(--accent);
     }
-}
-
-.widget-link u::before {
-    content: '[';
-}
-
-.widget-link u::after {
-    content: ']';
 }
 
 /* Figure captions — centered under the image, italic prose body,
