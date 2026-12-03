@@ -7,6 +7,8 @@ date-modified: 2026-12-02
 description: 'Full report of the LeapfrogLayers reproduction: 8x8 capacity ladder, 16x16 paper-faithful run, HMC baselines and the ε=0.05 re-measurement. Headline: plaquette lands on exact, charge freezing reproduces, but the paper’s “L2HMC beats HMC on τ_int” does not. Includes the 2026-12-02 upstream 12-seed β=6 sweep and the eval-protocol catch (upstream pre-thermalizes with 100 HMC steps).'
 ---
 
+import BarChart from '@/components/BarChart.astro'
+
 ## Update — 2026-12-02
 
 **What is and is not established, stated plainly:** the upstream-codebase β=6 recipe trains stably and lands the plaquette on the exact value across twelve independent seeds. That part is solid. The claim that this says anything about *cold-start* topological tunneling is **not established** — the upstream eval protocol pre-thermalizes chains with 100 HMC steps before recording, and I verified that in the source, not by assumption. The discriminating cold-start experiment was attempted and crashed before producing a measurement. Read the rest of this section as a ledger, not a verdict.
@@ -114,45 +116,43 @@ Agreement to 1e-3 confirms the Wilson action, force and MH accept/reject are cor
 
 ### Charge freezing and τ_int
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "HMC |dQ| x1e3 vs beta (eps=0.2, NLF=4)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "|dQ| x1e3" 0 --> 500
-    bar [446.9, 94.32, 13.73, 2.113, 0.7627, 0.4001]
-```
+<div class="mermaid-chart-pair">
+<div class="mermaid-chart-grid">
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "HMC tau_int vs beta (eps=0.2, NLF=4)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "tau_int" 0 --> 450
-    bar [5.154, 18.93, 90.39, 277.5, 435.4, 35.15]
-```
+<BarChart
+    id="hmc-dq-beta"
+    title="HMC |dQ| ×1e-3 vs β (ε=0.2, NLF=4)"
+    yLabel="|dQ| ×1e-3"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: '|dQ|',
+            color: 'blue',
+            data: [446.9, 94.32, 13.73, 2.113, 0.7627, 0.4001],
+        },
+    ]}
+    yMax={500}
+/>
+
+<BarChart
+    id="hmc-tau-beta"
+    title="HMC τ_int vs β (ε=0.2, NLF=4)"
+    yLabel="τ_int"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: 'τ_int',
+            color: 'blue',
+            data: [5.154, 18.93, 90.39, 277.5, 435.4, 35.15],
+        },
+    ]}
+    yMax={450}
+/>
+
+</div>
+</div>
 
 HMC N_LF=4: tunneling collapses and τ_int explodes with β — the same orders of magnitude as the paper's Fig. 3 (log-scale y):
 
@@ -172,130 +172,132 @@ With N_LF=10 for direct paper comparison:
 | τ_int (N=10, ε=0.05) | — | — | — | 545 | 1351 | 1203 |
 | ⟨\|ΔQ\|⟩ (N=10) | 0.76 | 0.19 | 0.030 | 0.005 | 0.0015 | 0.0010 |
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "HMC acceptance vs beta (eps=0.2, NLF=4)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "acc" 0 --> 1.0
-    bar [0.8219, 0.7774, 0.647, 0.4628, 0.3468, 0.2888]
-```
+<BarChart
+    id="hmc-acc-beta"
+    title="HMC acceptance vs β (ε=0.2, NLF=4)"
+    yLabel="acceptance"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: 'acc',
+            color: 'blue',
+            data: [0.8219, 0.7774, 0.647, 0.4628, 0.3468, 0.2888],
+        },
+    ]}
+    yMax={1}
+/>
 
 **Trajectory-length scaling.** Longer trajectories lower τ_int on average (matches the paper's τ-vs-N_LF trend). Not strictly monotone in our runs: β=5 rises 277→320 from N_LF=4→5, and β=6 is flat (435→435).
 L2HMC τ_int vs β (N_LF=4) vs the canonical HMC run:
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "L2HMC tau_int vs beta (NLF=4)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "tau_int" 0 --> 400
-    bar [11.04, 55.94, 345.9, 391.9, 264.8, 176]
-```
+<div class="mermaid-chart-pair">
+<div class="mermaid-chart-grid">
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "L2HMC acceptance vs beta (NLF=4)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "acc" 0 --> 1.0
-    bar [0.745, 0.6597, 0.6016, 0.6009, 0.7148, 0.6727]
-```
+<BarChart
+    id="l2hmc-tau-beta"
+    title="L2HMC τ_int vs β (NLF=4)"
+    yLabel="τ_int"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: 'τ_int',
+            color: 'blue',
+            data: [11.04, 55.94, 345.9, 391.9, 264.8, 176],
+        },
+    ]}
+    yMax={400}
+/>
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "L2HMC plaquette bias |dplaq| x1e3 vs beta"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "|dplaq| x1e3" 0 --> 35
-    bar [0.6928, 0.2693, 31.7, 15.97, 6.656, 5.316]
-```
+<BarChart
+    id="l2hmc-acc-beta"
+    title="L2HMC acceptance vs β (NLF=4)"
+    yLabel="acceptance"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: 'acc',
+            color: 'blue',
+            data: [0.745, 0.6597, 0.6016, 0.6009, 0.7148, 0.6727],
+        },
+    ]}
+    yMax={1}
+/>
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "HMC tau / L2HMC tau (>1 = L2HMC wins)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "ratio" 0 --> 2.0
-    bar [0.4669, 0.3383, 0.2613, 0.7082, 1.644, 0.1997]
-    line [1, 1, 1, 1, 1, 1]
-```
+</div>
+</div>
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "L2HMC / HMC tunneling rate (>1 = more tunneling)"
-    x-axis ["2", "3", "4", "5", "6", "7"]
-    y-axis "ratio" 0 --> 2.0
-    bar [0.675, 0.4393, 0.3752, 0.6864, 1.754, 1.406]
-    line [1, 1, 1, 1, 1, 1]
-```
+<BarChart
+    id="l2hmc-plaq-bias"
+    title="L2HMC plaquette bias |Δplaq| ×1e-3 vs β"
+    yLabel="|Δplaq| ×1e-3"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: '|Δplaq|',
+            color: 'blue',
+            data: [0.6928, 0.2693, 31.7, 15.97, 6.656, 5.316],
+        },
+    ]}
+    yMax={35}
+/>
+
+<div class="mermaid-chart-pair">
+<div class="mermaid-chart-grid">
+
+<BarChart
+    id="hmc-l2hmc-tau-ratio"
+    title="HMC τ / L2HMC τ (>1 = L2HMC wins)"
+    yLabel="ratio"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: 'ratio',
+            color: 'blue',
+            data: [0.4669, 0.3383, 0.2613, 0.7082, 1.644, 0.1997],
+        },
+    ]}
+    refs={[
+        {
+            name: 'parity',
+            color: 'foreground3',
+            dash: [4, 4],
+            data: [1, 1, 1, 1, 1, 1],
+        },
+    ]}
+    yMax={2}
+/>
+
+<BarChart
+    id="l2hmc-tunnel-rate"
+    title="L2HMC / HMC tunneling rate (>1 = more tunneling)"
+    yLabel="ratio"
+    xLabel="β"
+    categories={['2', '3', '4', '5', '6', '7']}
+    series={[
+        {
+            name: 'ratio',
+            color: 'blue',
+            data: [0.675, 0.4393, 0.3752, 0.6864, 1.754, 1.406],
+        },
+    ]}
+    refs={[
+        {
+            name: 'parity',
+            color: 'foreground3',
+            dash: [4, 4],
+            data: [1, 1, 1, 1, 1, 1],
+        },
+    ]}
+    yMax={2}
+/>
+
+</div>
+</div>
 
 Observed: the first sweep (4 eras × 300 epochs, 16×16 net, naive loss −mean(A·ΔQ²)) drove acceptance → 0 for β≥4 (era 2 onward: acc = 0.000, loss flat at 0). **Physics still valid** — the HMC baseline is unaffected — but the L2HMC τ comparison at β≥4 was invalid for that run.
 
@@ -319,6 +321,7 @@ The canonical N_LF=4 numbers behind that claim, straight from `metrics.json`:
 | 7 | l2hmc | 176.0 ± 295.4 | 0.0006 | 0.9202 | 0.9255 | 0.673 |
 
 Canonical numbers from `outputs/full/metrics.json`. Note β=6 win is 435→265 (1.6×) vs the frozen ε=0.2 HMC baseline, or ≈4.7× vs the ε=0.05 N_LF=4 baseline (1237→265; vs the N_LF=10 re-measurement it is ≈5.1×, 1351→265). τ_std=344 either way, so error bars overlap HMC in both comparisons; treat β=6 as marginal, not a clean win. Plaquette bias is unchanged (−0.011).
+
 ## What happened
 
 **Baseline (32×32, 4k epochs)**: τ_int at β6/β7 = 264.8 / 176.0 — against the old frozen ε=0.2 HMC that read as 1.6× better at β6 and 0.2× (i.e. 5× worse) at β7. Against the ε=0.05 N_LF=4 HMC (τ = 1237 / 1024) both are wins, by ≈4.7× and ≈5.8× (2 sig figs). Plaquette biased low at β≥4 (worst −0.032 at β4).
@@ -337,18 +340,18 @@ Canonical numbers from `outputs/full/metrics.json`. Note β=6 win is 435→265 (
 
 So the surface is not monotone in either knob independently: β6 likes width; at fixed width the ranking at β7 flips across seeds (OOM3 vs OOM6). There is no clean scaling law here — and, post-update, the β6/β7 orderings themselves are not seed-stable. Treat every specific ranking on this page as seed-42-only unless the seed-123 pair is quoted alongside it.
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/tau_comparison.light.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
-    <figcaption>OOM ladder vs an ε=0.05 HMC baseline (dashed, shaded = ±1σ across chains; jobs 12485956 for β≥5, 12485967 for β≤4), light theme. Canon is omitted — it is the 32×32 control, not the capacity ladder. Trained runs carry no error bars: every point sits within its own error of its neighbours, and the whiskers turned the panel into noise. Read the band, not the line: at β≥5 the trained runs sit at/below the bottom edge of the HMC 1σ band, but the band is very wide (τ_std ≈ 680 at β=5, ≈1200 at β=6–7), so the “win” is not a clean separation. Lower is better; below the dashed line means beating ε=0.05 HMC step-for-step, which is <em>not</em> the paper's longer-trajectory HMC.</figcaption>
+<figure class="figure-wide dark-content">
+    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
+    <figcaption>Same panel, dark theme. HMC dashed with ±1σ band — τ_std ≈ 680 at β=5 and ≈1200 at β=6–7, so treat the dashed line as a noisy reference, not a hard threshold. N_LF=4 at ε=0.05 is a short trajectory; it is <em>not</em> the paper's HMC setting.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
     <figcaption>Same panel, dark theme. HMC dashed with ±1σ band — τ_std ≈ 680 at β=5 and ≈1200 at β=6–7, so treat the dashed line as a noisy reference, not a hard threshold. N_LF=4 at ε=0.05 is a short trajectory; it is <em>not</em> the paper's HMC setting.</figcaption>
 </figure>
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/tau_win.light.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>HMC tau / L2HMC tau as a function of beta, light theme, ε=0.05 baseline. Every trained run sits above 1 at β = 5, 6 and 7 — but the HMC τ error bars are 200–1200, so this ratio reflects how badly the frozen ε=0.2 chains behaved, not a calibrated speedup. The original ε=0.2 ratios (1.6×–15.8× at β6; OOM1/OOM3 only at β7) are wrong and are not shown.</figcaption>
+<figure class="figure-wide dark-content">
+    <img src="/leapfrog-oom/tau_win.dark.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
+    <figcaption>HMC tau / L2HMC tau as a function of beta, dark theme, ε=0.05 baseline. See the light-theme caption: the ratio is dominated by how frozen the ε=0.2 baseline was, not by a clean sampling speedup.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/tau_win.dark.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
@@ -370,9 +373,9 @@ Every single run, at every β, is biased low on plaquette (except the 32×32 bas
 
 The sign never flips. This is not a seed artifact, an LR bug, or a bug in my plaquette measurement — every run shares the same evaluator, and HMC agrees with I₁/I₀ to ~1e-3. It is a real bias of the learned sampler toward *disordered* configurations. Whatever τ win remains, it is sampling the wrong ensemble more efficiently.
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/plaq_bias_comparison.light.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
-    <figcaption>|⟨plaq⟩ − I₁/I₀| vs β, log scale, light theme. The dashed lines mark 1e-2 and 1e-3. Every trained run is biased low at every β; the ε=0.05 HMC reference is the dashed line with x markers and sits inside 1e-3 everywhere. This figure is unchanged in content from the original post — the bias does not depend on which HMC baseline you trust.</figcaption>
+<figure class="figure-wide dark-content">
+    <img src="/leapfrog-oom/plaq_bias_comparison.dark.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
+    <figcaption>|⟨plaq⟩ − I₁/I₀| vs β, log scale, dark theme. Dashed lines mark 1e-2 and 1e-3. Every trained run is biased low at every β; the ε=0.05 HMC reference (x markers) sits inside 1e-3.</figcaption>
 </figure>
 <figure class="figure-wide dark-content">
     <img src="/leapfrog-oom/plaq_bias_comparison.dark.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
@@ -466,73 +469,115 @@ The complete 16×16 HMC grid (`outputs/repro16/hmc.h5`, job 9101469, 5000 steps 
 | τint(sinQ) | 505.7 ± 294.0 | 918.6 ± 402.7 | 628.1 ± 252.0 |
 | ⟨|ΔQ|⟩ | 0.0016 | 0.0014 | 0.0030 |
 
-
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "tau_int at beta=6 (lower is better)"
-    x-axis ["HMC 8x8 e.2 nlf4", "HMC 8x8 e.05 nlf10", "HMC 8x8 e.05 nlf20", "HMC 16x16 e.05 nlf10", "L2HMC 8x8 canon", "full16 16x16 nlf20", "OOM1 64x64"]
-    y-axis "tau_int" 0 --> 1400
-    bar [435.4, 1351, 766.1, 918.6, 264.8, 505.7, 27.6]
-```
+<BarChart
+    id="tau-beta6-runs"
+    title="τ_int at β=6 (lower is better)"
+    yLabel="τ_int"
+    categories={[
+        'HMC 8×8 ε=.2 nlf4',
+        'HMC 8×8 ε=.05 nlf10',
+        'HMC 8×8 ε=.05 nlf20',
+        'HMC 16×16 ε=.05 nlf10',
+        'L2HMC 8×8 canon',
+        'full16 16×16 nlf20',
+        'OOM1 64×64',
+    ]}
+    series={[
+        {
+            name: 'τ_int',
+            color: 'blue',
+            data: [435.4, 1351, 766.1, 918.6, 264.8, 505.7, 27.6],
+        },
+    ]}
+    yMax={1400}
+    rotate={28}
+    height={260}
+/>
 
 Recomputed from the eval H5 files with the batched per-chain estimator (10k steps × 32 chains, 16×16; 20k × 32, 8×8): HMC ε=0.2 8×8 = 435.4; HMC ε=0.05 8×8 N_LF=10/20 = 1351 / 766; HMC ε=0.05 16×16 N_LF=10 = 918.6 ± 402.7 (N_LF=20 = 628.1 ± 252.0) — that is the number the head-to-head uses. L2HMC canonical 8×8 = 264.8, the paper-faithful full16 run = 505.7, OOM1 = 27.6. The earlier standalone report drew the 16×16 bar from a different estimator pass and got 764.7; same file, same chains, different τ estimator — the disagreement is itself a reminder that these error bars are enormous.
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "HMC tau / L2HMC tau at beta=6 (>1 = L2HMC wins)"
-    x-axis ["canon vs HMC e.2", "canon vs HMC e.05 nlf10", "canon vs HMC e.05 nlf20", "full16 vs HMC 16x16 nlf10", "full16 vs HMC 16x16 nlf20", "OOM1 vs HMC e.2", "OOM1 vs HMC e.05 nlf10"]
-    y-axis "ratio" 0 --> 16
-    bar [1.644, 5.102, 2.892, 1.817, 1.242, 15.76, 48.96]
-    line [1, 1, 1, 1, 1, 1, 1]
-```
+<BarChart
+    id="tau-ratio-beta6-runs"
+    title="HMC τ / L2HMC τ at β=6 (>1 = L2HMC wins)"
+    yLabel="ratio"
+    categories={[
+        'canon vs ε=.2',
+        'canon vs ε=.05 nlf10',
+        'canon vs ε=.05 nlf20',
+        'full16 vs HMC nlf10',
+        'full16 vs HMC nlf20',
+        'OOM1 vs ε=.2',
+        'OOM1 vs ε=.05 nlf10',
+    ]}
+    series={[
+        {
+            name: 'ratio',
+            color: 'blue',
+            data: [1.644, 5.102, 2.892, 1.817, 1.242, 15.76, 48.96],
+        },
+    ]}
+    refs={[
+        {
+            name: 'parity',
+            color: 'foreground3',
+            dash: [4, 4],
+            data: [1, 1, 1, 1, 1, 1, 1],
+        },
+    ]}
+    yMax={16}
+    rotate={24}
+    height={260}
+/>
 
 Only the OOM1 bar clears 1 by a wide margin; the paper-faithful 16×16 run is below 1 against both ε=0.05 HMC references.
 
 **Training stability.** Acceptance fell monotonically through the anneal and bottomed at 0.634 in the β=5.22 era before stabilising ~0.64; no acc→0 collapse (contrast with the earlier β=0.5 start at lr=1e-3 / ε=0.2, which was dead on arrival).
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "full16 16x16 beta-anneal 0->6: acceptance per era"
-    x-axis ["0.00", "0.26", "0.52", "0.78", "1.04", "1.30", "1.56", "1.83", "2.09", "2.35", "2.61", "2.87", "3.13", "3.39", "3.65", "3.91", "4.17", "4.44", "4.70", "4.96", "5.22", "5.48", "5.74", "6.00"]
-    y-axis "acc" 0 --> 1.0
-    bar [0.983, 0.957, 0.996, 0.993, 0.989, 0.981, 0.963, 0.931, 0.903, 0.863, 0.843, 0.816, 0.797, 0.774, 0.73, 0.717, 0.692, 0.677, 0.657, 0.646, 0.634, 0.637, 0.641, 0.646]
-```
+<BarChart
+    id="full16-acc-per-era"
+    title="full16 16×16 β-anneal 0→6: acceptance per era"
+    yLabel="acceptance"
+    xLabel="β at end of era"
+    categories={[
+        '0.00',
+        '0.26',
+        '0.52',
+        '0.78',
+        '1.04',
+        '1.30',
+        '1.56',
+        '1.83',
+        '2.09',
+        '2.35',
+        '2.61',
+        '2.87',
+        '3.13',
+        '3.39',
+        '3.65',
+        '3.91',
+        '4.17',
+        '4.44',
+        '4.70',
+        '4.96',
+        '5.22',
+        '5.48',
+        '5.74',
+        '6.00',
+    ]}
+    series={[
+        {
+            name: 'acc',
+            color: 'blue',
+            data: [
+                0.983, 0.957, 0.996, 0.993, 0.989, 0.981, 0.963, 0.931, 0.903,
+                0.863, 0.843, 0.816, 0.797, 0.774, 0.73, 0.717, 0.692, 0.677,
+                0.657, 0.646, 0.634, 0.637, 0.641, 0.646,
+            ],
+        },
+    ]}
+    yMax={1}
+    height={220}
+/>
 
 Per-era mean acceptance over the last 100 epochs of each of the 24 eras (β 0.0 → 6.0).
 
@@ -540,29 +585,47 @@ Per-era mean acceptance over the last 100 epochs of each of the 24 eras (β 0.0 
 
 Jobs 12485925–28: 5000 epochs/era, β 0.5→6, 16 eras, N_LF=20, 128×128 hidden, lr 1e-3, ε=0.2, β_init=0.5. All four (acc_weight 1 vs 10, seeds 42 and 123) collapse to acc ≈ 0.00–0.02 in the β ≈ 3.07–3.43 era and recover to 0.56–0.64 by β=6. acc_weight=10 does **not** prevent the collapse.
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "8x8 pilots (5k ep/era): acceptance vs era (warm start 0.5)"
-    x-axis ["0.5", "0.9", "1.2", "1.6", "2.0", "2.3", "2.7", "3.1", "3.4", "3.8", "4.2", "4.5", "4.9", "5.3", "5.6", "6.0"]
-    y-axis "acc" 0 --> 1.0
-    bar [0.828, 0.816, 0.796, 0.766, 0.729, 0.704, 0.682, 0.015, 0.435, 0.66, 0.65, 0.639, 0.638, 0.636, 0.64, 0.557]
-```
+<BarChart
+    id="pilot-acc-per-era"
+    title="8×8 pilots (5k ep/era): acceptance vs era (warm start 0.5)"
+    yLabel="acceptance"
+    xLabel="β at end of era"
+    categories={[
+        '0.5',
+        '0.9',
+        '1.2',
+        '1.6',
+        '2.0',
+        '2.3',
+        '2.7',
+        '3.1',
+        '3.4',
+        '3.8',
+        '4.2',
+        '4.5',
+        '4.9',
+        '5.3',
+        '5.6',
+        '6.0',
+    ]}
+    series={[
+        {
+            name: 'acc',
+            color: 'blue',
+            data: [
+                0.828, 0.816, 0.796, 0.766, 0.729, 0.704, 0.682, 0.015, 0.435,
+                0.66, 0.65, 0.639, 0.638, 0.636, 0.64, 0.557,
+            ],
+        },
+    ]}
+    yMax={1}
+    height={220}
+/>
 
 Seed 42, acc_weight=1 (`d2_cw1_e5000`). Seed 123 and the acc_weight=10 runs show the same dip at the same β.
 
 The two pilot eval.h5 files that exist (d2_cw1_e5000, d7_acc10_e5000; s1/s2 not yet evaluated) contain all-zero chains (plaq ≈ −0.006/0.020, acc = 0.000, τ_int = 0.5). They are artefacts of evaluating a checkpoint taken at a collapsed point and are **not** quoted anywhere else in this post. See `outputs/pilot/` on Sunspot.
+
 ### The 16×16 mixed-loss collapse (the earlier attempt)
 
 Separately, I attempted the paper’s 16×16 mixed-loss recipe (NLFT 10, 4 eras × 1250 epochs, seed 76043, 4096 chains). The paper does not publish a machine-readable 16×16 config, so this is a reconstruction from the authors’ public [2D U(1) notebook][l2hmc-qcd] plus my own annealing schedule (2.0→β over 4 eras) — **not** a faithful replica of the paper’s exact runs. Treat agreement or disagreement as suggestive, not decisive. HMC baselines at 16×16 did complete (`outputs/repro16/hmc.h5`, NLF=4/5/10/20). The trained runs:
@@ -577,68 +640,80 @@ None of the three arms beat HMC on τ_int outright — though the best arm (β7 
 
 Naive "more capacity" ladder on 8×8 with slow annealing (0.5→β), acc-target 0.6, N_LF=4, 16 chains × 5000 eval steps. Canonical reference: 32×32, 8 eras from β=1.5, 300 epochs/era, fast anneal. All runs use `scripts/train_l2hmc.py`; metrics in `outputs/oom*/metrics.json`.
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "OOM ladder: HMC tau / L2HMC tau at beta=5"
-    x-axis ["canon", "OOM1", "OOM2", "OOM3", "OOM4", "OOM5", "OOM6"]
-    y-axis "ratio" 0 --> 16
-    bar [0.7082, 1.778, 1.611, 1.635, 1.393, 2.236, 2.356]
-    line [1, 1, 1, 1, 1, 1, 1]
-```
+<div class="mermaid-chart-pair">
+<div class="mermaid-chart-grid">
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "OOM ladder: HMC tau / L2HMC tau at beta=6"
-    x-axis ["canon", "OOM1", "OOM2", "OOM3", "OOM4", "OOM5", "OOM6"]
-    y-axis "ratio" 0 --> 16
-    bar [1.644, 15.76, 2.651, 6.737, 2.953, 4.394, 9.695]
-    line [1, 1, 1, 1, 1, 1, 1]
-```
+<BarChart
+    id="oom-ladder-b5"
+    title="OOM ladder: HMC τ / L2HMC τ at β=5"
+    yLabel="ratio"
+    categories={['canon', 'OOM1', 'OOM2', 'OOM3', 'OOM4', 'OOM5', 'OOM6']}
+    series={[
+        {
+            name: 'ratio',
+            color: 'blue',
+            data: [0.7082, 1.778, 1.611, 1.635, 1.393, 2.236, 2.356],
+        },
+    ]}
+    refs={[
+        {
+            name: 'parity',
+            color: 'foreground3',
+            dash: [4, 4],
+            data: [1, 1, 1, 1, 1, 1, 1],
+        },
+    ]}
+    yMax={16}
+/>
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "OOM ladder: HMC tau / L2HMC tau at beta=7"
-    x-axis ["canon", "OOM1", "OOM2", "OOM3", "OOM4", "OOM5", "OOM6"]
-    y-axis "ratio" 0 --> 16
-    bar [0.1997, 2.052, 0.3629, 2.378, 0.3484, 0.5644, 0.7341]
-    line [1, 1, 1, 1, 1, 1, 1]
-```
+<BarChart
+    id="oom-ladder-b6"
+    title="OOM ladder: HMC τ / L2HMC τ at β=6"
+    yLabel="ratio"
+    categories={['canon', 'OOM1', 'OOM2', 'OOM3', 'OOM4', 'OOM5', 'OOM6']}
+    series={[
+        {
+            name: 'ratio',
+            color: 'blue',
+            data: [1.644, 15.76, 2.651, 6.737, 2.953, 4.394, 9.695],
+        },
+    ]}
+    refs={[
+        {
+            name: 'parity',
+            color: 'foreground3',
+            dash: [4, 4],
+            data: [1, 1, 1, 1, 1, 1, 1],
+        },
+    ]}
+    yMax={16}
+/>
+
+<BarChart
+    id="oom-ladder-b7"
+    title="OOM ladder: HMC τ / L2HMC τ at β=7"
+    yLabel="ratio"
+    categories={['canon', 'OOM1', 'OOM2', 'OOM3', 'OOM4', 'OOM5', 'OOM6']}
+    series={[
+        {
+            name: 'ratio',
+            color: 'blue',
+            data: [0.1997, 2.052, 0.3629, 2.378, 0.3484, 0.5644, 0.7341],
+        },
+    ]}
+    refs={[
+        {
+            name: 'parity',
+            color: 'foreground3',
+            dash: [4, 4],
+            data: [1, 1, 1, 1, 1, 1, 1],
+        },
+    ]}
+    yMax={16}
+/>
+
+</div>
+</div>
 
 Win factor = HMC τ / L2HMC τ. Values above 1 mean L2HMC wins vs the ε=0.2 HMC at that β (the frozen baseline the report used for these charts). Against the ε=0.05 HMC (a much longer-τ reference) the ratios are higher, not lower — see the prose above.
 
@@ -733,9 +808,6 @@ Combined metrics, all runs (HMC rows repeat the same HMC reference per block):
 
 Green-light reading of that table (its H/L2 ratios are vs the frozen ε=0.2 baseline — see the note under the charts): wins at β=5–7 for the wide/slow-annealed runs; β≤4 always loses. Against ε=0.05 HMC the β≥5 wins grow (e.g. OOM1 β=6/7 ≈ 44.8×/59.8×, OOM2 ≈ 7.5×/10.6×, OOM4 ≈ 8.4×/10.1×) and β=2–3 stays a loss (0.2–0.5). Plaq bias never approaches the 0.005 target. The β=6 "win" is the least-frozen comparison in the table and still carries ±180–344 τ error bars.
 
-
-
-
 <figure class="figure-wide">
     <img src="/leapfrog/training_curves.ambivalent.svg" alt="Per-beta learning curves aggregated across 8 eras from beta=1.5." />
     <figcaption>Training curves: loss / acceptance / |ΔQ| per era. Per-beta learning curves aggregated across 8 eras from β=1.5. Vertical dotted lines are era boundaries (each 500 epochs for β=4–7 canonical runs; the 16/20-era slow-anneal variants are separate runs, not this figure). Dashed line marks the acc target 0.6; early eras start near HMC (acc≈1) and converge as the barrier grows.</figcaption>
@@ -791,25 +863,28 @@ First training sweep (4 eras, naive loss `−mean(acc·ΔQ²)`) collapsed for β
 
 Scaled checkpoints live in `outputs/scaled/beta4`, `beta6`, `beta7` (hidden 64×64, 8000 epochs); metrics in `outputs/scaled/metrics.json`. The 64×64 "OOM" runs mentioned elsewhere live in `outputs/oom1` (64×64, 8k epochs), `outputs/oom2_128x128_16x2500` … `outputs/oom6_256x256_16x5000`.
 
-```mermaid
----
-config: {"fontFamily": "IBM Plex Sans, sans-serif",
-  "xyChart": {"width": 1000, "height": 330, "titleFontSize": 22,
-              "xAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8},
-              "yAxis": {"labelFontSize": 16, "titleFontSize": 17, "tickLength": 8}},
-  "themeVariables": {"xyChart": {"backgroundColor": "transparent",
-    "titleColor": "#838383", "xAxisLabelColor": "#838383", "xAxisTickColor": "#838383",
-    "xAxisLineColor": "#838383", "xAxisTitleColor": "#838383",
-    "yAxisLabelColor": "#838383", "yAxisTitleColor": "#838383",
-    "yAxisTickColor": "#838383", "yAxisLineColor": "#838383",
-    "plotColorPalette": "#2196F3, #9E9E9E"}}}
----
-xychart-beta horizontal
-    title "Plaquette bias x1e3: 32x32/4k vs 64x64/8k nets"
-    x-axis ["32x32 b4", "64x64 b4", "32x32 b6", "64x64 b6", "32x32 b7", "64x64 b7"]
-    y-axis "|dplaq| x1e3" 0 --> 400
-    bar [31.7, 10.9, 6.7, 163.9, 303.9, 378.7]
-```
+<BarChart
+    id="plaq-bias-arch"
+    title="Plaquette bias ×1e-3: 32×32/4k vs 64×64/8k nets"
+    yLabel="|Δplaq| ×1e-3"
+    categories={[
+        '32×32 β=4',
+        '64×64 β=4',
+        '32×32 β=6',
+        '64×64 β=6',
+        '32×32 β=7',
+        '64×64 β=7',
+    ]}
+    series={[
+        {
+            name: '|Δplaq|',
+            color: 'blue',
+            data: [31.7, 10.9, 6.7, 163.9, 303.9, 378.7],
+        },
+    ]}
+    yMax={400}
+    rotate={20}
+/>
 ## What I would do next
 
 - **Anneal the loss, not just β.** Start with plain `−log acc`, cross to the charge loss once acc > 0.8, instead of both at once from step 0.
