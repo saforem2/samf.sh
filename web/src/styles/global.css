@@ -250,6 +250,17 @@
             'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-miosevka-qp:
             'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        /* OpenMono (UltraCondensed) — site subset ships 400/700 + italics.
+           Nerd carries the site's PUA icon subset baked in; Kinky is the
+           decorative curled-terminal cut. Kitty config equivalent:
+           style=UltraCondensed features='calt cv03 cv04 +NWID'. */
+        --font-stack-openmono:
+            'OpenMono Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-kinky:
+            'OpenMono Kinky Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-nerd:
+            'OpenMono Nerd Web', 'Symbols Nerd Font', 'JetBrains Mono', Menlo,
+            Monaco, monospace;
         --font-stack-system:
             ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas,
             'Liberation Mono', 'Courier New', monospace;
@@ -274,12 +285,11 @@
            Code-block rules reference --code-font-family (NOT --font-family),
            so the two never bleed into each other. 'Symbols Nerd Font' is
            appended to both so icons render regardless of either choice. */
-        --font-stack: var(--font-stack-miosevka-qp);
+        --font-stack: var(--font-stack-openmono);
         --font-family: var(--font-stack), 'Symbols Nerd Font';
         /* Code default = Term (mono metrics for ASCII / column alignment),
            independent of the body font. Overridden by [data-code-font]. */
-        --code-font-family:
-            var(--font-stack-miosevka-term), 'Symbols Nerd Font';
+        --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
         /* Body type: back to the default 16px. Absolute px so
            descendants using this token don't double-apply the rem bump. */
         --font-size: 16px;
@@ -330,7 +340,7 @@
            the full article width on wide displays. */
         --structured-measure: 145ch;
     }
-    /* ── BODY font axis — [data-mono-font] sets --font-stack. All 10 fonts.
+    /* ── BODY font axis — [data-mono-font] sets --font-stack. All body fonts.
        'Symbols Nerd Font' is appended via --font-family so icons render
        regardless of choice. (Attribute kept named data-mono-font so the
        slides picker + returning visitors' stored key keep working.) */
@@ -370,6 +380,15 @@
     :root[data-mono-font='iosevka-etoile'] {
         --font-stack: var(--font-stack-iosevka-etoile);
     }
+    :root[data-mono-font='openmono'] {
+        --font-stack: var(--font-stack-openmono);
+    }
+    :root[data-mono-font='openmono-kinky'] {
+        --font-stack: var(--font-stack-openmono-kinky);
+    }
+    :root[data-mono-font='openmono-nerd'] {
+        --font-stack: var(--font-stack-openmono-nerd);
+    }
 
     /* ── CODE font axis — [data-code-font] sets --code-font-family,
        independent of the body font. True-monospace fonts only (no QP — it
@@ -392,12 +411,38 @@
     :root[data-code-font='system'] {
         --code-font-family: var(--font-stack-system), 'Symbols Nerd Font';
     }
+    :root[data-code-font='openmono'] {
+        --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-kinky'] {
+        --code-font-family:
+            var(--font-stack-openmono-kinky), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-nerd'] {
+        --code-font-family:
+            var(--font-stack-openmono-nerd), 'Symbols Nerd Font';
+    }
 
     /* Apply the code font to all code-bearing elements. References
        --code-font-family (not --font-family) so it's fully independent of
        the body pick. NB: pre.astro-code also gets --code-font-family via the
        unlayered rule near the emoji @font-face (an unlayered rule beats this
        layered one), so both must use this var. */
+    /* OpenMono: enable the kitty-matched features — calt, cv03 (tailed f),
+       cv04 (double-storey g), NWID (all glyphs fit the cell). The Nerd cut
+       already carries the icons; plain cuts fall back to Symbols Nerd Font. */
+    :root[data-mono-font^='openmono'] :is(body),
+    :root[data-code-font^='openmono']
+        :is(pre, code, kbd, samp, var, .astro-code) {
+        font-feature-settings:
+            'calt' 1,
+            'liga' 0,
+            'dlig' 0,
+            'cv03' 1,
+            'cv04' 1,
+            'NWID' 1;
+    }
+
     :is(pre, code, kbd, samp, var, .astro-code) {
         font-family: var(--code-font-family);
         /* Kill ligatures in code: Iosevka renders "--" as a single long
@@ -2814,7 +2859,7 @@ html[data-webtui-theme|='catppuccin'] {
     --aqua: var(--sapphire);
     --accent: var(--mauve);
     --url: var(--foreground2);
-    --code-bg: var(--surface1);
+    --code-bg: var(--surface0);
     --code-fg: var(--text);
 
     --h1: var(--red);
@@ -2946,7 +2991,7 @@ html[data-webtui-theme='catppuccin-latte'] {
     --aqua: var(--sapphire);
     --accent: var(--mauve);
     --url: var(--foreground2);
-    --code-bg: var(--surface1);
+    --code-bg: var(--surface0);
     --code-fg: var(--text);
 
     --h1: var(--red);
@@ -2955,19 +3000,6 @@ html[data-webtui-theme='catppuccin-latte'] {
     --h4: var(--green);
     --h5: var(--blue);
     --h6: var(--lavender);
-}
-
-/* Inline code in latte: the shared catppuccin blocks paint the chip with
-   --surface1 (--code-bg) and --surface2 (@webtui/theme-catppuccin's
-   typography.css, `code:not(.astro-code code)`), both of which read as a
-   heavy slate slab on the #eff1f5 page. Fall back to --surface0. */
-html[data-webtui-theme='catppuccin-latte'] {
-    --code-bg: var(--surface0);
-}
-html[data-webtui-theme='catppuccin-latte']
-    :is(p, blockquote, li, [is-~='typography-block'])
-    code:not(.astro-code code) {
-    background-color: var(--surface0);
 }
 
 @layer components {
@@ -3336,7 +3368,7 @@ html[data-webtui-theme='catppuccin-latte']
        the accent-colored wavy underline used on samf.sh and add a faint accent
        wash behind wrapped link fragments. */
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         ) {
@@ -3461,11 +3493,12 @@ html[data-webtui-theme='catppuccin-latte']
         color: var(--url);
     }
 
-    /* Inline `code` color in body text — also previously theme-scoped. */
+    /* Inline `code` color in body text — also previously theme-scoped.
+       Match code at any depth inside the block (e.g. inside <strong>/<em>),
+       but never code inside a <pre>. */
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
-        :not(pre)
-        > code {
+        :is(p, blockquote, li, td, th, figcaption, [is-~='typography-block'])
+        code:not(pre code):not(pre *) {
         color: var(--code-fg, var(--foreground2));
         background-color: var(--code-bg, var(--background1));
         border: 0.125ch solid
@@ -3478,11 +3511,11 @@ html[data-webtui-theme='catppuccin-latte']
        the parent <a>'s accent-flash hover paint cleanly through the chip
        (otherwise the inner gray code-bg fights with the outer accent bg). */
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         )
-        > code {
+        code {
         color: var(--url);
         background-color: oklch(
             from var(--url) calc(l * var(--oklch-scale, 0.85)) c h / 0.12
@@ -3497,17 +3530,17 @@ html[data-webtui-theme='catppuccin-latte']
             color 0.15s ease-out;
     }
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         ):hover
-        > code,
+        code,
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         ):focus-visible
-        > code {
+        code {
         background-color: transparent;
         color: inherit;
         text-decoration: wavy underline;

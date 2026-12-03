@@ -7,14 +7,6 @@ interface Props {
     title?: string
     ogType?: 'website' | 'article'
     publishedTime?: string
-    // Preload the mIosevka-Term (code) woff2. Defaults true so every doc/post
-    // page (all wrap through Doc.astro) is unchanged. The landing page has no
-    // code above the fold — its only Term-using elements are keybind hints in
-    // the closed command palette (display:none until opened) — so it opts out
-    // to keep ~109 KiB off the first-paint critical path. Term's @font-face
-    // stays defined, so it still loads on demand (font-display:swap) if the
-    // palette opens.
-    preloadCodeFont?: boolean
     // Pin the page to one theme on load, ignoring the stored choice. Set by
     // decks that follow an outside template (frontmatter `theme: doe`). The
     // picker still works for the session; the pin returns on reload.
@@ -31,7 +23,6 @@ const {
     title,
     ogType,
     publishedTime,
-    preloadCodeFont = true,
     deckTheme,
     deck = false,
 } = Astro.props as Props
@@ -50,10 +41,10 @@ const resolvedOgType = ogType ?? 'website'
 // linking them. Each was a render-blocking <link rel=stylesheet> round-trip
 // (~450ms each on Slow 4G, serialized = the bulk of the mobile render-blocking
 // penalty), yet the files hold ONLY @font-face decls (a few KB total). Inlining
-// removes 4 render-blocking requests with zero behaviour change: the default
-// woff2 are still preloaded (below), font-display:swap still keeps text
-// unblocked, and the alternate weights still fetch lazily only when an element
-// resolves to that family (i.e. when the user picks it in the palette).
+// removes 4 render-blocking requests with zero behaviour change: font-display
+// swap keeps text unblocked, and the alternate weights fetch lazily only when
+// an element resolves to that family (i.e. when the user picks it in the
+// palette). Decks still preload their IBM Plex faces (they are the LCP text).
 // Build-time node:fs read anchored on process.cwd() (= the web/ workspace),
 // NOT import.meta.url (which resolves into dist/ after bundling — the
 // resolveSourceFile footgun). Nerd Font's @font-face lives in global.css, so
@@ -80,6 +71,9 @@ const fontFaceCss = [
     'figtree/figtree.css',
     'iosevka-aile/iosevka-aile.css',
     'iosevka-etoile/iosevka-etoile.css',
+    'openmono/openmono.css',
+    'openmono-kinky/openmono-kinky.css',
+    'openmono-nerd/openmono-nerd.css',
 ]
     .map((rel) =>
         readFileSync(join(process.cwd(), 'public/fonts', rel), 'utf8'),
@@ -92,7 +86,9 @@ const fontFaceCss = [
     lang="en"
     data-webtui-theme={deckTheme ?? 'custom-light'}
     data-deck-theme={deckTheme}
-    data-deck={deck ? '' : undefined}>
+    data-deck={deck ? '' : undefined}
+    data-mono-font={deck ? 'ibm-plex-sans' : 'openmono'}
+    data-code-font={deck ? 'ibm-plex-mono' : 'openmono'}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -211,8 +207,8 @@ const fontFaceCss = [
             // instead — presentation type needs weight and aperture, not
             // quasi-proportional frugality. A stored pick still wins.
             const isDeck = document.documentElement.hasAttribute('data-deck')
-            const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'miosevka-qp'
-            const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'miosevka-term'
+            const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'openmono'
+            const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'openmono'
             // One-time migration: the picker this replaced persisted
             // its miosevka-qp fallback on load, so a stored
             // 'miosevka-qp' from before the explicit-pick marker
@@ -271,7 +267,7 @@ const fontFaceCss = [
                 localStorage.removeItem('mono-font-explicit')
                 document.documentElement.setAttribute(
                     'data-mono-font',
-                    isDeck ? 'ibm-plex-sans' : 'miosevka-qp',
+                    isDeck ? 'ibm-plex-sans' : 'openmono',
                 )
                 document.documentElement.setAttribute('data-font-default', '')
             }).observe(document.documentElement, {
@@ -312,7 +308,7 @@ const fontFaceCss = [
                             'data-mono-font',
                             document.documentElement.hasAttribute('data-deck')
                                 ? 'ibm-plex-sans'
-                                : 'miosevka-qp',
+                                : 'openmono',
                         )
                         html.setAttribute('data-font-default', '')
                     }
@@ -323,7 +319,7 @@ const fontFaceCss = [
                         (e.key === null ? null : e.newValue) ??
                             (document.documentElement.hasAttribute('data-deck')
                                 ? 'ibm-plex-mono'
-                                : 'miosevka-term'),
+                                : 'openmono'),
                     )
                 }
             })
@@ -395,12 +391,11 @@ const fontFaceCss = [
         />
         <meta name="theme-color" content="#1c1c1c" />
 
-        <!-- Default font: mIosevka-QP (body prose) + mIosevka-Term
-             (code blocks, via the [data-mono-font='miosevka-qp']
-             override in global.css). Preload the Regular weight of
-             each so first paint doesn't FOUT through Iosevka or a
-             system fallback. Decks default to IBM Plex instead — preload
-             those faces instead. -->
+        <!-- Decks alone preload their faces (IBM Plex). Body pages do NOT
+             preload fonts: a preloaded font competes with the CSS that uses
+             it for early-network slots and delays first paint. The @font-face
+             rules are inlined below and use font-display: swap, so text
+             paints in a fallback immediately and OpenMono swaps in. -->
         {
             deck ? (
                 <>
@@ -426,47 +421,14 @@ const fontFaceCss = [
                         crossorigin
                     />
                 </>
-            ) : (
-                <link
-                    rel="preload"
-                    href="/fonts/miosevka-qp/MIosevkaQp-Regular.woff2"
-                    as="font"
-                    type="font/woff2"
-                    crossorigin
-                />
-            )
-        }
-
-        {
-            !deck && preloadCodeFont && (
-                <link
-                    rel="preload"
-                    href="/fonts/miosevka-term/MIosevkaTerm-Regular.woff2"
-                    as="font"
-                    type="font/woff2"
-                    crossorigin
-                />
-            )
-        }
-        {
-            /* Italics are used by figcaptions/blockquotes and by the
-               comment spans in fenced code; preload alongside Regular. */
-            !deck && preloadCodeFont && (
-                <link
-                    rel="preload"
-                    href="/fonts/miosevka-term/MIosevkaTerm-Italic.woff2"
-                    as="font"
-                    type="font/woff2"
-                    crossorigin
-                />
-            )
+            ) : null
         }
         <!-- All @font-face decls (default + alternate families) inlined at
              build time from public/fonts/*.css — see fontFaceCss in the
              frontmatter. Replaces 4 render-blocking <link rel=stylesheet>
-             round-trips. The actual WOFF2 weights still fetch lazily (only
-             when an element resolves to a family), and the default code
-             faces (Regular + Italic) are preloaded above. -->
+             round-trips. The WOFF2 weights fetch lazily once an element
+             resolves to a family (font-display:swap paints fallback text
+             immediately); decks preload IBM Plex above. -->
         <style is:inline set:html={fontFaceCss}></style>
         <style is:inline>
             .mermaid svg {

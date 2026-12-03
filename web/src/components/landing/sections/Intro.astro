@@ -1,7 +1,6 @@
 ---
 import Navbar from '../../NavbarMinimal.astro'
 import Widgets from '../widgets/Widgets.astro'
-import Filter from '../../Filter.astro'
 
 interface Props {
     variant: number
@@ -251,7 +250,6 @@ const total = variants.length
     {
         variant >= 8 && (
             <>
-                <Filter />
                 <div id="vim-statusline">
                     <a
                         class="vsl-site"

@@ -1,0 +1,46 @@
+/* Self-hosted OpenMono Nerd Plus (UltraCondensed) WOFF2 — subset of the
+ * local OpenMonoNerdPlus build (out/OpenMonoNerdPlus, OFL-1.1 + Nerd Fonts
+ * icon licenses, see NERD-FONTS.md and licenses/ in this directory).
+ * OpenMonoNerdPlus = OpenMono Nerd (OpenMono + Nerd Fonts patcher v3.5.1
+ * glyphs) with the icons fitted to the (up to) double-cell advance used by
+ * the unpatched Nerd Font rather than the one-cell mono advance.
+ *
+ * Icons: subset to the PUA codepoints the site actually references
+ * (same inventory as ../nerd/SymbolsNerdFont-Regular.woff2), not the full
+ * Nerd Fonts set. Icons are the Nerd Fonts patcher glyphs fitted to the
+ * cell geometry of this build. U+F61F and U+F698 are referenced by the site
+ * but absent from upstream OpenMono Nerd — they still resolve via the
+ * Symbols Nerd Font fallback.
+ */
+
+@font-face {
+    font-family: 'OpenMono Nerd Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/openmono-nerd/OpenMonoNerd-UltraCondensedRegular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenMono Nerd Web';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/openmono-nerd/OpenMonoNerd-UltraCondensedItalic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenMono Nerd Web';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/openmono-nerd/OpenMonoNerd-UltraCondensedBold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenMono Nerd Web';
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/openmono-nerd/OpenMonoNerd-UltraCondensedBoldItalic.woff2') format('woff2');
+}

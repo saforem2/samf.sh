@@ -1,0 +1,38 @@
+/* Self-hosted OpenMono Kinky (UltraCondensed) WOFF2 — subset of the
+ * OpenMono Kinky 1.001 release (sources/OpenMonoKinky-1.001, OFL-1.1,
+ * https://github.com/someweirdhuman/openmono, the decorative Kinky cut
+ * with curled terminals). Same family shape and feature set as
+ * ../openmono/openmono.css; same site glyph subset.
+ */
+
+@font-face {
+    font-family: 'OpenMono Kinky Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/openmono-kinky/OpenMonoKinky-UltraCondensedRegular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenMono Kinky Web';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/openmono-kinky/OpenMonoKinky-UltraCondensedItalic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenMono Kinky Web';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/openmono-kinky/OpenMonoKinky-UltraCondensedBold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenMono Kinky Web';
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/openmono-kinky/OpenMonoKinky-UltraCondensedBoldItalic.woff2') format('woff2');
+}
