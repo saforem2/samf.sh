@@ -2957,6 +2957,19 @@ html[data-webtui-theme='catppuccin-latte'] {
     --h6: var(--lavender);
 }
 
+/* Inline code in latte: the shared catppuccin blocks paint the chip with
+   --surface1 (--code-bg) and --surface2 (@webtui/theme-catppuccin's
+   typography.css, `code:not(.astro-code code)`), both of which read as a
+   heavy slate slab on the #eff1f5 page. Fall back to --surface0. */
+html[data-webtui-theme='catppuccin-latte'] {
+    --code-bg: var(--surface0);
+}
+html[data-webtui-theme='catppuccin-latte']
+    :is(p, blockquote, li, [is-~='typography-block'])
+    code:not(.astro-code code) {
+    background-color: var(--surface0);
+}
+
 @layer components {
     table {
         margin-block: 1lh;
