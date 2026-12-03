@@ -1,8 +1,6 @@
 @layer base {
     [data-webtui-theme='custom-light'],
-    [data-webtui-theme='sam-light'],
-    [data-webtui-theme='nvim-light-role'],
-    [data-webtui-theme='nvim-light-hue'] {
+    [data-webtui-theme='sam-light'] {
         --oklch-scale: 0.85;
         --pre-line-height: 1.3;
         --text: #666666;
@@ -105,9 +103,7 @@
     }
 
     [data-webtui-theme='custom-dark'],
-    [data-webtui-theme='sam-dark'],
-    [data-webtui-theme='nvim-dark-role'],
-    [data-webtui-theme='nvim-dark-hue'] {
+    [data-webtui-theme='sam-dark'] {
         --oklch-scale: 1.15;
         --pre-background: transparent;
         --pre-line-height: 1.3;

@@ -250,12 +250,11 @@
             'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-miosevka-qp:
             'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
-        /* OpenMono — Condensed is the site default, UltraCondensed for code,
-           Regular available;
-           widths for each cut. Nerd carries the site's PUA icon subset
-           baked in; Kinky is the decorative curled-terminal cut. Kitty
-           config equivalent: style=UltraCondensed features='calt cv03
-           cv04 +NWID'. */
+        /* OpenMono — Condensed is the site default, UltraCondensed for
+           code; Regular and Kinky/Nerd cuts are also wired up. Nerd
+           carries the site's PUA icon subset baked in; Kinky is the
+           decorative curled-terminal cut. Kitty config equivalent:
+           style=UltraCondensed features='calt cv03 cv04 +NWID'. */
         --font-stack-openmono:
             'OpenMono Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-openmono-condensed:
