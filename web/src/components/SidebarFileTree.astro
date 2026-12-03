@@ -1439,13 +1439,10 @@ const ICON_ABOUT = '\u{f1028}'
         text-decoration: none;
     }
 
-    /* Active page leaf: accent TEXT color only, no filled background. The
-       inline TOC headings below it are themselves colored (per heading
-       level), so a filled accent band on the active leaf competed with them
-       and read as busy. The accent text + the file-leaf icon is enough to
-       mark the current page. */
+    /* Active page leaf: same background as hover, no accent text. Keeps the
+       row visually consistent with pointer/keyboard hover. */
     .tree-entry.active {
-        color: var(--accent);
+        background-color: var(--focus-hover-bg);
     }
 
     .tree-entry.external {
@@ -1729,11 +1726,11 @@ const ICON_ABOUT = '\u{f1028}'
         display: none;
     }
 
-    /* ── Keybind hint: accent-colored mnemonic letter ──
+    /* ── Keybind hint: underlined mnemonic letter ──
        The label HTML is injected via set:html, so it never gets this
        component's scope attribute — the rule has to be global. */
     :global(.cat-key) {
-        color: var(--accent);
+        text-decoration: underline;
     }
 
     /* ── Hidden items ── */
