@@ -240,8 +240,13 @@
         box-shadow 0.1s ease-out;
 }
 #widgets-grid.home-grid .wbl-frame-badge u {
-    text-decoration: none !important;
-    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--wbl-accent);
+    text-decoration-thickness: 2px;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: none;
+    font-weight: bold;
+    padding-left: 5pt;
 }
 #widgets-grid.home-grid #intro-widget .wbl-frame-badge {
     left: 1.2ch;
