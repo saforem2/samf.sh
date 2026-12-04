@@ -3738,11 +3738,13 @@ html[data-webtui-theme='catppuccin-latte'] {
 .clip[data-clip] > .clip-inner {
     display: inline-block;
     white-space: nowrap;
+    /* Trailing breathing room so the final glyph clears the fade mask
+       once the sweep lands — prevents the last letter from being half-cut. */
+    padding-inline-end: 1ch;
     transform: translate3d(0, 0, 0);
     filter: blur(0);
     opacity: 1;
-    /* Returning to rest: quick, no delay. Filter/opacity ride along so the
-       text sharpens as it settles back into place. */
+    /* Returning to rest: quick, no delay. */
     transition:
         transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
         filter 220ms ease-out,
