@@ -143,12 +143,13 @@
 }
 
 /* Full article-column figure for charts whose labels need the room.
-   Spans the article column (wider than the 84ch prose measure) without
-   touching the reader-view breakout rules above — this is the in-flow,
-   normal-width variant for every post. */
+   Capped at the same measure as code blocks and tables (--structured-measure)
+   so a chart cannot outrun the structured-content measure — it stays in step
+   with .table-scroll-wrapper instead of the full article column. */
 .figure-wide {
     margin-block: 1lh;
     width: 100%;
+    max-width: var(--structured-measure);
 }
 
 .figure-wide > :is(img, picture, svg),
