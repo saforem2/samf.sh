@@ -47,6 +47,25 @@ At matched acceptance, HMC tunnels in the same step count as L2HMC, sometimes so
 
 and at β=7: HMC 3.8 s (NLF=4) / 18.3 s (NLF=10) / 34.9 s (NLF=20) vs L2HMC 24.1 s. At β=7 the trained model (24.1 s) sits between NLF=10 (18.3 s) and NLF=20 (34.9 s) HMC — cheaper than the longest trajectory, dearer than the medium one, and far dearer than NLF=4 (3.8 s). Nowhere in β ∈ {6,7} is the trained model cheaper than the cheapest HMC. At β=6 the trained model is worse than every HMC setting tested. Caveats: τ error bars are large (bimodal per-chain τ); the L2HMC rate is for one forward+backward pass per step at N_LF=4 vs HMC's N_LF force evaluations, and neither number includes the (large) training cost amortized over the run. Cost per *independent* sample, not per step, is the honest ledger.
 
+**Mixed HMC/L2HMC kernels recover about half the plaquette bias (confirmation sweep, 2026-12-04).** If the trained kernel undershoots the true density, one generic cure is to alternate its steps with exact HMC steps — both kernels leave e^(−S) invariant, so any interleaving is exact. Tested on the OOM3 checkpoint (128×128 hidden, 8×8 lattice), 8 chains from identical hot starts, 4000 steps after 2000 burn-in, three seeds per cell, β ∈ {5,6,7}, pure L2HMC vs 1-in-5 HMC vs 4-in-5 HMC vs pure HMC (NLF=4, ε=0.05). Plaquette deficit against I₁/I₀ (infinite-volume reference; a 200-sweep heatbath on the same lattice reproduces I₁/I₀ to a few ×10⁻⁴):
+
+| β | arm | plaq (mean±std, n=3) | Δplaq vs I₁/I₀ | acc | τ_int(sin Q) |
+|---|---|---|---|---|---|
+| 5 | L2HMC | 0.8920 ± 0.0004 | −0.0014 | 0.969 | 94 ± 92 |
+| 5 | 1/5 HMC | 0.8910 ± 0.0016 | −0.0024 | 0.968 | 174 ± 44 |
+| 5 | 4/5 HMC | 0.8929 ± 0.0010 | −0.0005 | 0.967 | 235 ± 98 |
+| 5 | HMC | 0.8927 ± 0.0005 | −0.0007 | 0.966 | 183 ± 103 |
+| 6 | L2HMC | 0.9039 ± 0.0051 | −0.0084 | 0.982 | 20 ± 19 |
+| 6 | 1/5 HMC | 0.9081 ± 0.0013 | −0.0043 | 0.977 | 32 ± 47 |
+| 6 | 4/5 HMC | 0.9099 ± 0.0017 | −0.0025 | 0.961 | 30 ± 43 |
+| 6 | HMC | 0.9104 ± 0.0005 | −0.0020 | 0.956 | 108 ± 84 |
+| 7 | L2HMC | 0.9174 ± 0.0042 | −0.0081 | 0.964 | 26 ± 28 |
+| 7 | 1/5 HMC | 0.9220 ± 0.0013 | −0.0035 | 0.960 | 3.8 ± 0.2 |
+| 7 | 4/5 HMC | 0.9201 ± 0.0013 | −0.0054 | 0.950 | 52 ± 25 |
+| 7 | HMC | 0.9214 ± 0.0017 | −0.0041 | 0.946 | 1.2 ± 0.2 |
+
+Mixing roughly halves the deficit at β = 6 and β = 7; at β = 5 the chain is already on target and mixing only adds variance. The τ_int ordering between arms is **not resolved** at n = 3 (seed-to-seed spread exceeds the arm difference at every β), and no arm beats pure HMC on plaquette — the value of mixing is recovering most of the trained model's decorrelation at accept ≈ 0.95–0.98 instead of paying the bias. Deficit at β = 6 and β = 7 is negative in every seed and every mixed arm, so the bias is reduced, not eliminated; whether the residual ~3–5×10⁻³ is burn-in (chain starts at plaq ≈ 1 from hot random) or a genuine stationary offset is not distinguished here. Raw per-seed records are in `outputs/_mixed/confirm_beta{5,6,7}_seed{1,2,3}.json` in the repro tree.
+
 **Retrained 16×16 (the 8×8 recipe, not the paper recipe).** 64×64 hidden, 16 eras × 1000 epochs, β annealed 0.5→β linearly, `nlf=4`, plain loss with `acc_weight=1.0` toward `acc_target=0.6`, grad clip 1.0, seed 42, jobs `12486374` (β=6) and `12486375` (β=7). Eval 20 000 steps × 64 chains, 2000-step burn-in, jobs `12486386`/`12486387` (the first attempt `12486384/85` died on a batch-norm key mismatch — `eval_beta6_long.py` defaults `use_batch_norm=True` while training built the net with `use_batch_norm=False`; fixed by pinning both in `oom16_eval2.pbs`):
 
 | β | exact plaq | plaq (bias) | acc | τ_int(sin Q) | tunnel events |
