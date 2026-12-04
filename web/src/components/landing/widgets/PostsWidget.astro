@@ -11,7 +11,6 @@ const posts = docs
         const db = b.data.date ? new Date(b.data.date).getTime() : 0
         return db - da
     })
-    .slice(0, 20)
 
 function formatDate(date: Date): string {
     const y = String(date.getFullYear()).slice(-2)
