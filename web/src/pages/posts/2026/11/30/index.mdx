@@ -47,6 +47,23 @@ At matched acceptance, HMC tunnels in the same step count as L2HMC, sometimes so
 
 and at β=7: HMC 3.8 s (NLF=4) / 18.3 s (NLF=10) / 34.9 s (NLF=20) vs L2HMC 24.1 s. At β=7 the trained model (24.1 s) sits between NLF=10 (18.3 s) and NLF=20 (34.9 s) HMC — cheaper than the longest trajectory, dearer than the medium one, and far dearer than NLF=4 (3.8 s). Nowhere in β ∈ {6,7} is the trained model cheaper than the cheapest HMC. At β=6 the trained model is worse than every HMC setting tested. Caveats: τ error bars are large (bimodal per-chain τ); the L2HMC rate is for one forward+backward pass per step at N_LF=4 vs HMC's N_LF force evaluations, and neither number includes the (large) training cost amortized over the run. Cost per *independent* sample, not per step, is the honest ledger.
 
+**Long-run check: does the deficit survive burn-in? (2026-12-04, 8000 steps, 8 chains, 3 seeds)** The short-sweep mixed-arm deficits are dominated by relaxation from the hot start, not by a stationary offset. First-1000-step means sit far below exact for every arm, and pure HMC — the exactly-correct kernel — shows the same transient, so the deficit ladder seen at short times is a burn-in artifact, not evidence against the trained sampler.
+
+| β | arm | last-2000-step plaq (n=3) | Δ vs I₁/I₀ | first-1000 Δ |
+|---|---|---|---|---|
+| 6 | L2HMC | 0.9078 ± 0.0035 | −0.0045 | −0.0275 |
+| 6 | 1/5 HMC | 0.9076 ± 0.0020 | −0.0047 | −0.0182 |
+| 6 | 4/5 HMC | 0.9102 ± 0.0014 | −0.0021 | −0.0132 |
+| 6 | HMC | 0.9117 ± 0.0009 | −0.0007 | −0.0087 |
+| 7 | L2HMC | 0.9215 ± 0.0006 | −0.0041 | −0.0259 |
+| 7 | 1/5 HMC | 0.9190 ± 0.0039 | −0.0066 | −0.0207 |
+| 7 | 4/5 HMC | 0.9207 ± 0.0015 | −0.0048 | −0.0110 |
+| 7 | HMC | 0.9203 ± 0.0036 | −0.0052 | −0.0129 |
+
+Final-2000 deficits overlap at β=7 across every arm, including pure HMC; at β=6 the ordering still favors HMC (−0.0007) with 4/5-HMC second (−0.0021). Per-seed β=6 deficits for L2HMC were −0.0085 / −0.0022 / −0.0030 and flipped sign at seed 3 for pure HMC (+0.0002). Conclusion: **the “trained kernel samples the wrong density” hypothesis is not supported at this statistics level.** Mixing HMC in accelerates burn-in (first-1000 columns) exactly as expected of a correct kernel with better off-axis mobility, and the residual stationary deficit is a few ×10⁻³ everywhere including the exact-HMC arm — i.e. consistent with residual autocorrelation from a cold start and 2k-step tails, not with a broken accept/reject.
+
+What this does **not** show: that the trained kernel is *better* than HMC at equilibrium (τ_int per arm is seed-noisy, e.g. β=7 arm means 1.2–52 with spread > 100% of the mean), or that the short-horizon eval used for the headline 16×16 comparison was wrong in kind — it is the same protocol, so the plaq bias reported for the 16×16 evals should be read with the same caveat. Raw trajectories: `outputs/_mixed/long_beta{6,7}_seed{1,2,3}.npz`.
+
 **Retrained 16×16 (the 8×8 recipe, not the paper recipe).** 64×64 hidden, 16 eras × 1000 epochs, β annealed 0.5→β linearly, `nlf=4`, plain loss with `acc_weight=1.0` toward `acc_target=0.6`, grad clip 1.0, seed 42, jobs `12486374` (β=6) and `12486375` (β=7). Eval 20 000 steps × 64 chains, 2000-step burn-in, jobs `12486386`/`12486387` (the first attempt `12486384/85` died on a batch-norm key mismatch — `eval_beta6_long.py` defaults `use_batch_norm=True` while training built the net with `use_batch_norm=False`; fixed by pinning both in `oom16_eval2.pbs`):
 
 | β | exact plaq | plaq (bias) | acc | τ_int(sin Q) | tunnel events |
