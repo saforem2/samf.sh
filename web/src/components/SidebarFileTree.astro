@@ -1715,11 +1715,11 @@ const ICON_ABOUT = '\u{f1028}'
         display: none;
     }
 
-    /* ── Keybind hint: underlined mnemonic letter ──
+    /* ── Keybind hint: accent-colored mnemonic letter ──
        The label HTML is injected via set:html, so it never gets this
        component's scope attribute — the rule has to be global. */
     :global(.cat-key) {
-        text-decoration: underline;
+        color: var(--accent);
     }
 
     /* ── Hidden items ── */
