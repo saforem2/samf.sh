@@ -3753,8 +3753,8 @@ html[data-webtui-theme='catppuccin-latte'] {
     cursor: default;
 }
 /* While sweeping, fade both edges so the text dissolves in/out of the
-   clip instead of hard-clipping at the boundary — reads as “de-focused"
-   rather than chopped. --clip-fade is the fade width, ~half an em-ish. */
+   clip instead of hard-clipping at the boundary. --clip-fade is the fade
+   width, ~half an em-ish. */
 .clip[data-clip].is-clippable:is(:hover, :focus-within) {
     text-overflow: clip;
     -webkit-mask-image: linear-gradient(
@@ -3773,33 +3773,15 @@ html[data-webtui-theme='catppuccin-latte'] {
     );
 }
 /* Pause briefly before the sweep so a passing glance doesn't trigger it.
-   Ease stays near-symmetric (no overshoot): the de-focus blur does the
-   "soft landing" work, so the text never has to travel past the edge. */
+   Ease stays near-symmetric (no overshoot); the sweep never travels past
+   the clipped edge. */
 .clip[data-clip].is-clippable:is(:hover, :focus-within) > .clip-inner {
     transform: translate3d(var(--clip-dx, 0), 0, 0);
     transition: transform var(--clip-duration, 1500ms)
         cubic-bezier(0.33, 0, 0.2, 1);
     transition-delay: 350ms;
 }
-/* While the text is actually travelling, blur it slightly and drop opacity.
-   This is the "de-focus" — the eye tracks motion without reading every
-   glyph, and the mask fades the clip edges so nothing pops. */
-.clip[data-clip].is-clippable.is-moving > .clip-inner {
-    filter: blur(0.6px);
-    opacity: 0.92;
-    transition:
-        transform var(--clip-duration, 1500ms) cubic-bezier(0.33, 0, 0.2, 1)
-            350ms,
-        filter 180ms ease-in,
-        opacity 180ms ease-in;
-}
 @media (prefers-reduced-motion: reduce) {
-    .clip[data-clip] > .clip-inner,
-    .clip[data-clip].is-clippable.is-moving > .clip-inner {
-        transition: none !important;
-        filter: none !important;
-        opacity: 1 !important;
-    }
     .clip[data-clip].is-clippable:is(:hover, :focus-within) > .clip-inner {
         /* No sweep; keep the ellipsis so the clipped state stays explicit. */
         transform: none;
