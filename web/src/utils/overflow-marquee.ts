@@ -33,7 +33,9 @@ function measure(el: HTMLElement): void {
 export function initOverflowMarquee(root: ParentNode = document): void {
     const targets = root.querySelectorAll<HTMLElement>(SELECTOR)
     for (const el of targets) {
-        el.addEventListener('pointerenter', () => measure(el), { passive: true })
+        el.addEventListener('pointerenter', () => measure(el), {
+            passive: true,
+        })
         el.addEventListener('focusin', () => measure(el))
         // Cheap up-front pass so `is-clippable` reflects steady state before
         // the first hover (e.g. for tests / debugging).
