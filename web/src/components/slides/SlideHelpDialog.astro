@@ -45,6 +45,19 @@ const fontRows: { options: [string, string][] }[] = [
     },
     {
         options: [
+            ['openmono', 'OpenMono'],
+            ['openmono-condensed', 'OpenMono Condensed'],
+            ['openmono-regular', 'OpenMono Regular'],
+            ['openmono-kinky', 'OpenMono Kinky'],
+            ['openmono-kinky-condensed', 'OpenMono Kinky Condensed'],
+            ['openmono-kinky-regular', 'OpenMono Kinky Regular'],
+            ['openmono-nerd', 'OpenMono Nerd'],
+            ['openmono-nerd-condensed', 'OpenMono Nerd Condensed'],
+            ['openmono-nerd-regular', 'OpenMono Nerd Regular'],
+        ],
+    },
+    {
+        options: [
             ['victor-mono', 'Victor Mono'],
             ['system', 'System'],
         ],
@@ -62,6 +75,15 @@ const fontRows: { options: [string, string][] }[] = [
 const codeFontOptions = {
     'ibm-plex-mono': 'Default (IBM Plex Mono)',
     'miosevka-term': 'mIosevka-Term',
+    openmono: 'OpenMono',
+    'openmono-condensed': 'OpenMono Condensed',
+    'openmono-regular': 'OpenMono Regular',
+    'openmono-kinky': 'OpenMono Kinky',
+    'openmono-kinky-condensed': 'OpenMono Kinky Condensed',
+    'openmono-kinky-regular': 'OpenMono Kinky Regular',
+    'openmono-nerd': 'OpenMono Nerd',
+    'openmono-nerd-condensed': 'OpenMono Nerd Condensed',
+    'openmono-nerd-regular': 'OpenMono Nerd Regular',
     iosevka: 'Iosevka',
     'iosevka25-condensed': 'Iosevka25 Condensed',
     'victor-mono': 'Victor Mono',
@@ -319,7 +341,8 @@ const deckThemeOptions: Record<string, string> = {
         font-weight: bold;
         align-self: flex-start;
         u {
-            text-decoration: underline;
+            text-decoration: none;
+            color: var(--accent);
         }
     }
     .shs-title-green {

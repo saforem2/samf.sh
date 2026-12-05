@@ -142,6 +142,24 @@
     }
 }
 
+/* Full article-column figure for charts whose labels need the room.
+   Capped at the same measure as code blocks and tables (--structured-measure)
+   so a chart cannot outrun the structured-content measure — it stays in step
+   with .table-scroll-wrapper instead of the full article column. */
+.figure-wide {
+    margin-block: 1lh;
+    width: 100%;
+    max-width: var(--structured-measure);
+}
+
+.figure-wide > :is(img, picture, svg),
+.figure-wide :is(img, svg) {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
 /* Put related scaling plots together when the article has room. The inner
    grid stacks them when its container is narrower than 130ch, keeping labels
    readable beside the site sidebar. Capped at the structured measure so the
@@ -159,7 +177,8 @@
     gap: 1ch;
 }
 
-.mermaid-chart-grid > .mermaid {
+.mermaid-chart-grid > .mermaid,
+.mermaid-chart-grid > .bar-chart {
     min-width: 0;
     margin-block: 0;
     /* Neutral grid borders inside doc-side chart grids; everything else
@@ -1698,13 +1717,15 @@ video {
    The three deliberate wide cases keep their own widths:
      .figure-margin  — right-floated margin figure (float rule above)
      .figure-row     — multi-figure row
+     .figure-wide    — full article-column width (charts that need the room)
      .svgbob-figure  — full-height ASCII diagrams, shown at native size */
 #main-content
     :is(img, picture):not(
         .svgbob-figure,
         .figure-margin,
         .figure-row,
-        :is(.figure-margin, .figure-row) *
+        .figure-wide,
+        :is(.figure-margin, .figure-row, .figure-wide) *
     ) {
     max-width: var(--prose-measure);
     height: auto;

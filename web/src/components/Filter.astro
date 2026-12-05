@@ -58,52 +58,90 @@ const themeOptions = {
     alcf: 'ALCF',
 }
 
-// Body font: all 10 (mono, the quasi-proportional QP / Aile /
-// Etoile, and the generic sans / serif system stacks).
-// Grouped into rows so the list is scannable; first row carries the
-// defaults Layout.astro falls back to (QP for body, Term for code).
-const bodyFontRows: { options: [string, string][] }[] = [
+// Body font: mono families, the quasi-proportional QP / Aile / Etoile
+// cuts, the generic system stacks, and OpenMono. Laid out as a single
+// <select> (the chip rows outgrew the palette once OpenMono landed).
+const bodyFontGroups: { label: string; options: [string, string][] }[] = [
     {
+        label: 'OpenMono',
         options: [
-            ['miosevka-qp', 'Default (mIosevka-QP)'],
+            ['openmono', 'UltraCondensed'],
+            ['openmono-condensed', 'Condensed (default)'],
+            ['openmono-regular', 'Regular'],
+            ['openmono-kinky', 'Kinky (UltraCondensed)'],
+            ['openmono-kinky-condensed', 'Kinky Condensed'],
+            ['openmono-kinky-regular', 'Kinky Regular'],
+            ['openmono-nerd', 'Nerd (UltraCondensed)'],
+            ['openmono-nerd-condensed', 'Nerd Condensed'],
+            ['openmono-nerd-regular', 'Nerd Regular'],
+        ],
+    },
+    {
+        label: 'mIosevka',
+        options: [
+            ['miosevka-qp', 'mIosevka-QP'],
             ['miosevka-term', 'mIosevka-Term'],
         ],
     },
     {
+        label: 'Iosevka',
+        options: [
+            ['iosevka', 'Iosevka'],
+            ['iosevka25-condensed', 'Iosevka25 Condensed'],
+            ['iosevka-aile', 'Iosevka Aile'],
+            ['iosevka-etoile', 'Iosevka Etoile'],
+        ],
+    },
+    {
+        label: 'Other',
+        options: [
+            ['victor-mono', 'Victor Mono'],
+            ['ibm-plex-sans', 'IBM Plex Sans'],
+            ['sans', 'Sans'],
+            ['serif', 'Serif'],
+            ['system', 'System'],
+        ],
+    },
+]
+// Code font: true-monospace only — no QP (it breaks ASCII / column alignment).
+const codeFontGroups: { label: string; options: [string, string][] }[] = [
+    {
+        label: 'OpenMono',
+        options: [
+            ['openmono', 'UltraCondensed (default)'],
+            ['openmono-condensed', 'Condensed'],
+            ['openmono-regular', 'Regular'],
+            ['openmono-kinky', 'Kinky (UltraCondensed)'],
+            ['openmono-kinky-condensed', 'Kinky Condensed'],
+            ['openmono-kinky-regular', 'Kinky Regular'],
+            ['openmono-nerd', 'Nerd (UltraCondensed)'],
+            ['openmono-nerd-condensed', 'Nerd Condensed'],
+            ['openmono-nerd-regular', 'Nerd Regular'],
+        ],
+    },
+    {
+        label: 'mIosevka',
+        options: [['miosevka-term', 'mIosevka-Term']],
+    },
+    {
+        label: 'Default',
+        options: [['ibm-plex-mono', 'IBM Plex Mono (decks)']],
+    },
+    {
+        label: 'Iosevka',
         options: [
             ['iosevka', 'Iosevka'],
             ['iosevka25-condensed', 'Iosevka25 Condensed'],
         ],
     },
     {
-        options: [
-            ['iosevka-aile', 'Iosevka Aile'],
-            ['iosevka-etoile', 'Iosevka Etoile'],
-        ],
-    },
-    {
+        label: 'Other',
         options: [
             ['victor-mono', 'Victor Mono'],
             ['system', 'System'],
         ],
     },
-    {
-        options: [
-            ['sans', 'Sans'],
-            ['serif', 'Serif'],
-            ['ibm-plex-sans', 'IBM Plex Sans'],
-        ],
-    },
 ]
-// Code font: true-monospace only — no QP (it breaks ASCII / column alignment).
-const codeFontOptions = {
-    'miosevka-term': 'Default (mIosevka-Term)',
-    'ibm-plex-mono': 'IBM Plex Mono',
-    iosevka: 'Iosevka',
-    'iosevka25-condensed': 'Iosevka25 Condensed',
-    'victor-mono': 'Victor Mono',
-    system: 'System',
-}
 ---
 
 <dialog
@@ -153,40 +191,34 @@ const codeFontOptions = {
                 <span is-="badge" class="command-section-title cmd-title-blue"
                     >&#xf031; Font</span
                 >
-                <span is-="badge" class="keybind-group-title font-row-label"
-                    >Body</span
-                >
-                {
-                    bodyFontRows.map((row) => (
-                        <row
-                            class="command-theme-buttons command-font-row"
-                            gap-="0">
-                            {row.options.map(([key, value]) => (
-                                <button
-                                    data-body-font-option={key}
-                                    aria-selected="false"
-                                    class="command-theme-chip command-font-chip">
-                                    {value}
-                                </button>
-                            ))}
-                        </row>
-                    ))
-                }
-                <span is-="badge" class="keybind-group-title font-row-label"
-                    >Code</span
-                >
-                <row class="command-theme-buttons" gap-="0">
-                    {
-                        Object.entries(codeFontOptions).map(([key, value]) => (
-                            <button
-                                data-code-font-option={key}
-                                aria-selected="false"
-                                class="command-theme-chip command-font-chip">
-                                {value}
-                            </button>
-                        ))
-                    }
-                </row>
+                <label class="command-font-select-row">
+                    <span class="keybind-group-title font-row-label">Body</span>
+                    <select class="command-font-select" data-body-font-select>
+                        {
+                            bodyFontGroups.map((group) => (
+                                <optgroup label={group.label}>
+                                    {group.options.map(([key, value]) => (
+                                        <option value={key}>{value}</option>
+                                    ))}
+                                </optgroup>
+                            ))
+                        }
+                    </select>
+                </label>
+                <label class="command-font-select-row">
+                    <span class="keybind-group-title font-row-label">Code</span>
+                    <select class="command-font-select" data-code-font-select>
+                        {
+                            codeFontGroups.map((group) => (
+                                <optgroup label={group.label}>
+                                    {group.options.map(([key, value]) => (
+                                        <option value={key}>{value}</option>
+                                    ))}
+                                </optgroup>
+                            ))
+                        }
+                    </select>
+                </label>
             </section>
             <section class="command-section command-section-reader">
                 <span is-="badge" class="command-section-title cmd-title-green"
@@ -492,7 +524,8 @@ const codeFontOptions = {
         );
         font-weight: bold;
         u {
-            text-decoration: underline;
+            text-decoration: none;
+            color: var(--accent);
         }
     }
     .cmd-title-green {
@@ -566,11 +599,32 @@ const codeFontOptions = {
         flex-wrap: wrap;
         gap: 0;
     }
-    /* Body-font rows are grouped chips; a bare <row> adds no vertical
-       gap, so give each row a small gap below and pull it back in with
-       a negative top margin on the following row label. */
-    .command-font-row + .command-font-row {
-        margin-top: 0.25lh;
+    /* Font pickers: label + native <select> in one row. Native <select>
+       keeps the OS keyboard/typeahead behaviour and stays compact now
+       that there are three font families. */
+    .command-font-select-row {
+        display: flex;
+        align-items: baseline;
+        gap: 1ch;
+    }
+
+    .command-font-select {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 1.6lh;
+        padding: 0 1ch;
+        color: var(--foreground0);
+        background-color: var(--background0);
+        border: 1px solid var(--background2);
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 0.9em;
+        cursor: pointer;
+    }
+
+    .command-font-select:focus-visible {
+        outline: 1px solid var(--blue);
+        outline-offset: -1px;
     }
 
     .command-theme-chip {
@@ -608,13 +662,6 @@ const codeFontOptions = {
         );
         font-weight: bold;
     }
-    /* Font picker: match the blue accent used by the section title above. */
-    .command-font-chip[aria-selected='true'] {
-        background-color: oklch(
-            from var(--blue) calc(l * var(--oklch-scale, 0.85)) c h / 0.15
-        );
-    }
-
     #search-results {
         flex-grow: 1;
         overflow: hidden;
@@ -1023,11 +1070,26 @@ const codeFontOptions = {
     })
 
     // ── Font pickers (two independent axes) ───────────────────────────
-    // Body font → data-mono-font + localStorage 'mono-font' (default qp).
-    // Code font → data-code-font + localStorage 'code-font'  (default term).
-    // Delegated click so we catch chips from any container (this dialog,
-    // SlideHelpDialog, etc.). Lives in Filter.astro so it ships on every
-    // page that uses the command dialog (Doc layout etc.).
+    // Body font → data-mono-font + localStorage 'mono-font' (default openmono-condensed).
+    // Code font → data-code-font + localStorage 'code-font'  (default openmono).
+    // Select-based; other components (SlideHelpDialog chips) keep using
+    // data-*-font-option buttons, so sync both.
+    const syncSelects = () => {
+        const body =
+            document.documentElement.getAttribute('data-mono-font') ?? ''
+        const code =
+            document.documentElement.getAttribute('data-code-font') ?? ''
+        document
+            .querySelectorAll<HTMLSelectElement>('[data-body-font-select]')
+            .forEach((sel) => {
+                if (sel.value !== body) sel.value = body
+            })
+        document
+            .querySelectorAll<HTMLSelectElement>('[data-code-font-select]')
+            .forEach((sel) => {
+                if (sel.value !== code) sel.value = code
+            })
+    }
     const setFontAxis = (
         attr: string,
         storageKey: string,
@@ -1044,6 +1106,7 @@ const codeFontOptions = {
                 btn.setAttribute('data-active', String(v === font))
             })
         if (persist) localStorage.setItem(storageKey, font)
+        syncSelects()
     }
     // An explicit body-font pick clears the data-font-default mark (see
     // Layout.astro), so a template theme's default body font stops
@@ -1075,8 +1138,8 @@ const codeFontOptions = {
 
     // Decks default to IBM Plex; the site stays on mIosevka.
     const isDeck = document.documentElement.hasAttribute('data-deck')
-    const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'miosevka-qp'
-    const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'miosevka-term'
+    const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'openmono-condensed'
+    const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'openmono'
 
     // Themes whose stylesheet supplies a default body font under the
     // [data-font-default] mark (themes/doe.css, themes/alcf.css, and the
@@ -1096,6 +1159,11 @@ const codeFontOptions = {
                 btn.setAttribute('aria-selected', String(v === font))
                 btn.setAttribute('data-active', String(v === font))
             })
+        document
+            .querySelectorAll<HTMLSelectElement>('[data-body-font-select]')
+            .forEach((sel) => {
+                if (sel.value !== font) sel.value = font
+            })
     }
     const syncBodyFontMarks = () => {
         markBodyFontChips(
@@ -1108,6 +1176,7 @@ const codeFontOptions = {
     setBodyFont(storedBodyFont ?? defaultBodyFont, storedBodyFont !== null)
     setCodeFont(localStorage.getItem('code-font') ?? defaultCodeFont)
     syncBodyFontMarks()
+    syncSelects()
     // Theme switches change which font renders when none is stored;
     // keep the marking truthful across them.
     new MutationObserver(syncBodyFontMarks).observe(document.documentElement, {
@@ -1131,6 +1200,18 @@ const codeFontOptions = {
         if (codeBtn) {
             const v = codeBtn.getAttribute('data-code-font-option')
             if (v) setCodeFont(v)
+        }
+    })
+    document.addEventListener('change', (e) => {
+        const target = e.target as HTMLElement
+        if (target instanceof HTMLSelectElement) {
+            if (target.matches('[data-body-font-select]')) {
+                setBodyFont(target.value)
+                return
+            }
+            if (target.matches('[data-code-font-select]')) {
+                setCodeFont(target.value)
+            }
         }
     })
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="420" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" viewBox="0 0 700 420">
+    <defs>
+        <clipPath id="a">
+            <path d="M62 40.8h624v333H62z"/>
+        </clipPath>
+    </defs>
+    <path stroke="#e0e0e0" d="M82 78.1v295.7M199.3 78.1v295.7M316.6 78.1v295.7M433.9 78.1v295.7M551.1 78.1v295.7M668.4 78.1v295.7m-604 0H686M64.4 317.5H686M64.4 261.1H686M64.4 204.8H686M64.4 148.5H686M64.4 92.2H686"/>
+    <g clip-path="url(#a)">
+        <path fill="none" stroke="#ff2052" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m82 142.3 117.3 12.5 117.3 36.8 117.3 51.9L551 276l117.3 16.4"/>
+        <path fill="none" stroke="#007fff" stroke-dasharray="6,3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m82 164 117.3 24 117.3 16.4 117.3.2L551 172.5l117.3 11.8"/>
+        <path stroke="#666" stroke-opacity=".6" d="M64.4 204.8H686"/>
+    </g>
+    <path stroke="#c8c8c8" d="M64.4 78.1v295.7m0 0H686m-604 0v6m117.3-6v6m117.3-6v6m117.3-6v6m117.2-6v6m117.3-6v6m-610-6h6m-6-56.3h6m-6-56.4h6m-6-56.3h6m-6-56.3h6m-6-56.3h6"/>
+    <g fill="#666" font-size="15">
+        <text x="82" y="395.8" text-anchor="middle">2</text>
+        <text x="199.3" y="395.8" text-anchor="middle">3</text>
+        <text x="316.6" y="395.8" text-anchor="middle">4</text>
+        <text x="433.9" y="395.8" text-anchor="middle">5</text>
+        <text x="551.1" y="395.8" text-anchor="middle">6</text>
+        <text x="668.4" y="395.8" text-anchor="middle">7</text>
+        <text x="54.4" y="379.1" text-anchor="end">0.0</text>
+        <text x="54.4" y="322.7" text-anchor="end">0.2</text>
+        <text x="54.4" y="266.4" text-anchor="end">0.4</text>
+        <text x="54.4" y="210.1" text-anchor="end">0.6</text>
+        <text x="54.4" y="153.7" text-anchor="end">0.8</text>
+        <text x="54.4" y="97.4" text-anchor="end">1.0</text>
+    </g>
+    <text x="350" y="28.8" fill="#666" font-size="19" font-weight="600" text-anchor="middle">Acceptance vs beta</text>
+    <text x="375.2" y="411.8" fill="#666" font-size="17" font-weight="400" text-anchor="middle">beta</text>
+    <text x="19.9" y="225.9" fill="#666" font-size="17" font-weight="400" text-anchor="middle" transform="rotate(-90 20 226)">acceptance</text>
+    <g clip-path="url(#a)">
+        <rect width="227.4" height="29.3" x="261.5" y="40.8" fill="rgba(128,128,128,0.08)" stroke="#ccc" stroke-opacity=".1" rx="0"/>
+        <path stroke="#ff2052" stroke-width="2" d="M267.9 55.4h32"/>
+        <text x="312.7" y="60.3" fill="#666" font-size="16">HMC</text>
+        <path stroke="#007fff" stroke-dasharray="6,3" stroke-width="2" d="M381.7 55.4h32"/>
+        <text x="426.5" y="60.3" fill="#666" font-size="16">L2HMC</text>
+    </g>
+</svg>

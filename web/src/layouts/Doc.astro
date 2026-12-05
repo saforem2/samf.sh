@@ -815,11 +815,11 @@ const articleSchema =
         isUserTyping,
         vimFocusElement,
     } from '@/utils/vim'
-    /* Side-effect import. The runtime no-ops if no .scaling-chart-mount
-       elements exist; on pages that DO mount a chart, the uPlot library
-       is dynamically imported from inside that runtime so other doc
-       pages pay nothing beyond the small selector check. */
+    /* Side-effect imports. No-op if no mounts exist on the page; the
+       layout-level import keeps Astro from dropping the runtime on MDX
+       pages, where component-scoped <script> tags are not hoisted. */
     import '@/utils/scaling-chart'
+    import '@/utils/charts'
 
     const mainItemQuery = '[tabindex="0"], a[href], summary'
     const queryString = `#main-content ${mainItemQuery}`
@@ -2614,6 +2614,13 @@ const articleSchema =
         &:not([open]) > summary {
             font-style: italic;
 
+            /* The collapsed-heading hash prefix is generated content, not
+               prose — keep it upright so the '##' reads as a marker, not
+               as emphasis. */
+            .heading-anchor {
+                font-style: normal;
+            }
+
             &::before {
                 content: '+';
                 color: var(--callout-color, var(--foreground3));
@@ -3026,6 +3033,21 @@ const articleSchema =
                         'iosevka-aile': '/fonts/iosevka-aile/iosevka-aile.css',
                         'iosevka-etoile':
                             '/fonts/iosevka-etoile/iosevka-etoile.css',
+                        openmono: '/fonts/openmono/openmono.css',
+                        'openmono-condensed': '/fonts/openmono/openmono.css',
+                        'openmono-regular': '/fonts/openmono/openmono.css',
+                        'openmono-kinky':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-condensed':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-regular':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-nerd':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-condensed':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-regular':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const codeFontStylesheets: Record<string, string> = {
                         'iosevka25-condensed':
@@ -3034,9 +3056,25 @@ const articleSchema =
                         'victor-mono': '/fonts/victor-mono/victor-mono.css',
                         'miosevka-term':
                             '/fonts/miosevka-term/miosevka-term.css',
+                        openmono: '/fonts/openmono/openmono.css',
+                        'openmono-condensed': '/fonts/openmono/openmono.css',
+                        'openmono-regular': '/fonts/openmono/openmono.css',
+                        'openmono-kinky':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-condensed':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-regular':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-nerd':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-condensed':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-regular':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const fontKey =
-                        html.getAttribute('data-mono-font') ?? 'miosevka-qp'
+                        html.getAttribute('data-mono-font') ??
+                        'openmono-condensed'
                     const fontHref = fontStylesheets[fontKey]
                     let fontLink = previewDoc.querySelector<HTMLLinkElement>(
                         '#selected-body-font',
@@ -3054,7 +3092,7 @@ const articleSchema =
                     }
 
                     const codeFontKey =
-                        html.getAttribute('data-code-font') ?? 'miosevka-term'
+                        html.getAttribute('data-code-font') ?? 'openmono'
                     const codeFontHref = codeFontStylesheets[codeFontKey]
                     let codeFontLink =
                         previewDoc.querySelector<HTMLLinkElement>(

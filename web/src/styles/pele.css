@@ -46,9 +46,7 @@
 /* ---------- Kitty-matched Vim palettes (custom-light / custom-dark) --------
    These are the site's house palettes (vim/kitty for the terminal pair). */
 [data-webtui-theme='custom-light'] .pele,
-[data-webtui-theme='sam-light'] .pele,
-[data-webtui-theme='nvim-light-role'] .pele,
-[data-webtui-theme='nvim-light-hue'] .pele {
+[data-webtui-theme='sam-light'] .pele {
     --pele-fg-on-light: var(--foreground0);
     --pele-fg-on-dark: #ffffff;
     --pele-surface: var(--background0);
@@ -66,9 +64,7 @@
 }
 
 [data-webtui-theme='custom-dark'] .pele,
-[data-webtui-theme='sam-dark'] .pele,
-[data-webtui-theme='nvim-dark-role'] .pele,
-[data-webtui-theme='nvim-dark-hue'] .pele {
+[data-webtui-theme='sam-dark'] .pele {
     --pele-fg-on-light: var(--foreground1);
     --pele-fg-on-dark: var(--foreground0);
     --pele-surface: var(--background0);

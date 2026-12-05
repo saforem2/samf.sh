@@ -43,32 +43,12 @@ import { rehypeAnsi } from './src/utils/rehype-ansi.mjs'
 //     theme: 'catppuccin-mocha',
 // })
 
-import { createHighlighter } from 'shiki'
-import { createCssVariablesTheme } from 'shiki'
-import { customDarkTheme, customLightTheme } from './src/shiki-themes.mjs'
-
-// The default light/dark slots use the site's Vim/Kitty palette-matched
-// themes. They replace min-light and one-dark-pro in place, so the number of
-// registered themes (and per-token CSS variables) stays the same.
-
-const oneLight = createCssVariablesTheme({
-    name: 'one-light',
-    variablePrefix: '--shiki',
-    variableDefaults: {},
-    fontStyle: true,
-})
-
-const catpuccinMocha = createCssVariablesTheme({
-    name: 'css-variables',
-    variablePrefix: '--shiki-',
-    variableDefaults: {},
-    fontStyle: true,
-})
-const highlighter = await createHighlighter({
-    themes: [oneLight, catpuccinMocha],
-})
-
-// import oneLight from 'shiki/themes/one-light.json'
+import {
+    customDarkTheme,
+    customLightTheme,
+    catppuccinMocha,
+    catppuccinLatte,
+} from './src/shiki-themes.mjs'
 
 const indexableElements = [
     'h1',
@@ -506,14 +486,8 @@ export default defineConfig({
             themes: {
                 'custom-light': customLightTheme,
                 'custom-dark': customDarkTheme,
-                catppuccin: 'catppuccin-mocha',
-                'catppuccin-latte': 'catppuccin-latte',
-            },
-            colorReplacements: {
-                'one-light': {
-                    '#986801': '#ee8f24',
-                    '#C18401': '#eea724',
-                },
+                catppuccin: catppuccinMocha,
+                'catppuccin-latte': catppuccinLatte,
             },
         },
     },
