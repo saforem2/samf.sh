@@ -689,21 +689,22 @@ h6::before {
     border-right-color: var(--accent);
 }
 
-/* Reading-position marker on the divider: a short accent pill that rides
-   the dashed line as you scroll the article, so the eye can park on the
-   rule and see how far through the document it is. The scroll handler in
-   Doc.astro sets --scroll-progress (0..1) on #sidebar-resizer from the
-   same source as the top #scroll-progress bar. It lives on the resizer,
-   whose height is the full column, so the travel is the full line.
-   display:none on the resizer (stacked mobile / reader view) hides it too. */
+/* Reading-position marker on the divider: a short accent tick that rides the
+   dashed line as you scroll the article, so the eye can park on the rule and
+   see how far through the document it is. The scroll handler in Doc.astro
+   sets --scroll-progress (0..1) on #sidebar-resizer from the same source as
+   the top #scroll-progress bar. It lives on the resizer, whose height is the
+   full column, so the travel is the full line. Sits centred on the 2px dashed
+   line (resizer border); display:none on the resizer (stacked mobile / reader
+   view) hides it too. */
 #sidebar-resizer::after {
     content: '';
     position: absolute;
-    top: calc(var(--scroll-progress, 0) * (100% - 2.5rem));
-    right: -4px;
-    width: 6px;
-    height: 2.5rem;
-    border-radius: 3px;
+    top: calc(var(--scroll-progress, 0) * (100% - 18px));
+    right: -2px;
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
     background: var(--accent);
     pointer-events: none;
 }
