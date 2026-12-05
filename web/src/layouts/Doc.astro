@@ -815,12 +815,11 @@ const articleSchema =
         isUserTyping,
         vimFocusElement,
     } from '@/utils/vim'
-    /* Side-effect import. The runtime no-ops if no .scaling-chart-mount
-       elements exist; on pages that DO mount a chart, the uPlot library
-       is dynamically imported from inside that runtime so other doc
-       pages pay nothing beyond the small selector check. */
+    /* Side-effect imports. No-op if no mounts exist on the page; the
+       layout-level import keeps Astro from dropping the runtime on MDX
+       pages, where component-scoped <script> tags are not hoisted. */
     import '@/utils/scaling-chart'
-    import '@/utils/bar-chart'
+    import '@/utils/charts'
 
     const mainItemQuery = '[tabindex="0"], a[href], summary'
     const queryString = `#main-content ${mainItemQuery}`

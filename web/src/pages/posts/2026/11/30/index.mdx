@@ -8,6 +8,25 @@ description: 'Full report of the LeapfrogLayers reproduction (updated 2026-12-03
 ---
 
 import BarChart from '@/components/BarChart.astro'
+import PostChart from '@/components/PostChart.astro'
+import {
+    betas,
+    tauVsNlfSeries,
+    tauVsBetaSeries,
+    hmcTauVsBetaSeries,
+    tunVsBetaSeries,
+    plaqVsNlfSeries,
+    volTauSeries,
+    volTunSeries,
+    VOL_BETAS,
+    NLFS,
+    plaqBiasCanonSeries,
+    oomTauSeries,
+    hmcTauSeries,
+    tauRatioSeries,
+    oomBiasSeries,
+    hmcBiasSeries,
+} from '@/utils/leapfrog-charts'
 
 ## Update — 2026-12-03
 
@@ -425,23 +444,31 @@ Canonical numbers from `outputs/full/metrics.json`. Note β=6 win is 435→265 (
 
 So the surface is not monotone in either knob independently: β6 likes width; at fixed width the ranking at β7 flips across seeds (OOM3 vs OOM6). There is no clean scaling law here — and, post-update, the β6/β7 orderings themselves are not seed-stable. Treat every specific ranking on this page as seed-42-only unless the seed-123 pair is quoted alongside it.
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/tau_comparison.light.svg" alt="OOM ladder versus the ε=0.05 NLF=20 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
-    <figcaption>Log <em>τ</em><sub>int</sub>(sin Q) vs β, light theme. HMC reference is ε=0.05, N_LF=20 (β ≤ 4: 20000 steps × 32 chains; β ≥ 5: 40000 × 64), dashed with a ±1σ band. N_LF=20 is the tuned end of the ε=0.05 sweep — not the frozen ε=0.2 baseline and not a short trajectory; at β=6 this reference sits at τ_int ≈ 1220 ± 645.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/tau_comparison.dark.svg" alt="OOM ladder versus the ε=0.05 NLF=20 HMC baseline, log τ_int vs β, HMC shown as a dashed line with a ±1σ band." />
-    <figcaption>Same panel, dark theme. Reference is ε=0.05 N_LF=20, not the frozen ε=0.2 integrator and not N_LF=4.</figcaption>
-</figure>
+<PostChart
+    id="oom-tau-comparison"
+    title="OOM ladder vs frozen ε=0.2 HMC, log τ_int vs β"
+    xLabel="β"
+    yLabel="τ_int(sin Q) (log)"
+    x={betas}
+    yLog={true}
+    series={[...oomTauSeries, hmcTauSeries]}
+    hlines={[]}
+    height={340}
+    caption="Dashed line with markers: HMC ε=0.2 N_LF=4 (frozen chains at high β, β=7 is the freeze artifact — not a physical minimum). Solid lines: each OOM rung. The OOM rungs win at β ≥ 5 vs this frozen baseline; against a tuned HMC the picture is far narrower (see the prose above and the H/L2 column in the table). Error bars are ±1σ across chains; the HMC β ≥ 5 bars are enormous because the chains freeze."
+/>
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/tau_win.light.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>HMC τ / L2HMC τ per run vs β, light theme, against the ε=0.05 N_LF=20 reference. The β=2–4 points are below 1 (L2HMC loses); β ≥ 5 points are all above 1 but carry the error bars of a baseline with τ_std ≈ 650–1400, and every one of those runs is plaquette-biased low by 7–14×10⁻³, so a ratio &gt; 1 there means faster decorrelation on a biased ensemble, not a correct sampler beating HMC. The ordering among OOM rungs is not resolved. Ratios against the frozen ε=0.2 baseline were 3–10× larger and are not shown.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/tau_win.dark.svg" alt="Ratio of HMC tau to L2HMC tau per beta and run; values above 1 mean L2HMC wins." />
-    <figcaption>Same panel, dark theme. Above 1 means L2HMC has the smaller τ_int. Every β ≥ 5 run is plaquette-biased low (≈7–14×10⁻³), so those bars are not evidence of a correct sampler winning; the y-axis is log.</figcaption>
-</figure>
+<PostChart
+    id="oom-tau-win"
+    title="HMC τ / L2HMC τ per run vs β (frozen ε=0.2 baseline)"
+    xLabel="β"
+    yLabel="τ_HMC / τ_L2HMC (log)"
+    x={betas}
+    yLog={true}
+    series={tauRatioSeries}
+    hlines={[{ y: 1, color: 'foreground3', dash: [5, 4], label: 'parity' }]}
+    height={320}
+    caption="Above 1 means L2HMC has the smaller τ_int than the frozen ε=0.2 N_LF=4 HMC used throughout this post. β=2–4 points are below 1 (L2HMC loses); β ≥ 5 points are above 1 but the frozen baseline is the weakest reasonable comparator — a tuned HMC beats most of these. Every β ≥ 5 run is plaquette-biased low by 7–14×10⁻³, so a ratio &gt; 1 means faster decorrelation on a biased ensemble, not a correct sampler beating HMC. Ordering among OOM rungs is not resolved across seeds."
+/>
 ## The part that actually matters: plaquette bias
 
 Every single run, at every β, is biased low on plaquette (except the 32×32 baseline at β2/β3, which is within noise of exact). Numbers:
@@ -458,14 +485,21 @@ Every single run, at every β, is biased low on plaquette (except the 32×32 bas
 
 The sign never flips. This is not a seed artifact, an LR bug, or a bug in my plaquette measurement — every run shares the same evaluator, and HMC agrees with I₁/I₀ to ~1e-3. It is a real bias of the learned sampler toward *disordered* configurations. Whatever τ win remains, it is sampling the wrong ensemble more efficiently.
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog-oom/plaq_bias_comparison.light.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
-    <figcaption>|⟨plaq⟩ − I₁/I₀| vs β, log scale, light theme. Dashed lines mark 1e-2 and 1e-3. Every trained run is biased low at every β; the ε=0.05 HMC reference (x markers) sits inside 1e-3.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog-oom/plaq_bias_comparison.dark.svg" alt="Plaquette bias versus beta for each run, all below the dashed zero line except low-beta canon." />
-    <figcaption>Same panel, dark theme.</figcaption>
-</figure>
+<PostChart
+    id="oom-plaq-bias"
+    title="|⟨plaq⟩ − I₁/I₀| vs β — every run, log scale"
+    xLabel="β"
+    yLabel="|plaq bias| (log)"
+    x={betas}
+    yLog={true}
+    series={[...oomBiasSeries, hmcBiasSeries]}
+    hlines={[
+        { y: 1e-2, color: 'foreground3', dash: [4, 4], label: '1e-2' },
+        { y: 1e-3, color: 'foreground3', dash: [4, 4], label: '1e-3' },
+    ]}
+    height={320}
+    caption="Every trained run is biased low at every β (diamonds = frozen HMC, inside ~1e-3). The L2HMC curves never cross below 1e-3 except canon at low β; none of them approaches unbiased at high β."
+/>
 ### Charge freezing, lane view
 
 <figure class="figure-wide light-content">
@@ -492,44 +526,92 @@ The sign never flips. This is not a seed artifact, an LR bug, or a bug in my pla
 
 HMC, 8×8 vs 16×16 — τ_int and ⟨|ΔQ|⟩ vs β (2000 steps, vs 5000 on 8×8, so not the same run length):
 
-<figure class="figure-wide">
-    <img src="/leapfrog/volume_comparison.ambivalent.svg" alt="HMC tau and tunneling vs beta, 8x8 vs 16x16." />
-    <figcaption>Volume scaling (HMC). τ rises with β on both lattices at low β; at β=6 the 16×16 chain tunnels <em>more</em> than the 8×8, so the "freezing steepens with volume" reading does not hold here.</figcaption>
-</figure>
+<PostChart
+    id="vol-tau"
+    title="Volume scaling (HMC ε=0.2, N_LF=4): τ_int vs β"
+    xLabel="β"
+    yLabel="τ_int(sin Q) (log)"
+    x={VOL_BETAS}
+    yLog={true}
+    series={volTauSeries}
+    height={280}
+    caption="16×16 runs are 2000 steps vs 5000 on 8×8, so absolute τ is not directly comparable across lattices — the β=6 inversion (16×16 tunnels more than 8×8) is the robust part."
+/>
 
-<figure class="figure-wide">
-    <img src="/leapfrog/hmc_tau_and_tunneling.ambivalent.svg" alt="HMC tau_int and tunneling vs beta, split by N_LF." />
-    <figcaption>τ_int(sin Q) (log scale, left) and ⟨|ΔQ|⟩ (right) vs β, by N_LF. Both fall steeply with β; panels share the β axis. Single-theme (readable on light and dark).</figcaption>
-</figure>
+<PostChart
+    id="vol-tun"
+    title="Volume scaling (HMC ε=0.2, N_LF=4): ⟨|ΔQ|⟩ vs β"
+    xLabel="β"
+    yLabel="⟨|ΔQ|⟩ per step (log)"
+    x={VOL_BETAS}
+    yLog={true}
+    series={volTunSeries}
+    height={280}
+    caption="Tunneling per step vs β, 8×8 (blue) vs 16×16 (orange). At β=6 the 16×16 chain tunnels ~4× more per step than the 8×8."
+/>
+
+<PostChart
+    id="hmc-tau-nlf"
+    title="HMC τ_int vs β, by N_LF"
+    xLabel="β"
+    yLabel="τ_int(sin Q) (log)"
+    x={betas}
+    yLog={true}
+    series={tauVsBetaSeries}
+    height={300}
+    caption="Error bars are per-chain standard deviation (very wide at high β — the frozen regime). Frozen ε=0.2 baseline, 8×8."
+/>
+
+<PostChart
+    id="hmc-tun-nlf"
+    title="HMC |ΔQ| vs β, by N_LF"
+    xLabel="β"
+    yLabel="⟨|ΔQ|⟩ per step (log)"
+    x={betas}
+    yLog={true}
+    series={tunVsBetaSeries}
+    height={300}
+    caption="Same runs as the τ panel — the tunneling rate falls steeply with β for every N_LF; longer trajectories do not rescue the high-β regime."
+/>
 
 τ_int vs N_LF, one line per β — the paper's trajectory-length scaling, HMC only:
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog/hmc_tau_vs_beta.light.svg" alt="HMC tau_int vs beta for NLF=4." />
-    <figcaption>HMC τ_int vs β for N_LF=4, light theme. No trained-model overlay — L2HMC τ at these settings is not better than HMC (see the L2HMC section below); the dashed paper idealization is omitted deliberately.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog/hmc_tau_vs_beta.dark.svg" alt="HMC tau_int vs beta for NLF=4, dark theme." />
-    <figcaption>same, dark theme.</figcaption>
-</figure>
+<PostChart
+    id="hmc-tau-vs-beta"
+    title="HMC τ_int vs β (N_LF=4, 8×8)"
+    xLabel="β"
+    yLabel="τ_int(sin Q) (log)"
+    x={betas}
+    yLog={true}
+    series={hmcTauVsBetaSeries}
+    height={280}
+    caption="The paper-relevant headline comparison. No trained-model overlay — L2HMC τ at these settings is not better than HMC (see the L2HMC section below); the dashed paper idealization is omitted deliberately."
+/>
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog/tint.light.svg" alt="tau_int vs number of leapfrog steps, faceted by beta." />
-    <figcaption>τ_int vs N_LF, one line per β (2–7). Longer trajectories reduce τ_int at β ≤ 4; β = 5–7 are flat within error bars — the frozen regime does not yield to more leapfrog steps.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog/tint.dark.svg" alt="tau_int vs number of leapfrog steps, dark theme." />
-    <figcaption>same, dark theme.</figcaption>
-</figure>
+<PostChart
+    id="hmc-tau-vs-nlf"
+    title="τ_int vs trajectory length, one line per β"
+    xLabel="N_LF"
+    yLabel="τ_int(sin Q) (log)"
+    x={NLFS}
+    xLog={true}
+    yLog={true}
+    series={tauVsNlfSeries}
+    height={300}
+    caption="τ_int vs N_LF. Longer trajectories reduce τ_int at β ≤ 4; β = 5–7 are flat within error bars — the frozen regime does not yield to more leapfrog steps."
+/>
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog/plaq_vs_lf.light.svg" alt="HMC plaquette vs leapfrog step count, one line per beta." />
-    <figcaption>Plaquette vs leapfrog trajectory length N_LF, mean over chains, one line per β. Flat by construction — HMC has no trained mid-trajectory correction. This is the control the L2HMC curve would be compared against. Exact I₁/I₀ values are tabulated in the HMC baseline section above, not drawn here.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog/plaq_vs_lf.dark.svg" alt="HMC plaquette vs leapfrog step count, dark theme." />
-    <figcaption>same, dark theme.</figcaption>
-</figure>
+<PostChart
+    id="hmc-plaq-vs-nlf"
+    title="HMC ⟨plaq⟩ vs trajectory length, one line per β"
+    xLabel="N_LF"
+    yLabel="⟨plaquette⟩"
+    x={NLFS}
+    xLog={true}
+    series={plaqVsNlfSeries}
+    height={300}
+    caption="Plaquette vs leapfrog trajectory length N_LF, mean over chains. Flat by construction — HMC has no trained mid-trajectory correction. Exact I₁/I₀ values are tabulated in the HMC baseline section above, not drawn here."
+/>
 
 ## The 16×16 runs
 
@@ -898,14 +980,18 @@ Green-light reading of that table (its H/L2 ratios are vs the frozen ε=0.2 base
     <figcaption>Training curves: loss / acceptance / |ΔQ| per era. Per-beta learning curves aggregated across 8 eras from β=1.5. Vertical dotted lines are era boundaries (each 500 epochs for β=4–7 canonical runs; the 16/20-era slow-anneal variants are separate runs, not this figure). Dashed line marks the acc target 0.6; early eras start near HMC (acc≈1) and converge as the barrier grows.</figcaption>
 </figure>
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog/plaq_bias.light.svg" alt="Plaquette bias vs beta for HMC and L2HMC." />
-    <figcaption>|⟨plaq⟩ − I₁/I₀| per β for HMC (solid) vs L2HMC (dashed), light theme. Horizontal grey line = 1e−3 tolerance. At high β the L2HMC bias stays above it while HMC stays below — L2HMC is sampling the wrong ensemble.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog/plaq_bias.dark.svg" alt="Plaquette bias vs beta for HMC and L2HMC, dark theme." />
-    <figcaption>same, dark theme.</figcaption>
-</figure>
+<PostChart
+    id="plaq-bias-canon"
+    title="|⟨plaq⟩ − I₁/I₀| vs β — HMC vs L2HMC (canon)"
+    xLabel="β"
+    yLabel="|plaq bias| (log)"
+    x={betas}
+    yLog={true}
+    series={plaqBiasCanonSeries}
+    hlines={[{ y: 1e-3, color: 'foreground3', dash: [4, 4], label: '1e-3' }]}
+    height={280}
+    caption="HMC (solid) stays at/below the 1e−3 tolerance at low β and only drifts above it at β=7; the L2HMC run is above it from β=4 on — at high β it is sampling the wrong ensemble."
+/>
 
 <figure class="figure-wide">
     <img src="/leapfrog/arch_comparison.ambivalent.svg" alt="Plaquette bias and tunneling for 32x32 vs 64x64 networks." />

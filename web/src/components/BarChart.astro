@@ -1,26 +1,22 @@
 ---
 /*
- * BarChart — categorical bar chart, theme-aware, uPlot-based.
+ * BarChart — categorical bar chart, theme-aware (Chart.js canvas).
  *
- * Why not mermaid xychart-beta: mermaid's SVG is not themable, renders at a
- * fixed 1000x260 aspect (bars stretched wide and short in a wide column),
- * and cannot do horizontal bars or reference lines off CSS variables.
- * uPlot gives us bars + optional reference lines (e.g. y = 1) with
- * theme-resolved colors and live re-render on theme flip. Long category
- * labels use `rotate` on the x axis.
- *
- * Props:
+ * Props mirror the previous uPlot implementation so post call-sites are
+ * unchanged:
  *   id        — unique chart id
  *   title     — heading above the plot
  *   yLabel    — y-axis label
  *   xLabel    — x-axis label
  *   categories — x category labels (strings)
- *   series    — array of `{ name, color, data, marker? }`; color is a CSS
- *               var name without `--` (e.g. 'blue'), resolved at runtime
- *   refs      — optional reference lines: `{ name, color, dash, data }`
- *               (data must be one value per category)
- *   yMax      — optional y-axis ceiling (e.g. 1 for acceptance / ratios)
- *   rotate    — rotate x tick labels (degrees, e.g. 45) for long categories
+ *   series    — array of `{ name, color, data }`; color is a CSS var name
+ *               without `--` (e.g. 'blue'), resolved at runtime
+ *   refs      — optional horizontal reference lines: `{ name, color, dash, data }`
+ *               (data is ignored except its first entry, which is the y value,
+ *               OR a per-category array — both are accepted for compatibility;
+ *               a constant reference is drawn across the axis)
+ *   yMax      — optional y-axis ceiling
+ *   rotate    — rotate x tick labels (degrees) for long category labels
  *   height    — px height (default 220)
  */
 export interface BarSeries {
@@ -32,6 +28,7 @@ export interface BarRef {
     name: string
     color: string
     dash?: number[]
+    /** constant value, or one value per category (only the first is used) */
     data: number[]
 }
 export interface Props {
@@ -60,14 +57,25 @@ const {
     height = 220,
 } = Astro.props as Props
 
+// Refs historically carried one value per category (all identical for the
+// parity lines this post uses). Collapse to a single constant per ref.
+const hlines = refs
+    .map((r) => ({
+        y: r.data[0],
+        color: r.color,
+        dash: r.dash,
+        label: r.name,
+    }))
+    .filter((r) => Number.isFinite(r.y))
+
 const payload = {
-    id,
-    title,
-    yLabel,
+    kind: 'bar' as const,
     xLabel,
+    yLabel,
     categories,
     series,
-    refs,
+    refs: undefined,
+    hlines,
     yMax,
     rotate,
     height,
@@ -77,9 +85,11 @@ const payload = {
 <figure class="bar-chart" {id}>
     {title && <p class="bar-chart-title">{title}</p>}
     <div
-        class="bar-chart-mount"
-        data-bar-chart-id={id}
-        data-bar-chart-payload={JSON.stringify(payload)}>
+        class="chart-mount bar-chart-mount"
+        data-chart-id={id}
+        data-label={title ?? yLabel ?? 'bar chart'}
+        data-chart={JSON.stringify(payload)}
+        style={`height:${height}px`}>
     </div>
 </figure>
 
@@ -99,13 +109,10 @@ const payload = {
     }
     .bar-chart-mount {
         width: 100%;
-    }
-    .bar-chart .uplot {
-        font-family: var(--font-family);
-        color: var(--foreground2);
+        position: relative;
     }
 </style>
 
 <script>
-    import '@/utils/bar-chart'
+    import '@/utils/charts'
 </script>
