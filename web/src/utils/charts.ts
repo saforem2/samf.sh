@@ -30,6 +30,8 @@ export interface SeriesSpec {
     y1?: boolean
     /** fill under the line with a translucent version of `color` */
     fill?: boolean
+    /** override the default 2px line width */
+    borderWidth?: number
 }
 
 export interface HLine {
@@ -51,6 +53,8 @@ export interface ChartPayload {
     xLog?: boolean
     yLog?: boolean
     y1Log?: boolean
+    /** custom y ticks (value + label); replaces auto tick generation */
+    yTicks?: { value: number; label: string }[]
     yMin?: number
     yMax?: number
     /** rotate x tick labels (bar charts with long category names) */
@@ -263,8 +267,8 @@ function buildConfig(p: ChartPayload): ConstructorParameters<typeof Chart>[1] {
             type: 'line' as const,
             borderColor: color,
             backgroundColor: color,
-            borderWidth: 2,
             borderDash: s.dash,
+            borderWidth: s.borderWidth ?? 2,
             pointRadius:
                 marker === false ? 0 : s.marker === 'rectRot' ? 4.5 : 3.5,
             pointHoverRadius: 6,
@@ -360,11 +364,32 @@ function buildConfig(p: ChartPayload): ConstructorParameters<typeof Chart>[1] {
         beginAtZero: p.kind === 'bar' && p.yMax === undefined,
         grid: { color: grid },
         border: { color: border },
+        ...(p.yTicks
+            ? {
+                  afterBuildTicks: (scale: {
+                      ticks: { value: number }[]
+                  }) => {
+                      scale.ticks = p.yTicks!.map((t) => ({ value: t.value }))
+                  },
+              }
+            : {}),
         ticks: {
             color: tick,
             font: { family: font, size: tickSize },
             ...(p.yLog ? { autoSkip: false, minor: { display: false } } : {}),
             ...logTicks,
+            ...(p.yTicks
+                ? {
+                      autoSkip: false,
+                      callback(value: number | string) {
+                          const v = Number(value)
+                          const hit = p.yTicks!.find(
+                              (t) => Math.abs(t.value - v) < 1e-6,
+                          )
+                          return hit ? hit.label : ''
+                      },
+                  }
+                : {}),
         },
         title: {
             display: !!p.yLabel,
@@ -416,8 +441,6 @@ function buildConfig(p: ChartPayload): ConstructorParameters<typeof Chart>[1] {
                     position: 'top',
                     labels: {
                         color: tick,
-                        boxWidth: 12,
-                        boxHeight: 12,
                         usePointStyle: true,
                         padding: 14,
                         boxWidth: 10,

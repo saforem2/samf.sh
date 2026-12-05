@@ -27,6 +27,12 @@ import {
     tauRatioSeries,
     oomBiasSeries,
     hmcBiasSeries,
+    qfreezeX,
+    qfreezeHmcSeries,
+    qfreezeL2hmcSeries,
+    qfreezeTicks,
+    qfreezeYMin,
+    qfreezeYMax,
 } from '@/utils/leapfrog-charts'
 
 ## Update — 2026-12-03
@@ -503,22 +509,34 @@ The sign never flips. This is not a seed artifact, an LR bug, or a bug in my pla
 />
 ### Charge freezing, lane view
 
-<figure class="figure-wide light-content">
-    <img src="/leapfrog/qfreezing_hmc.light.svg" alt="HMC topological charge per beta, one horizontal lane per beta from beta=2 top to beta=7 bottom." />
-    <figcaption>HMC, one horizontal lane per β (β=2 top … β=7 bottom); y is Q_ℤ offset per lane, x is MCMC step for a single chain. Same lane layout as the L2HMC panel. Treat shapes as indicative — quote τ from the tables, not from this figure. The ε=0.2 baseline froze at β ≥ 5, so these lanes at β ≥ 5 are frozen-chain behavior, not a physical equilibrium.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog/qfreezing_hmc.dark.svg" alt="HMC topological charge per beta, one horizontal lane per beta, dark theme." />
-    <figcaption>HMC lane plot, dark theme. Same data as the light panel.</figcaption>
-</figure>
-<figure class="figure-wide light-content">
-    <img src="/leapfrog/qfreezing_l2hmc.light.svg" alt="L2HMC topological charge per beta, one horizontal lane per beta." />
-    <figcaption>Same for the canonical L2HMC runs. The frozen high-β lanes are the failure mode the paper targets; compare directly against the HMC panel.</figcaption>
-</figure>
-<figure class="figure-wide dark-content">
-    <img src="/leapfrog/qfreezing_l2hmc.dark.svg" alt="L2HMC topological charge per beta, one horizontal lane per beta, dark theme." />
-    <figcaption>L2HMC lane plot, dark theme.</figcaption>
-</figure>
+<PostChart
+    id="qfreezing-hmc"
+    title="HMC — Q_ℤ per β"
+    xLabel="MCMC step"
+    yLabel="Q_ℤ (offset per β)"
+    x={qfreezeX}
+    series={qfreezeHmcSeries}
+    yMin={qfreezeYMin}
+    yMax={qfreezeYMax}
+    yTicks={qfreezeTicks}
+    legend={false}
+    height={420}
+    caption="HMC, one horizontal lane per β (β=2 top … β=7 bottom); y is Q_ℤ offset per lane, x is MCMC step for chain 0 (ε=0.2, N_LF=4, 5000 steps). Frozen β≥5 lanes are frozen-chain behavior, not a physical equilibrium. Same lane layout as the L2HMC panel. Treat shapes as indicative — quote τ from the tables, not from this figure."
+/>
+<PostChart
+    id="qfreezing-l2hmc"
+    title="L2HMC — Q_ℤ per β (canonical)"
+    xLabel="MCMC step"
+    yLabel="Q_ℤ (offset per β)"
+    x={qfreezeX}
+    series={qfreezeL2hmcSeries}
+    yMin={qfreezeYMin}
+    yMax={qfreezeYMax}
+    yTicks={qfreezeTicks}
+    legend={false}
+    height={420}
+    caption="Canonical L2HMC runs (8×8, N_LF=4), same lane layout. The frozen high-β lanes are the failure mode the paper targets; compare directly against the HMC panel."
+/>
 
 <figure class="figure-wide">
     <img src="/leapfrog/tunneling_vs_training.ambivalent.svg" alt="Acceptance and charge displacement during training, aggregated across 8 eras from beta=1.5." />

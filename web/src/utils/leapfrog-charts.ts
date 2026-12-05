@@ -124,3 +124,26 @@ export const hmcBiasSeries = {
 export const hmcTauVsBetaSeries = tauVsBetaSeries.filter(
     (s) => s.name === 'N_LF=4',
 )
+
+// ── Charge freezing lane view (γ lanes offset by beta) ──────────────────
+import qz from '@/data/qfreezing.json'
+
+export const qfreezeX: number[] = qz.x
+export const qfreezeLaneOffsets: Record<string, number> = qz.laneOffsets
+/** Lane-centre y ticks (β=7 at the bottom lane, β=2 on top). */
+export const qfreezeTicks: { value: number; label: string }[] = Object.entries(
+    qz.laneOffsets,
+)
+    .map(([b, off]) => ({ value: off as number, label: `\u03B2=${b}` }))
+    .sort((a, b) => a.value - b.value)
+export const qfreezeYMin = -1.8
+export const qfreezeYMax = 16.8
+const laneSeries = (panel: 'hmc' | 'l2hmc') =>
+    Object.entries(qz[panel] as Record<string, number[]>).map(([b, data]) => ({
+        name: `β=${b}`,
+        color: betaColor[Number(b)],
+        data,
+        marker: false as const,
+    }))
+export const qfreezeHmcSeries = laneSeries('hmc')
+export const qfreezeL2hmcSeries = laneSeries('l2hmc')

@@ -9,13 +9,11 @@
  *   title    — optional heading
  *   xLabel/yLabel/y1Label — axis titles; set y1Label to enable the right axis
  *   x        — shared numeric x values
- *   series   — `{ name, color, data, dash?, err?, marker?, y1?, fill? }`;
+ *   series   — `{ name, color, data, dash?, err?, marker?, y1?, fill?, borderWidth? }`;
  *              color is a CSS var name without `--` or any CSS color
  *   xLog/yLog/y1Log — log scales
+ *   yTicks   — custom y ticks `{ value, label }[]` (replaces auto ticks; e.g. lane labels)
  *   yMin/yMax — y bounds
- *   hlines   — `{ y, color, dash?, label? }` horizontal reference lines
- *   caption  — rendered as <figcaption>
- *   height   — px (default 300)
  */
 export interface PostChartSeries {
     name: string
@@ -26,6 +24,8 @@ export interface PostChartSeries {
     marker?: 'circle' | 'rectRot' | 'triangle' | false
     y1?: boolean
     fill?: boolean
+    /** override the default 2px line width */
+    borderWidth?: number
 }
 export interface PostChartHLine {
     y: number
@@ -44,6 +44,7 @@ export interface Props {
     xLog?: boolean
     yLog?: boolean
     y1Log?: boolean
+    yTicks?: { value: number; label: string }[]
     yMin?: number
     yMax?: number
     hlines?: PostChartHLine[]
@@ -63,6 +64,7 @@ const {
     xLog = false,
     yLog = false,
     y1Log = false,
+    yTicks,
     yMin,
     yMax,
     hlines,
@@ -81,6 +83,7 @@ const payload = {
     xLog,
     yLog,
     y1Log,
+    yTicks,
     yMin,
     yMax,
     hlines,
@@ -90,7 +93,7 @@ const label = title ?? yLabel ?? 'chart'
 ---
 
 <figure class="post-chart" {id}>
-    {title && <figcaption class="post-chart-title">{title}</figcaption>}
+    {title && <div class="post-chart-title">{title}</div>}
     <div
         class="chart-mount post-chart-mount"
         data-chart-id={id}
