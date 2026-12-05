@@ -63,28 +63,51 @@ export interface ChartPayload {
 
 /* ── theme plumbing ─────────────────────────────────────────────────── */
 
-let _probe: HTMLSpanElement | null = null
-function probeEl(): HTMLSpanElement {
-    if (!_probe) {
-        _probe = document.createElement('span')
-        _probe.style.cssText =
-            'position:absolute;visibility:hidden;pointer-events:none'
-        document.body.appendChild(_probe)
+let _probeCanvas: HTMLCanvasElement | null = null
+let _probeCtx: CanvasRenderingContext2D | null = null
+let _span: HTMLSpanElement | null = null
+
+function probeCtx(): CanvasRenderingContext2D {
+    if (!_probeCanvas) {
+        _probeCanvas = document.createElement('canvas')
+        _probeCanvas.width = 1
+        _probeCanvas.height = 1
+        _probeCtx = _probeCanvas.getContext('2d', { willReadFrequently: true })!
     }
-    return _probe
+    return _probeCtx!
+}
+function probeEl(): HTMLSpanElement {
+    if (!_span) {
+        _span = document.createElement('span')
+        _span.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
+        document.body.appendChild(_span)
+    }
+    return _span
 }
 
 /**
- * Resolve any CSS color expression (var(), oklch(), color-mix()…) to the
- * rgb()/rgba() string the canvas API understands. getComputedStyle resolves
- * var()/color-mix to a concrete color, which canvas can then parse.
+ * Resolve any CSS color expression to a concrete "rgb()/rgba()" string that
+ * Chart.js can parse. Two steps: getComputedStyle resolves var()/color-mix
+ * through the cascade, then a 1×1 canvas rasterizes the result so the output
+ * is a plain rgb()/rgba() — Chart.js's color parser cannot read oklch() or
+ * color(...) output.
  */
 export function resolveColor(expr: string): string {
-    const el = probeEl()
-    el.style.color = ''
-    el.style.color = expr
-    const resolved = getComputedStyle(el).color
-    return resolved || '#888'
+    const span = probeEl()
+    span.style.color = ''
+    span.style.color = expr
+    const computed = getComputedStyle(span).color
+    const css = computed || '#888'
+    const ctx = probeCtx()
+    ctx.clearRect(0, 0, 1, 1)
+    ctx.fillStyle = '#010203'
+    ctx.fillStyle = css // invalid: keeps sentinel, we detect below
+    ctx.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+    if (r === 1 && g === 2 && b === 3 && a === 255) return css
+    return a === 255
+        ? `rgb(${r}, ${g}, ${b})`
+        : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`
 }
 
 const colorCache = new Map<string, string>()
@@ -377,7 +400,10 @@ function buildConfig(p: ChartPayload): ConstructorParameters<typeof Chart>[1] {
 
     return {
         type: p.kind === 'bar' ? 'bar' : 'line',
-        data: { datasets: [...seriesDatasets, ...refDatasets] },
+        data: {
+            ...(p.kind === 'bar' ? { labels: p.categories } : {}),
+            datasets: [...seriesDatasets, ...refDatasets],
+        },
         plugins: p.kind === 'line' ? [errorBarsPlugin] : [],
         options: {
             responsive: true,
