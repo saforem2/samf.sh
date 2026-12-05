@@ -91,13 +91,11 @@ export const categoryLabels: Record<(typeof categoryOrder)[number], string> = {
     // contributing: '\uf407 Contributing',
 }
 
-// Drafts stay reachable by direct URL but are excluded from the
-// sidebar, prev/next nav, and the citation-key scan. Listing pages
-// filter on `doc.data.draft` themselves; the `posts/drafts` path
-// check is kept for the legacy draft location.
-export const docPages = (await getCollection('docs')).filter(
-    (doc) => !doc.data.draft && !doc.id.startsWith('posts/drafts/'),
-)
+// All docs are in the sidebar, including drafts — drafts are reachable by
+// direct URL and the sidebar is how you find them. Feeds / listings /
+// sitemap are responsible for excluding drafts (they filter on
+// `doc.data.draft`).
+export const docPages = await getCollection('docs')
 // export const
 
 function getPageDate(page: (typeof docPages)[number]): number {

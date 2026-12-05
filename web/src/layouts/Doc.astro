@@ -1637,16 +1637,18 @@ const articleSchema =
                     }
                 }
             }
-
-            // Toggle .active on the current heading, and .toc-section-open on
-            // every depth-3+ subheading belonging to the active H2 section so
-            // only that section's subheadings are revealed.
             let currentSectionIdx = -1
             tocLinks.forEach((link, i) => {
                 if (link.dataset.depth === '2') currentSectionIdx = i
                 link.classList.toggle(
                     'active',
                     link.dataset.headingSlug === activeId,
+                )
+                // Dim everything before the active heading so the current
+                // spot in the outline is unambiguous.
+                link.classList.toggle(
+                    'toc-past',
+                    activeIdx !== -1 && i < activeIdx,
                 )
                 if (link.dataset.depth !== '2') {
                     link.classList.toggle(
@@ -2235,7 +2237,9 @@ const articleSchema =
 <script>
     const progressBar = document.getElementById('scroll-progress')
 
-    if (progressBar) {
+    const resizer = document.getElementById('sidebar-resizer')
+
+    if (progressBar || resizer) {
         // Listen at document level (capture) so we catch scroll from whichever
         // element is the live scroller — #main-content normally, but
         // #scroll-container in reader view (see getDocScroller in the first
@@ -2250,9 +2254,14 @@ const articleSchema =
             const scrollHeight = scroller.scrollHeight - scroller.clientHeight
             const progress =
                 scrollHeight > 0
-                    ? Math.min(scroller.scrollTop / scrollHeight, 1)
+                    ? Math.min(Math.max(scroller.scrollTop / scrollHeight, 0), 1)
                     : 0
-            progressBar.style.transform = `scaleX(${progress})`
+            if (progressBar)
+                progressBar.style.transform = `scaleX(${progress})`
+            // The divider marker reads the same fraction; CSS maps it to
+            // `top: calc(p * (100% - marker-height))`.
+            if (resizer)
+                resizer.style.setProperty('--scroll-progress', String(progress))
         }
         document.addEventListener('scroll', updateProgress, {
             passive: true,

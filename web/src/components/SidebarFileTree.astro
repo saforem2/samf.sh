@@ -30,6 +30,38 @@ const categories = allCategories.filter(([slug]) => !moreSidebarGroup.has(slug))
 const moreSubCategories = allCategories.filter(([slug]) =>
     moreSidebarGroup.has(slug),
 )
+// Nested folders directly under /more (e.g. more/drafts/…). These are not
+// part of moreSidebarGroup (which lists the well-known /more/<name> landing
+// pages), so render them as their own collapsible folders.
+const morePages = allCategories.find(([slug]) => slug === 'more')?.[1] ?? []
+const moreNestedFolders = (() => {
+    /** @type {Map<string, typeof morePages>} */
+    const map = new Map()
+    for (const page of morePages) {
+        const parts = page.id.split('/')
+        if (parts.length < 3) continue
+        const list = map.get(parts[1]) ?? []
+        list.push(page)
+        map.set(parts[1], list)
+    }
+    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b))
+})()
+// Unified list for the "more" branch: well-known subfolders (projects,
+// ideas, now) followed by any nested folders found on disk (e.g. drafts).
+const moreGroups = [
+    ...moreSubCategories.map(([subSlug, pages]) => ({
+        key: subSlug,
+        label: categoryLabels[subSlug] ?? subSlug,
+        pages,
+        nested: false,
+    })),
+    ...moreNestedFolders.map(([key, pages]) => ({
+        key: `more/${key}`,
+        label: key,
+        pages,
+        nested: true,
+    })),
+]
 
 const yearGroupedCategories = new Set(['posts', 'talks'])
 const linkedCategorySlugs = new Set(['posts', 'talks', 'projects', 'webtui'])
@@ -419,11 +451,10 @@ const ICON_ABOUT = '\u{f1028}'
 
                     /* ── "more" group: projects, ideas, and now ── */
                     if (slug === 'more') {
-                        const isMoreActive = moreSubCategories.some(
-                            ([, subPages]) =>
-                                subPages.some(({ id }) =>
-                                    compareUrlPaths(urlPath, id),
-                                ),
+                        const isMoreActive = moreGroups.some(({ pages: subPages }) =>
+                            subPages.some(({ id }) =>
+                                compareUrlPaths(urlPath, id),
+                            ),
                         )
 
                         return (
@@ -444,27 +475,29 @@ const ICON_ABOUT = '\u{f1028}'
                                     </span>
                                 </summary>
                                 <div class="tree-children">
-                                    {moreSubCategories.map(
-                                        ([subSlug, subPages], subIdx) => {
-                                            const subIndexPage = subPages.find(
-                                                ({ id }) => id === subSlug,
-                                            )
-                                            const isSubActive = subPages.some(
-                                                ({ id }) =>
-                                                    compareUrlPaths(
-                                                        urlPath,
-                                                        id,
-                                                    ),
-                                            )
-                                            const subChildPages =
-                                                subPages.filter(
-                                                    ({ id }) => id !== subSlug,
-                                                )
+                                    {moreGroups.map(
+                                        ({ key, label, pages: subPages, nested }, subIdx) => {
+                                            const subSlug = key
+                                            const subIndexPage = nested
+                                                ? undefined
+                                                : subPages.find(
+                                                      ({ id }) => id === key,
+                                                  )
+                                            const isSubActive = nested
+                                                ? urlPath === `/${subSlug}` ||
+                                                  urlPath.startsWith(`/${subSlug}/`)
+                                                : subPages.some(({ id }) =>
+                                                      compareUrlPaths(urlPath, id),
+                                                  )
+                                            const subChildPages = nested
+                                                ? subPages
+                                                : subPages.filter(
+                                                      ({ id }) => id !== subSlug,
+                                                  )
                                             const hasChildren =
                                                 subChildPages.length > 0
                                             const isLastSub =
-                                                subIdx ===
-                                                moreSubCategories.length - 1
+                                                subIdx === moreGroups.length - 1
 
                                             if (hasChildren) {
                                                 return (
@@ -480,26 +513,40 @@ const ICON_ABOUT = '\u{f1028}'
                                                             class:list={[
                                                                 'tree-entry',
                                                                 {
-                                                                    active: compareUrlPaths(
-                                                                        urlPath,
-                                                                        subSlug,
-                                                                    ),
+                                                                    active: nested
+                                                                        ? urlPath ===
+                                                                              `/${subSlug}` ||
+                                                                          urlPath.startsWith(
+                                                                              `/${subSlug}/`,
+                                                                          )
+                                                                        : compareUrlPaths(
+                                                                              urlPath,
+                                                                              subSlug,
+                                                                          ),
                                                                 },
                                                             ]}>
                                                             <span class="tree-line" />
                                                             <span class="tree-chevron" />
                                                             <span class="tree-icon folder-icon" />
-                                                            <a
-                                                                href={`/${subIndexPage?.id ?? subSlug}`}
-                                                                class="tree-label sidebar-category-link"
-                                                                onclick="event.stopPropagation()"
-                                                                data-slug={
-                                                                    subSlug
-                                                                }>
-                                                                {categoryLabels[
-                                                                    subSlug
-                                                                ] ?? subSlug}
-                                                            </a>
+                                                            {nested ? (
+                                                                <span
+                                                                    class="tree-label"
+                                                                    data-slug={
+                                                                        subSlug
+                                                                    }>
+                                                                    {label}
+                                                                </span>
+                                                            ) : (
+                                                                <a
+                                                                    href={`/${subIndexPage?.id ?? subSlug}`}
+                                                                    class="tree-label sidebar-category-link"
+                                                                    onclick="event.stopPropagation()"
+                                                                    data-slug={
+                                                                        subSlug
+                                                                    }>
+                                                                    {label}
+                                                                </a>
+                                                            )}
                                                         </summary>
                                                         <div class="tree-children">
                                                             {subChildPages.map(
@@ -554,6 +601,31 @@ const ICON_ABOUT = '\u{f1028}'
                                                 )
                                             }
 
+                                            if (nested && !hasChildren) {
+                                                return (
+                                                    <span
+                                                        class:list={[
+                                                            'tree-file',
+                                                            'tree-entry',
+                                                            'depth-2',
+                                                        ]}
+                                                        data-slug={subSlug}
+                                                        data-last={
+                                                            isLastSub
+                                                                ? ''
+                                                                : undefined
+                                                        }>
+                                                        <span class="tree-line" />
+                                                        <span class="tree-icon file-icon">
+                                                            {ICON_FILE}
+                                                        </span>
+                                                        <span class="tree-label">
+                                                            {label}
+                                                        </span>
+                                                    </span>
+                                                )
+                                            }
+
                                             return (
                                                 <a
                                                     href={`/${subIndexPage?.id ?? subSlug}`}
@@ -574,9 +646,7 @@ const ICON_ABOUT = '\u{f1028}'
                                                         {ICON_FILE}
                                                     </span>
                                                     <span class="tree-label">
-                                                        {categoryLabels[
-                                                            subSlug
-                                                        ] ?? subSlug}
+                                                        {label}
                                                     </span>
                                                 </a>
                                             )
@@ -1575,6 +1645,18 @@ const ICON_ABOUT = '\u{f1028}'
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+    /* Headings you've already scrolled past: dimmed back so the current
+       entry reads as "here". The scrollspy in Doc.astro toggles .toc-past
+       on every heading above the active one. */
+    .sidebar-toc .toc-heading.toc-past {
+        color: var(--foreground3);
+        opacity: 0.6;
+    }
+    .sidebar-toc .toc-heading.toc-past:hover {
+        color: var(--foreground1);
+        opacity: 1;
+    }
+
     /* Depth indent: deeper headings step in so the outline reads as
        nested under the active page. depth-2 is flush with the base pad;
        each level steps in by 2.5ch. */
