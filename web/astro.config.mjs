@@ -505,7 +505,11 @@ export default defineConfig({
                 rehypeAnsi,
             ],
         }),
-        sitemap(),
+        sitemap({
+            // Drafts are reachable by URL but not advertised: keep them
+            // out of the sitemap.
+            filter: (page) => !/\/drafts?\//.test(new URL(page).pathname),
+        }),
     ],
     vite: {
         resolve: {

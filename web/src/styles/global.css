@@ -3166,7 +3166,7 @@ html[data-webtui-theme='catppuccin-latte'] {
     /* Cell value bar — a left-anchored fill whose width encodes a 0-1
        fraction via --v (unitless). Used for tables where the number is the
        point and a bar makes magnitudes comparable at a glance (e.g. the
-       HMC-vs-exact table in /posts/2026/11/30). The fill is a background
+       HMC-vs-exact table in /more/drafts/leapfrog-oom). The fill is a background
        layer on the cell content, not the cell itself, so the table grid,
        sticky first column, and zebra striping are untouched. */
     .cell-bar {

@@ -91,7 +91,13 @@ export const categoryLabels: Record<(typeof categoryOrder)[number], string> = {
     // contributing: '\uf407 Contributing',
 }
 
-export const docPages = await getCollection('docs')
+// Drafts stay reachable by direct URL but are excluded from the
+// sidebar, prev/next nav, and the citation-key scan. Listing pages
+// filter on `doc.data.draft` themselves; the `posts/drafts` path
+// check is kept for the legacy draft location.
+export const docPages = (await getCollection('docs')).filter(
+    (doc) => !doc.data.draft && !doc.id.startsWith('posts/drafts/'),
+)
 // export const
 
 function getPageDate(page: (typeof docPages)[number]): number {
