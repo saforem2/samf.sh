@@ -353,9 +353,11 @@
            eats horizontal space (72ch felt cramped against the empty right
            column on a large display). */
         --prose-measure: 84ch;
-        /* Structured blocks get more room than prose while staying short of
-           the full article width on wide displays. */
-        --structured-measure: 145ch;
+        /* Structured blocks (code, tables, charts) get more room than
+           prose while staying short of the full article width. Sized for
+           the longest table rows that need to stay on one line at the
+           body font size, not to fill a wide monitor. */
+        --structured-measure: 120ch;
     }
     /* ── BODY font axis — [data-mono-font] sets --font-stack. All body fonts.
        'Symbols Nerd Font' is appended via --font-family so icons render
