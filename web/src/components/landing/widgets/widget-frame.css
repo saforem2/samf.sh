@@ -23,13 +23,13 @@
 
 #widgets-grid.home-grid > [data-widget-card] {
     position: relative;
-    /* overflow must stay visible: the injected frame badge / [a]bout chip
+    /* overflow must stay visible: the injected frame badge / about chip
        translate -50% above the card edge. Clipping lives on the widget
        root / inner scroll container instead. */
     overflow: visible !important;
     --code-mask-under: var(--background0);
     --code-mask-bg: transparent;
-    padding: 1.5lh 1.5ch 1ch 1.5ch !important;
+    padding: 1lh 1.5ch 1ch 1.5ch !important;
     opacity: 1;
     transition:
         opacity 150ms linear,
@@ -192,7 +192,10 @@
     box-shadow: 1px 1px 0 0 var(--chip-accent);
 }
 
-/* Border badge — JS injects one per card from the card's inline badge */
+/* Border badge — JS injects one per card from the card's inline badge.
+   Idle: flat surface so the keybind underline reads cleanly. Hover: layered
+   oklch tint + visible border + accent shadow, matching pre.astro-code's
+   language chip. */
 #widgets-grid.home-grid .wbl-frame-badge {
     position: absolute;
     top: 0;
@@ -210,6 +213,35 @@
     user-select: none;
     pointer-events: auto;
     text-decoration: none;
+    color: var(--wbl-accent);
+    background: var(--background0);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transition:
+        background-color 0.1s linear,
+        color 0.1s linear,
+        border-color 0.1s linear,
+        transform 0.1s ease-out,
+        box-shadow 0.1s ease-out;
+}
+#widgets-grid.home-grid .wbl-frame-badge u {
+    text-decoration: underline;
+    text-decoration-color: var(--wbl-accent);
+    text-decoration-thickness: 2px;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: none;
+    font-weight: bold;
+    padding-left: 5pt;
+}
+#widgets-grid.home-grid #intro-widget .wbl-frame-badge {
+    left: 1.2ch;
+    right: auto;
+}
+#widgets-grid.home-grid
+    > [data-widget-card]:is(:hover, :focus-within, [data-vim-focused='true'])
+    .wbl-frame-badge {
+    transform: translate(-1px, -1px);
     background:
         linear-gradient(
             oklch(
@@ -226,40 +258,10 @@
             var(--code-mask-bg, transparent)
         ),
         var(--code-mask-under, var(--background0));
-    color: var(--wbl-accent);
     border: 1px solid
         color-mix(in srgb, var(--background0), var(--foreground0) 18%);
-    border-radius: 0;
     box-shadow: 2px 2px 0 0
         color-mix(in srgb, var(--wbl-accent) 55%, transparent);
-    transition:
-        background-color 0.1s linear,
-        color 0.1s linear,
-        border-color 0.1s linear,
-        transform 0.1s ease-out,
-        box-shadow 0.1s ease-out;
-}
-#widgets-grid.home-grid .wbl-frame-badge u::before {
-    content: '[';
-    color: var(--wbl-accent);
-}
-#widgets-grid.home-grid .wbl-frame-badge u::after {
-    content: ']';
-    color: var(--wbl-accent);
-}
-#widgets-grid.home-grid .wbl-frame-badge u {
-    text-decoration: none !important;
-}
-#widgets-grid.home-grid #intro-widget .wbl-frame-badge {
-    left: 1.2ch;
-    right: auto;
-}
-#widgets-grid.home-grid
-    > [data-widget-card]:is(:hover, :focus-within, [data-vim-focused='true'])
-    .wbl-frame-badge {
-    transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0 0 var(--wbl-accent);
-    border-color: var(--wbl-accent);
 }
 #widgets-grid.home-grid
     > [data-widget-card]:is(:hover, :focus-within, [data-vim-focused='true'])

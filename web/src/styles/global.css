@@ -250,6 +250,34 @@
             'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-miosevka-qp:
             'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        /* OpenMono — Condensed is the site default, UltraCondensed for
+           code; Regular and Kinky/Nerd cuts are also wired up. Nerd
+           carries the site's PUA icon subset baked in; Kinky is the
+           decorative curled-terminal cut. Kitty config equivalent:
+           style=UltraCondensed features='calt cv03 cv04 +NWID'. */
+        --font-stack-openmono:
+            'OpenMono Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-condensed:
+            'OpenMono Condensed Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-regular:
+            'OpenMono Regular Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-kinky:
+            'OpenMono Kinky Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-kinky-condensed:
+            'OpenMono Kinky Condensed Web', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
+        --font-stack-openmono-kinky-regular:
+            'OpenMono Kinky Regular Web', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
+        --font-stack-openmono-nerd:
+            'OpenMono Nerd Web', 'Symbols Nerd Font', 'JetBrains Mono', Menlo,
+            Monaco, monospace;
+        --font-stack-openmono-nerd-condensed:
+            'OpenMono Nerd Condensed Web', 'Symbols Nerd Font',
+            'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-openmono-nerd-regular:
+            'OpenMono Nerd Regular Web', 'Symbols Nerd Font', 'JetBrains Mono',
+            Menlo, Monaco, monospace;
         --font-stack-system:
             ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas,
             'Liberation Mono', 'Courier New', monospace;
@@ -269,17 +297,16 @@
         --font-stack-iosevka-etoile:
             'Iosevka Etoile Web', ui-serif, Georgia, serif;
         /* Two independent font axes, each set by its own picker / attribute:
-             body  → --font-stack      via [data-mono-font]   (default QP)
-             code  → --code-font-family via [data-code-font]   (default Term)
+             body  → --font-stack      via [data-mono-font]   (default OpenMono Condensed)
+             code  → --code-font-family via [data-code-font]   (default OpenMono UltraCondensed)
            Code-block rules reference --code-font-family (NOT --font-family),
            so the two never bleed into each other. 'Symbols Nerd Font' is
            appended to both so icons render regardless of either choice. */
-        --font-stack: var(--font-stack-miosevka-qp);
+        --font-stack: var(--font-stack-openmono-condensed);
         --font-family: var(--font-stack), 'Symbols Nerd Font';
-        /* Code default = Term (mono metrics for ASCII / column alignment),
-           independent of the body font. Overridden by [data-code-font]. */
-        --code-font-family:
-            var(--font-stack-miosevka-term), 'Symbols Nerd Font';
+        /* Code default = OpenMono UltraCondensed. Overridden by
+           [data-code-font]. */
+        --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
         /* Body type: back to the default 16px. Absolute px so
            descendants using this token don't double-apply the rem bump. */
         --font-size: 16px;
@@ -326,11 +353,13 @@
            eats horizontal space (72ch felt cramped against the empty right
            column on a large display). */
         --prose-measure: 84ch;
-        /* Structured blocks get more room than prose while staying short of
-           the full article width on wide displays. */
-        --structured-measure: 145ch;
+        /* Structured blocks (code, tables, charts) get more room than
+           prose while staying short of the full article width. Sized for
+           the longest table rows that need to stay on one line at the
+           body font size, not to fill a wide monitor. */
+        --structured-measure: 120ch;
     }
-    /* ── BODY font axis — [data-mono-font] sets --font-stack. All 10 fonts.
+    /* ── BODY font axis — [data-mono-font] sets --font-stack. All body fonts.
        'Symbols Nerd Font' is appended via --font-family so icons render
        regardless of choice. (Attribute kept named data-mono-font so the
        slides picker + returning visitors' stored key keep working.) */
@@ -370,6 +399,33 @@
     :root[data-mono-font='iosevka-etoile'] {
         --font-stack: var(--font-stack-iosevka-etoile);
     }
+    :root[data-mono-font='openmono'] {
+        --font-stack: var(--font-stack-openmono);
+    }
+    :root[data-mono-font='openmono-condensed'] {
+        --font-stack: var(--font-stack-openmono-condensed);
+    }
+    :root[data-mono-font='openmono-regular'] {
+        --font-stack: var(--font-stack-openmono-regular);
+    }
+    :root[data-mono-font='openmono-kinky'] {
+        --font-stack: var(--font-stack-openmono-kinky);
+    }
+    :root[data-mono-font='openmono-kinky-condensed'] {
+        --font-stack: var(--font-stack-openmono-kinky-condensed);
+    }
+    :root[data-mono-font='openmono-kinky-regular'] {
+        --font-stack: var(--font-stack-openmono-kinky-regular);
+    }
+    :root[data-mono-font='openmono-nerd'] {
+        --font-stack: var(--font-stack-openmono-nerd);
+    }
+    :root[data-mono-font='openmono-nerd-condensed'] {
+        --font-stack: var(--font-stack-openmono-nerd-condensed);
+    }
+    :root[data-mono-font='openmono-nerd-regular'] {
+        --font-stack: var(--font-stack-openmono-nerd-regular);
+    }
 
     /* ── CODE font axis — [data-code-font] sets --code-font-family,
        independent of the body font. True-monospace fonts only (no QP — it
@@ -392,12 +448,62 @@
     :root[data-code-font='system'] {
         --code-font-family: var(--font-stack-system), 'Symbols Nerd Font';
     }
+    :root[data-code-font='openmono'] {
+        --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-condensed'] {
+        --code-font-family:
+            var(--font-stack-openmono-condensed), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-regular'] {
+        --code-font-family:
+            var(--font-stack-openmono-regular), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-kinky'] {
+        --code-font-family:
+            var(--font-stack-openmono-kinky), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-kinky-condensed'] {
+        --code-font-family:
+            var(--font-stack-openmono-kinky-condensed), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-kinky-regular'] {
+        --code-font-family:
+            var(--font-stack-openmono-kinky-regular), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-nerd'] {
+        --code-font-family:
+            var(--font-stack-openmono-nerd), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-nerd-condensed'] {
+        --code-font-family:
+            var(--font-stack-openmono-nerd-condensed), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='openmono-nerd-regular'] {
+        --code-font-family:
+            var(--font-stack-openmono-nerd-regular), 'Symbols Nerd Font';
+    }
 
     /* Apply the code font to all code-bearing elements. References
        --code-font-family (not --font-family) so it's fully independent of
        the body pick. NB: pre.astro-code also gets --code-font-family via the
        unlayered rule near the emoji @font-face (an unlayered rule beats this
        layered one), so both must use this var. */
+    /* OpenMono: enable the kitty-matched features — calt, cv03 (tailed f),
+       cv04 (double-storey g), NWID (all glyphs fit the cell). The Nerd cut
+       already carries the icons; plain cuts fall back to Symbols Nerd Font. */
+    :root[data-mono-font^='openmono'] :is(body),
+    :root[data-code-font^='openmono']
+        :is(pre, code, kbd, samp, var, .astro-code) {
+        font-feature-settings:
+            'calt' 1,
+            'liga' 0,
+            'dlig' 0,
+            'cv03' 1,
+            'cv04' 1,
+            'NWID' 1;
+    }
+
     :is(pre, code, kbd, samp, var, .astro-code) {
         font-family: var(--code-font-family);
         /* Kill ligatures in code: Iosevka renders "--" as a single long
@@ -636,6 +742,10 @@
 
     details[is-~='accordion'] > summary {
         list-style: none;
+        /* One line-box tall, matching the block callouts' summary rule.
+           Without this the summary inherits line-height:normal (~1.29x),
+           which reads as extra vertical air inside every accordion. */
+        line-height: 1lh;
     }
     details[is-~='accordion'] > summary::-webkit-details-marker {
         display: none;
@@ -857,12 +967,12 @@
            callouts used to inherit these from the shared block rule, but
            that rule is now scoped :not(.callout-inline) (border/toggle
            shouldn't apply to the one-line variant), so declare them here
-           directly. Same padding the block rule used, minus the border,
+           directly. Same rhythm as the block rule, minus the border,
            so the "Updated:" band keeps its breathing room. (margin-block
            is set below with the rest of the inline layout.) */
         background-color: var(--callout-bg);
         color: var(--callout-color);
-        padding: 0.15lh 1.25ch;
+        padding: 0.25lh 1.25ch;
         /* Cap at the prose measure to match block callouts + paragraphs. */
         max-width: var(--prose-measure);
         /* Icon→text spacing is handled by a negative margin-inline-end on the
@@ -1006,17 +1116,14 @@
         /* Rest state: just a thick per-type accent bar on the left, no
            full perimeter border. The hover rule above drops a shadow
            (samforeman.me effect); `transition` animates it. */
-        border-left: 2px solid var(--callout-color);
+        border-left: 3px solid var(--callout-color);
         transition: box-shadow 120ms ease-out;
         /* Breathing room inside the box so the title/body aren't cramped
-           against the border/edges. Tight (0.15lh) so compact collapsed
-           toggles don't feel bloated. */
-        padding: 0.15lh 1.25ch;
-        /* One line-box of outer margin, matching paragraphs + inline callouts.
-           0.4lh was too small: adjacent callouts' margins collapse to the max
-           of the two, so stacked callouts sat ~11px apart vs 21px next to
-           prose; 1lh evens the rhythm. */
-        margin-block: 1lh;
+           against the border/edges. */
+        padding: 0.25lh 1ch;
+        /* One line-box of outer margin above, matching paragraphs + inline
+           callouts. */
+        margin-block-start: 1lh;
         /* Small right margin so the hover down-right box-shadow (2px
            offset) renders instead of being clipped: callouts are otherwise
            flush with #main-content's right edge (overflow-x: hidden). */
@@ -2654,25 +2761,18 @@ pre.astro-code span.line.is-line-linked > .code-line-link {
     }
 }
 
+/* Keybind hint: the bound letter is tinted with --accent, no brackets.
+   Used by the home widget link titles (.widget-link) and the sidebar
+   category labels (.cat-key). The <u> element is purely a hook; it renders
+   as plain inline text. */
 .widget-link {
     text-decoration: none;
     color: inherit;
 
     u {
-        /* text-decoration: underline; */
         text-decoration: none !important;
-        /* font-weight: bold; */
-        /* text-decoration-color: inherit; */
-        /* text-decoration-thickness: 2pt; */
+        color: var(--accent);
     }
-}
-
-.widget-link u::before {
-    content: '[';
-}
-
-.widget-link u::after {
-    content: ']';
 }
 
 /* Figure captions — centered under the image, italic prose body,
@@ -2722,41 +2822,41 @@ figure:has(:is(img, svg, picture)) > figcaption::before {
    this override it expanded the chart to full width and crushed the prose
    into a ~130px ribbon. */
 #doc-article
-    figure:has(> :is(img, svg, picture)):not(.figure-margin, .figure-row) {
+    figure:has(> :is(img, svg, picture)):not(
+        .figure-margin,
+        .figure-row,
+        .figure-wide
+    ) {
     width: fit-content;
     max-width: 100%;
 }
 #doc-article
-    figure:has(> :is(img, svg, picture)):not(.figure-margin, .figure-row)
+    figure:has(> :is(img, svg, picture)):not(
+        .figure-margin,
+        .figure-row,
+        .figure-wide
+    )
     > figcaption {
     width: 0;
     min-width: 100%;
 }
 
-/* Boxed caption on doc pages: a tinted card with a hard offset shadow,
-   matching the chip/widget idiom used elsewhere in this file (no blur —
-   the offset reads as a doubled terminal edge, not a drop shadow).
+/* Caption on doc pages: plain text with a 2px accent spine on the left.
+   No fill / outline / offset shadow — the figure already carries the visual
+   weight, and a card here doubled it. Left-aligned (ragged right) because
+   centered multi-line captions read as accidental once box is gone.
 
    Scoped to #doc-article deliberately. `figcaption` is a bare global
    selector and most of the site's captions live in SLIDE DECKS, which are
-   fixed-height flex columns: adding padding + a bottom margin there pushes
-   the caption out of its column, where it renders as an empty clipped box
-   over the footer. Decks keep the plain centered caption.
-
-   Left-aligned because a boxed caption is a block, and centering ragged
-   text inside a visible border looks accidental. */
+   fixed-height flex columns: adding padding/margin there pushes the caption
+   out of its column. Decks keep the plain centered caption. */
 #doc-article figcaption {
     text-align: left;
     color: var(--foreground2);
-    background: var(--background1);
-    outline: 1px solid var(--background2);
-    padding: 0.5lh 1ch;
+    border-left: 2px solid var(--accent);
+    padding-inline-start: 1ch;
     margin-block-end: 1lh;
-    /* Theme-aware rather than a hardcoded black: derived from the
-       page background so it stays a shadow in light themes and doesn't
-       become an invisible void in dark ones. */
-    box-shadow: 0.25ch 0.25ch 0 0
-        color-mix(in srgb, var(--background0), var(--foreground0) 25%);
+    font-size: 0.9em;
 }
 
 p:has(> img) {
@@ -2809,7 +2909,7 @@ html[data-webtui-theme|='catppuccin'] {
     --aqua: var(--sapphire);
     --accent: var(--mauve);
     --url: var(--foreground2);
-    --code-bg: var(--surface1);
+    --code-bg: var(--surface0);
     --code-fg: var(--text);
 
     --h1: var(--red);
@@ -2941,7 +3041,7 @@ html[data-webtui-theme='catppuccin-latte'] {
     --aqua: var(--sapphire);
     --accent: var(--mauve);
     --url: var(--foreground2);
-    --code-bg: var(--surface1);
+    --code-bg: var(--surface0);
     --code-fg: var(--text);
 
     --h1: var(--red);
@@ -3055,6 +3155,32 @@ html[data-webtui-theme='catppuccin-latte'] {
         z-index: 2;
     }
 
+    /* Cell value bar — a left-anchored fill whose width encodes a 0-1
+       fraction via --v (unitless). Used for tables where the number is the
+       point and a bar makes magnitudes comparable at a glance (e.g. the
+       HMC-vs-exact table in /more/drafts/leapfrog-oom). The fill is a background
+       layer on the cell content, not the cell itself, so the table grid,
+       sticky first column, and zebra striping are untouched. */
+    .cell-bar {
+        --bar-pct: calc(clamp(0, var(--v, 0), 1) * 100%);
+        display: inline-block;
+        min-width: 100%;
+        padding-inline: 0.6ch;
+        background-image: linear-gradient(
+            to right,
+            color-mix(in oklch, var(--blue, var(--accent)) 26%, transparent) 0
+                var(--bar-pct),
+            transparent var(--bar-pct) 100%
+        );
+        border-inline-start: 0.25ch solid
+            color-mix(in oklch, var(--blue, var(--accent)) 70%, transparent);
+        border-radius: 2px;
+    }
+    .cell-bar > .cell-note {
+        color: var(--foreground2);
+        font-size: 0.85em;
+    }
+
     /* Disable webtui table cell borders on CodePreview line-code rows */
     .line-code::before,
     .line-code::after,
@@ -3121,7 +3247,7 @@ html[data-webtui-theme='catppuccin-latte'] {
         background-color: var(--background1);
         border-bottom: 0.075ch solid
             color-mix(in oklch, var(--foreground3) 50%, var(--background2));
-        color: var(--accent, var(--blue));
+        color: var(--foreground0);
         font-weight: 700;
     }
     /* Zebra striping for body rows. Soft tint = --background1 at low
@@ -3292,7 +3418,7 @@ html[data-webtui-theme='catppuccin-latte'] {
        the accent-colored wavy underline used on samf.sh and add a faint accent
        wash behind wrapped link fragments. */
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         ) {
@@ -3417,11 +3543,12 @@ html[data-webtui-theme='catppuccin-latte'] {
         color: var(--url);
     }
 
-    /* Inline `code` color in body text — also previously theme-scoped. */
+    /* Inline `code` color in body text — also previously theme-scoped.
+       Match code at any depth inside the block (e.g. inside <strong>/<em>),
+       but never code inside a <pre>. */
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
-        :not(pre)
-        > code {
+        :is(p, blockquote, li, td, th, figcaption, [is-~='typography-block'])
+        code:not(pre code):not(pre *) {
         color: var(--code-fg, var(--foreground2));
         background-color: var(--code-bg, var(--background1));
         border: 0.125ch solid
@@ -3434,11 +3561,11 @@ html[data-webtui-theme='catppuccin-latte'] {
        the parent <a>'s accent-flash hover paint cleanly through the chip
        (otherwise the inner gray code-bg fights with the outer accent bg). */
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         )
-        > code {
+        code {
         color: var(--url);
         background-color: oklch(
             from var(--url) calc(l * var(--oklch-scale, 0.85)) c h / 0.12
@@ -3453,17 +3580,17 @@ html[data-webtui-theme='catppuccin-latte'] {
             color 0.15s ease-out;
     }
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         ):hover
-        > code,
+        code,
     #main-content
-        :is(p, blockquote, li, [is-~='typography-block'])
+        :is(p, blockquote, li, figcaption, [is-~='typography-block'])
         a:not(.heading-anchor):not([data-footnote-ref]):not(
             [data-footnote-backref]
         ):focus-visible
-        > code {
+        code {
         background-color: transparent;
         color: inherit;
         text-decoration: wavy underline;
@@ -3605,11 +3732,13 @@ html[data-webtui-theme='catppuccin-latte'] {
 .clip[data-clip] > .clip-inner {
     display: inline-block;
     white-space: nowrap;
+    /* Trailing breathing room so the final glyph clears the fade mask
+       once the sweep lands — prevents the last letter from being half-cut. */
+    padding-inline-end: 1ch;
     transform: translate3d(0, 0, 0);
     filter: blur(0);
     opacity: 1;
-    /* Returning to rest: quick, no delay. Filter/opacity ride along so the
-       text sharpens as it settles back into place. */
+    /* Returning to rest: quick, no delay. */
     transition:
         transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
         filter 220ms ease-out,
@@ -3620,8 +3749,8 @@ html[data-webtui-theme='catppuccin-latte'] {
     cursor: default;
 }
 /* While sweeping, fade both edges so the text dissolves in/out of the
-   clip instead of hard-clipping at the boundary — reads as “de-focused"
-   rather than chopped. --clip-fade is the fade width, ~half an em-ish. */
+   clip instead of hard-clipping at the boundary. --clip-fade is the fade
+   width, ~half an em-ish. */
 .clip[data-clip].is-clippable:is(:hover, :focus-within) {
     text-overflow: clip;
     -webkit-mask-image: linear-gradient(
@@ -3640,33 +3769,15 @@ html[data-webtui-theme='catppuccin-latte'] {
     );
 }
 /* Pause briefly before the sweep so a passing glance doesn't trigger it.
-   Ease stays near-symmetric (no overshoot): the de-focus blur does the
-   "soft landing" work, so the text never has to travel past the edge. */
+   Ease stays near-symmetric (no overshoot); the sweep never travels past
+   the clipped edge. */
 .clip[data-clip].is-clippable:is(:hover, :focus-within) > .clip-inner {
     transform: translate3d(var(--clip-dx, 0), 0, 0);
     transition: transform var(--clip-duration, 1500ms)
         cubic-bezier(0.33, 0, 0.2, 1);
     transition-delay: 350ms;
 }
-/* While the text is actually travelling, blur it slightly and drop opacity.
-   This is the "de-focus" — the eye tracks motion without reading every
-   glyph, and the mask fades the clip edges so nothing pops. */
-.clip[data-clip].is-clippable.is-moving > .clip-inner {
-    filter: blur(0.6px);
-    opacity: 0.92;
-    transition:
-        transform var(--clip-duration, 1500ms) cubic-bezier(0.33, 0, 0.2, 1)
-            350ms,
-        filter 180ms ease-in,
-        opacity 180ms ease-in;
-}
 @media (prefers-reduced-motion: reduce) {
-    .clip[data-clip] > .clip-inner,
-    .clip[data-clip].is-clippable.is-moving > .clip-inner {
-        transition: none !important;
-        filter: none !important;
-        opacity: 1 !important;
-    }
     .clip[data-clip].is-clippable:is(:hover, :focus-within) > .clip-inner {
         /* No sweep; keep the ellipsis so the clipped state stays explicit. */
         transform: none;
@@ -3675,5 +3786,26 @@ html[data-webtui-theme='catppuccin-latte'] {
         text-overflow: ellipsis;
         -webkit-mask-image: none;
         mask-image: none;
+    }
+}
+/* Headings: ease the heading weight off the 700 default and opt back into
+   subpixel antialiasing. --font-weight-bold is redefined on the headings
+   themselves (not :root) so only heading subtrees see 600 — strong, table
+   headers, callout summaries, etc. keep 700. Fallback kept at the requested
+   600 so the declaration still resolves if the var is ever unset.
+   Note: OpenMono only ships 400/700, so font matching resolves "600" to the
+   700 face — the win here is the smoothing plus the token, not a lighter
+   face. Headings on fonts without a 600 face render at 700 regardless. */
+@layer components {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        --font-weight-bold: 600;
+        font-weight: var(--font-weight-bold, 600);
+        -webkit-font-smoothing: subpixel-antialiased;
+        -moz-osx-font-smoothing: subpixel-antialiased;
     }
 }

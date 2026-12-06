@@ -91,6 +91,10 @@ export const categoryLabels: Record<(typeof categoryOrder)[number], string> = {
     // contributing: '\uf407 Contributing',
 }
 
+// All docs are in the sidebar, including drafts — drafts are reachable by
+// direct URL and the sidebar is how you find them. Feeds / listings /
+// sitemap are responsible for excluding drafts (they filter on
+// `doc.data.draft`).
 export const docPages = await getCollection('docs')
 // export const
 

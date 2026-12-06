@@ -33,39 +33,10 @@ function measure(el: HTMLElement): void {
 export function initOverflowMarquee(root: ParentNode = document): void {
     const targets = root.querySelectorAll<HTMLElement>(SELECTOR)
     for (const el of targets) {
-        const start = () => {
-            measure(el)
-            if (!el.classList.contains('is-clippable')) return
-            // "is-moving" drives a short de-focus (blur + slight opacity dip)
-            // while the text is in transit so the motion reads as a soft
-            // reveal rather than a hard slide. Cleared when the sweep ends.
-            el.classList.add('is-moving')
-            const inner = el.querySelector<HTMLElement>(':scope > .clip-inner')
-            const ms = Number.parseFloat(
-                getComputedStyle(el).getPropertyValue('--clip-duration'),
-            )
-            const msSafe = Number.isFinite(ms) ? ms : 1200
-            // +350ms delay matches the CSS transition-delay.
-            window.clearTimeout(
-                (el as HTMLElement & { __clipT?: number }).__clipT,
-            )
-            ;(el as HTMLElement & { __clipT?: number }).__clipT =
-                window.setTimeout(
-                    () => el.classList.remove('is-moving'),
-                    msSafe + 350 + 60,
-                )
-            void inner // referenced for clarity; timer above is the source of truth
-        }
-        const stop = () => {
-            window.clearTimeout(
-                (el as HTMLElement & { __clipT?: number }).__clipT,
-            )
-            el.classList.remove('is-moving')
-        }
-        el.addEventListener('pointerenter', start, { passive: true })
-        el.addEventListener('focusin', start)
-        el.addEventListener('pointerleave', stop)
-        el.addEventListener('focusout', stop)
+        el.addEventListener('pointerenter', () => measure(el), {
+            passive: true,
+        })
+        el.addEventListener('focusin', () => measure(el))
         // Cheap up-front pass so `is-clippable` reflects steady state before
         // the first hover (e.g. for tests / debugging).
         measure(el)

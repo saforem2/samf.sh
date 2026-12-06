@@ -1,7 +1,12 @@
 ---
 import { createShikiHighlighter } from '@astrojs/markdown-remark/shiki'
 import { buildBibtex, type CitationKind } from '@/utils/citation'
-import { customDarkTheme, customLightTheme } from '@/shiki-themes.mjs'
+import {
+    customDarkTheme,
+    customLightTheme,
+    catppuccinLatte,
+    catppuccinMocha,
+} from '@/shiki-themes.mjs'
 
 interface Props {
     title: string
@@ -32,8 +37,8 @@ const highlighter = await createShikiHighlighter({
     themes: {
         'custom-light': customLightTheme,
         'custom-dark': customDarkTheme,
-        catppuccin: 'catppuccin-mocha',
-        'catppuccin-latte': 'catppuccin-latte',
+        catppuccin: catppuccinMocha,
+        'catppuccin-latte': catppuccinLatte,
     },
 })
 

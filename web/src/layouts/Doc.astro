@@ -815,11 +815,9 @@ const articleSchema =
         isUserTyping,
         vimFocusElement,
     } from '@/utils/vim'
-    /* Side-effect import. The runtime no-ops if no .scaling-chart-mount
-       elements exist; on pages that DO mount a chart, the uPlot library
-       is dynamically imported from inside that runtime so other doc
-       pages pay nothing beyond the small selector check. */
-    import '@/utils/scaling-chart'
+    /* charts.ts: layout-level side-effect import so MDX pages get the chart runtime
+       (Astro does not hoist component-scoped <script> tags into MDX pages). */
+    import '@/utils/charts'
 
     const mainItemQuery = '[tabindex="0"], a[href], summary'
     const queryString = `#main-content ${mainItemQuery}`
@@ -1637,16 +1635,18 @@ const articleSchema =
                     }
                 }
             }
-
-            // Toggle .active on the current heading, and .toc-section-open on
-            // every depth-3+ subheading belonging to the active H2 section so
-            // only that section's subheadings are revealed.
             let currentSectionIdx = -1
             tocLinks.forEach((link, i) => {
                 if (link.dataset.depth === '2') currentSectionIdx = i
                 link.classList.toggle(
                     'active',
                     link.dataset.headingSlug === activeId,
+                )
+                // Dim everything before the active heading so the current
+                // spot in the outline is unambiguous.
+                link.classList.toggle(
+                    'toc-past',
+                    activeIdx !== -1 && i < activeIdx,
                 )
                 if (link.dataset.depth !== '2') {
                     link.classList.toggle(
@@ -2235,7 +2235,9 @@ const articleSchema =
 <script>
     const progressBar = document.getElementById('scroll-progress')
 
-    if (progressBar) {
+    const resizer = document.getElementById('sidebar-resizer')
+
+    if (progressBar || resizer) {
         // Listen at document level (capture) so we catch scroll from whichever
         // element is the live scroller — #main-content normally, but
         // #scroll-container in reader view (see getDocScroller in the first
@@ -2250,9 +2252,16 @@ const articleSchema =
             const scrollHeight = scroller.scrollHeight - scroller.clientHeight
             const progress =
                 scrollHeight > 0
-                    ? Math.min(scroller.scrollTop / scrollHeight, 1)
+                    ? Math.min(
+                          Math.max(scroller.scrollTop / scrollHeight, 0),
+                          1,
+                      )
                     : 0
-            progressBar.style.transform = `scaleX(${progress})`
+            if (progressBar) progressBar.style.transform = `scaleX(${progress})`
+            // The divider marker reads the same fraction; CSS maps it to
+            // `top: calc(p * (100% - marker-height))`.
+            if (resizer)
+                resizer.style.setProperty('--scroll-progress', String(progress))
         }
         document.addEventListener('scroll', updateProgress, {
             passive: true,
@@ -2613,6 +2622,13 @@ const articleSchema =
            there's content tucked behind. */
         &:not([open]) > summary {
             font-style: italic;
+
+            /* The collapsed-heading hash prefix is generated content, not
+               prose — keep it upright so the '##' reads as a marker, not
+               as emphasis. */
+            .heading-anchor {
+                font-style: normal;
+            }
 
             &::before {
                 content: '+';
@@ -3026,6 +3042,21 @@ const articleSchema =
                         'iosevka-aile': '/fonts/iosevka-aile/iosevka-aile.css',
                         'iosevka-etoile':
                             '/fonts/iosevka-etoile/iosevka-etoile.css',
+                        openmono: '/fonts/openmono/openmono.css',
+                        'openmono-condensed': '/fonts/openmono/openmono.css',
+                        'openmono-regular': '/fonts/openmono/openmono.css',
+                        'openmono-kinky':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-condensed':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-regular':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-nerd':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-condensed':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-regular':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const codeFontStylesheets: Record<string, string> = {
                         'iosevka25-condensed':
@@ -3034,9 +3065,25 @@ const articleSchema =
                         'victor-mono': '/fonts/victor-mono/victor-mono.css',
                         'miosevka-term':
                             '/fonts/miosevka-term/miosevka-term.css',
+                        openmono: '/fonts/openmono/openmono.css',
+                        'openmono-condensed': '/fonts/openmono/openmono.css',
+                        'openmono-regular': '/fonts/openmono/openmono.css',
+                        'openmono-kinky':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-condensed':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-kinky-regular':
+                            '/fonts/openmono-kinky/openmono-kinky.css',
+                        'openmono-nerd':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-condensed':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
+                        'openmono-nerd-regular':
+                            '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const fontKey =
-                        html.getAttribute('data-mono-font') ?? 'miosevka-qp'
+                        html.getAttribute('data-mono-font') ??
+                        'openmono-condensed'
                     const fontHref = fontStylesheets[fontKey]
                     let fontLink = previewDoc.querySelector<HTMLLinkElement>(
                         '#selected-body-font',
@@ -3054,7 +3101,7 @@ const articleSchema =
                     }
 
                     const codeFontKey =
-                        html.getAttribute('data-code-font') ?? 'miosevka-term'
+                        html.getAttribute('data-code-font') ?? 'openmono'
                     const codeFontHref = codeFontStylesheets[codeFontKey]
                     let codeFontLink =
                         previewDoc.querySelector<HTMLLinkElement>(

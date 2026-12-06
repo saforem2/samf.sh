@@ -5,10 +5,10 @@
 #
 # https://developers.cloudflare.com/pages/configuration/headers/
 
-# Self-hosted font binaries (Iosevka, Nerd Font) are content-addressable
+# Self-hosted font binaries (Iosevka, OpenMono, Nerd Font) are content-addressable
 # by path; pin them as immutable for a year so users never re-download.
-# Scoped to *.woff2 only so the sibling .css files (iosevka.css /
-# nerd.css) stay invalidatable if we ever change @font-face decls.
+# Scoped to *.woff2 only so the sibling .css files stay invalidatable if
+# we ever change @font-face decls.
 /fonts/*.woff2
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *

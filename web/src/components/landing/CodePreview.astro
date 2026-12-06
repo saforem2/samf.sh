@@ -1,6 +1,10 @@
 ---
 import { getSingletonHighlighter } from 'shiki'
-import { customDarkTheme, customLightTheme } from '@/shiki-themes.mjs'
+import {
+    customDarkTheme,
+    customLightTheme,
+    catppuccinMocha,
+} from '@/shiki-themes.mjs'
 type LineHighlight = 'add' | 'remove' | 'change'
 
 interface Props {
@@ -26,7 +30,7 @@ const {
 const shikiThemes = {
     'custom-dark': customDarkTheme,
     'custom-light': customLightTheme,
-    catppuccin: 'catppuccin-mocha',
+    catppuccin: catppuccinMocha,
 } as const
 
 const highlighter = await getSingletonHighlighter({

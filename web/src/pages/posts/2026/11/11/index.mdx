@@ -7,8 +7,6 @@ date-modified: today
 description: 'Nine GPU benchmarks on Sunspot (PVC Max 1550) and Sirius (A100). Aurora and Polaris are queued. PVC Max 1550 measured 8.4× A100 on Sparse MM.'
 ---
 
-import ScalingChart from '@/components/ScalingChart.astro'
-
 [`torch-hammer`][torch-hammer] is an HPE-maintained GPU benchmark suite. It runs 9 workloads, from batched GEMM and stencil PDEs to sparse matmul. Telemetry uses `NVML`, `ROCm-SMI`, and `xpu-smi`. It writes CSV and HTML fleet reports and aggregates multi-GPU results with `multiprocessing.spawn`. One codebase supports `CUDA`, `ROCm`, `XPU`, and `MPS`.
 
 [torch-hammer]: https://github.com/HPE/torch-hammer
