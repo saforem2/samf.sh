@@ -233,6 +233,9 @@
         --font-stack-iosevka25-condensed:
             'Iosevka25 Condensed Web', 'JetBrains Mono', Menlo, Monaco,
             monospace;
+        --font-stack-iosevka25-semicondensed:
+            'Iosevka25 SemiCondensed Web', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
         --font-stack-victor-mono:
             'Victor Mono', 'JetBrains Mono', Menlo, Monaco, monospace;
         /* Personal Iosevka builds from samforeman.me. Term is mono-
@@ -374,6 +377,9 @@
     :root[data-mono-font='iosevka25-condensed'] {
         --font-stack: var(--font-stack-iosevka25-condensed);
     }
+    :root[data-mono-font='iosevka25-semicondensed'] {
+        --font-stack: var(--font-stack-iosevka25-semicondensed);
+    }
     :root[data-mono-font='victor-mono'] {
         --font-stack: var(--font-stack-victor-mono);
         letter-spacing: -0.02ch;
@@ -452,6 +458,10 @@
         --code-font-family:
             'IBM Plex Mono', 'Symbols Nerd Font', ui-monospace, SFMono-Regular,
             Menlo, Consolas, monospace;
+    }
+    :root[data-code-font='iosevka25-semicondensed'] {
+        --code-font-family:
+            var(--font-stack-iosevka25-semicondensed), 'Symbols Nerd Font';
     }
     :root[data-code-font='miosevka-term'] {
         --code-font-family:

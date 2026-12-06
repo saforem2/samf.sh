@@ -41,7 +41,7 @@
 }
 
 /* Keep the normal-width family an opt-in code-font choice. */
-:root[data-mono-font='iosevka25'] {
+:root[data-code-font='iosevka25'] {
     --code-font-family:
         'Iosevka25 Web', 'Symbols Nerd Font', ui-monospace, monospace;
 }
