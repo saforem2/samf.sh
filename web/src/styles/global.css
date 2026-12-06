@@ -228,6 +228,8 @@
            Switch the user-visible body font via [data-mono-font]. */
         --font-stack-iosevka:
             'Iosevka Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-iosevka25:
+            'Iosevka25 Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-iosevka25-condensed:
             'Iosevka25 Condensed Web', 'JetBrains Mono', Menlo, Monaco,
             monospace;
@@ -366,6 +368,9 @@
     :root[data-mono-font='iosevka'] {
         --font-stack: var(--font-stack-iosevka);
     }
+    :root[data-mono-font='iosevka25'] {
+        --font-stack: var(--font-stack-iosevka25);
+    }
     :root[data-mono-font='iosevka25-condensed'] {
         --font-stack: var(--font-stack-iosevka25-condensed);
     }
@@ -432,6 +437,13 @@
        breaks ASCII / column alignment). Base :root default is Term. */
     :root[data-code-font='iosevka'] {
         --code-font-family: var(--font-stack-iosevka), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='iosevka25'] {
+        --code-font-family: var(--font-stack-iosevka25), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='iosevka25-condensed'] {
+        --code-font-family:
+            var(--font-stack-iosevka25-condensed), 'Symbols Nerd Font';
     }
     :root[data-code-font='victor-mono'] {
         --code-font-family: var(--font-stack-victor-mono), 'Symbols Nerd Font';
