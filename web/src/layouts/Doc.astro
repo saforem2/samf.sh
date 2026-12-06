@@ -3088,8 +3088,7 @@ const articleSchema =
                             '/fonts/openmono-nerd/openmono-nerd.css',
                     }
                     const fontKey =
-                        html.getAttribute('data-mono-font') ??
-                        'openmono-condensed'
+                        html.getAttribute('data-mono-font') ?? 'miosevka-qp'
                     const fontHref = fontStylesheets[fontKey]
                     let fontLink = previewDoc.querySelector<HTMLLinkElement>(
                         '#selected-body-font',
@@ -3107,7 +3106,7 @@ const articleSchema =
                     }
 
                     const codeFontKey =
-                        html.getAttribute('data-code-font') ?? 'openmono'
+                        html.getAttribute('data-code-font') ?? 'miosevka-term'
                     const codeFontHref = codeFontStylesheets[codeFontKey]
                     let codeFontLink =
                         previewDoc.querySelector<HTMLLinkElement>(

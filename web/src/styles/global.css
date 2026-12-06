@@ -255,8 +255,9 @@
             'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-miosevka-qp:
             'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
-        /* OpenMono — Condensed is the site default, UltraCondensed for
-           code; Regular and Kinky/Nerd cuts are also wired up. Nerd
+        /* OpenMono — opt-in only (site default is mIosevka-QP).
+           Condensed and UltraCondensed plus Regular and Kinky/Nerd cuts
+           are wired up. Nerd
            carries the site's PUA icon subset baked in; Kinky is the
            decorative curled-terminal cut. Kitty config equivalent:
            style=UltraCondensed features='calt cv03 cv04 +NWID'. */
@@ -302,16 +303,17 @@
         --font-stack-iosevka-etoile:
             'Iosevka Etoile Web', ui-serif, Georgia, serif;
         /* Two independent font axes, each set by its own picker / attribute:
-             body  → --font-stack      via [data-mono-font]   (default OpenMono Condensed)
-             code  → --code-font-family via [data-code-font]   (default OpenMono UltraCondensed)
+             body  → --font-stack      via [data-mono-font]   (default mIosevka-QP)
+             code  → --code-font-family via [data-code-font]   (default mIosevka-Term)
            Code-block rules reference --code-font-family (NOT --font-family),
            so the two never bleed into each other. 'Symbols Nerd Font' is
            appended to both so icons render regardless of either choice. */
-        --font-stack: var(--font-stack-openmono-condensed);
+        --font-stack: var(--font-stack-miosevka-qp);
         --font-family: var(--font-stack), 'Symbols Nerd Font';
-        /* Code default = OpenMono UltraCondensed. Overridden by
+        /* Code default = mIosevka-Term. Overridden by
            [data-code-font]. */
-        --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
+        --code-font-family:
+            var(--font-stack-miosevka-term), 'Symbols Nerd Font';
         /* Body type: back to the default 16px. Absolute px so
            descendants using this token don't double-apply the rem bump. */
         --font-size: 16px;
@@ -707,7 +709,7 @@
     }
 
     code {
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         color: var(--code-fg, inherit);
         background-color: var(--code-bg);
 
@@ -732,7 +734,7 @@
     pre,
     [is-~='pre'] {
         white-space: pre;
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         font-size: var(--font-size);
         line-height: var(--line-height);
     }
