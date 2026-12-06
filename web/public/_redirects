@@ -18,6 +18,11 @@
 
 # The AuroraGPT posts dir was renamed to lowercase (auroragpt) to match the
 # old-site URLs; redirect any links that still point at the capital path.
+# Flash-attn post lives one level deeper (file is named after the post), so
+# a bare :splat mapping would land on a path that does not exist — pin the exact path
+# first. Cloudflare Pages applies _redirects in file order, first match wins,
+# so this must precede the wildcard.
+/posts/AuroraGPT/determinstic-flash-attn/ /posts/auroragpt/determinstic-flash-attn/deterministic-flash-attn/ 301
 /posts/AuroraGPT/* /posts/auroragpt/:splat 301
 
 # Three exports of the same 4D SU(3) notebook, none of which rendered its cell
@@ -32,8 +37,6 @@
 # mapped explicitly. Paths that already work via the rules above or by
 # existing routes are omitted.
 #
-# Flash-attn post lives one level deeper (file is named after the post).
-/posts/AuroraGPT/determinstic-flash-attn/ /posts/auroragpt/determinstic-flash-attn/deterministic-flash-attn/ 301
 # 4D SU(3) notebook post was republished as the 2023-12-05 post.
 /posts/ai-for-physics/l2hmc-qcd/4dSU3/ /posts/2023/12/05/ 301
 # alcf-hpc-workshop-2024 deck is nested under a folder matching its filename.
