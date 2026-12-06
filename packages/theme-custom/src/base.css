@@ -1,8 +1,6 @@
 @layer base {
     [data-webtui-theme='custom-light'],
-    [data-webtui-theme='sam-light'],
-    [data-webtui-theme='nvim-light-role'],
-    [data-webtui-theme='nvim-light-hue'] {
+    [data-webtui-theme='sam-light'] {
         --oklch-scale: 0.85;
         --pre-line-height: 1.3;
         --text: #666666;
@@ -11,8 +9,10 @@
         --crust: oklch(from #e4e4e4 l c h);
         --pre-background: transparent;
         --pre-linenumber-fg: oklch(from #dddddd l c h);
-        --code-bg: oklch(from #f8f8f8 l c h);
-        --code-fg: oklch(from #888888 l c h);
+        /* Inline <code> sits on the #FFFFFF page next to white code blocks;
+           keep the chip white instead of the cool --background1 gray. */
+        --code-bg: var(--background0);
+        --code-fg: var(--foreground1);
         --bs-body-bg: var(--background1);
         --bs-border-color: var(--background2);
         --callout-color: var(--foreground2);
@@ -61,19 +61,21 @@
            (Was #1273e0 at 4.61:1.) */
         --url: oklch(56% 0.25 262);
         /* --h1: oklch(from #F44336 l c h); */
-        --h1: oklch(from #ff1a8f l c h);
-        --h2: oklch(from #5c7cfa l c h);
-        --h3: oklch(from #1da912 l c h);
-        --h4: oklch(from #5e35b1 l c h);
-        --h5: oklch(from #ee9025 l c h);
-        --h6: oklch(from #f44336 l c h);
+        --h1: var(--accent);
+        --h2: var(--blue);
+        --h3: var(--green);
+        --h4: var(--purple);
+        --h5: var(--orange);
+        --h6: var(--red);
         /* --h5: oklch(from #FB8C00 l c h); */
         /* --h6: oklch(from #00897B l c h); */
         --rosewater: oklch(from #f4dbd6 l c h);
         --flamingo: oklch(from #f0c6c6 l c h);
-        --red: oklch(from #ff6b6b l c h);
+        /* Red/orange taken from the lushify-light editor theme
+           (ErrorMsg / lualine_a_visual hues). */
+        --red: oklch(from #e05661 l c h);
         --orange: oklch(from #ff5722 l c h);
-        --peach: oklch(from #f5a97f l c h);
+        --peach: oklch(from #ff794e l c h);
         --yellow: oklch(from #fd971f l c h);
         --green: oklch(from #05a551 l c h);
         --teal: oklch(from #8bd5ca l c h);
@@ -81,10 +83,10 @@
         --aqua: oklch(#84d6eb l c h);
         --sapphire: oklch(from #7dc4e4 l c h);
         --blue: oklch(from #2196f3 l c h);
-        --purple: oklch(from #8260cc l c h);
+        --purple: oklch(from #9373d6 l c h);
         --aqua: oklch(from #00b8d4 l c h);
         --teal: oklch(from #00838f l c h);
-        --pink: oklch(from #ff3399 l c h);
+        --pink: #ef6292;
         /* --accent: oklch(from #f92672 l c h); */
         --accent: oklch(from #ff1a8f l c h);
         --mauve: oklch(from #c6a0f6 l c h);
@@ -101,9 +103,7 @@
     }
 
     [data-webtui-theme='custom-dark'],
-    [data-webtui-theme='sam-dark'],
-    [data-webtui-theme='nvim-dark-role'],
-    [data-webtui-theme='nvim-dark-hue'] {
+    [data-webtui-theme='sam-dark'] {
         --oklch-scale: 1.15;
         --pre-background: transparent;
         --pre-line-height: 1.3;
@@ -116,21 +116,16 @@
         /* --h2: oklch(from #FDDC69 calc(l * 1.05) calc(c * 1.35) h); */
         /* --h2: oklch(from #FFD8A8 calc(l * 1.05) calc(c * 1.35) h); */
         /* --h1: oklch(from #FF8787 calc(l * 1.05) calc(c * 1.35) h); */
-        /* Heading hues (canonical — the site no longer overrides these in
-           global.css). h2=blue, h3=green to match what pages actually used.
-           Each is lifted in L and saturated ×1.35 EXCEPT the green (h3), which
-           is left at its base chroma: a×1.35 green read overly stark next to
-           the softer code-block green, so h3 keeps `c`. */
-        --h1: oklch(from var(--accent) calc(l * 1.05) calc(c * 1.35) h);
-        --h2: oklch(from #90caf9 calc(l * 1.05) calc(c * 1.35) h);
-        --h3: oklch(from #a5d6a7 calc(l * 1.05) c h);
-        --h4: oklch(from #b39ddb calc(l * 1.05) calc(c * 1.35) h);
-        --h5: oklch(from #fff59d calc(l * 1.05) calc(c * 1.35) h);
-        --h6: oklch(from #80cbc4 calc(l * 1.05) calc(c * 1.35) h);
+        --h1: var(--accent);
+        --h2: var(--blue);
+        --h3: var(--green);
+        --h4: var(--purple);
+        --h5: var(--orange);
+        --h6: var(--red);
         /* --h6: oklch(from #fff59d calc(l * 1.05) calc(c * 1.35) h); */
         /* --accent: oklch(from #e599f7 l c h); */
-        --accent: oklch(from #e599f7 l c h);
-        /* --accent: oklch(from #ffff00 l c h); */
+        /* --accent: oklch(from #fc1a70 l c h); */
+        --accent: oklch(from #ffff00 l c h);
         /* --accent: oklch(from #f92672 l c h); */
         /* --url: var(--foreground2); */
         /* --url: oklch(from #67C8F2 l c h); */
@@ -166,8 +161,10 @@
         --bright-red: oklch(from #fa5252 l c h);
         /* Accents harmonized to a common band (oklch L≈0.71–0.85, C≈0.13–0.18)
            so the row reads as one set:
-             - yellow was pure #ffff00 (L0.97/C0.21) — glaring; → #fcc419
-               (L0.85/C0.17) amber-gold, in-band.
+             - yellow was #fcc419 to stay in-band; restored to pure #ffff00
+               by request. It is far from --orange (#ff8f2b) but is
+               deliberately loud; the ANSI/terminal yellows below stay
+               #ffff00 too.
              - teal was #8bd5ca (L0.82/C0.08) — pale and too close to aqua;
                → #38d9a9 (L0.79/C0.15, hue 168) so it's saturated AND clearly
                separated from aqua (hue 214).
@@ -175,9 +172,9 @@
                to the single #00b8d4.
            Other accents already sit in the band, so their hues are unchanged. */
         --red: oklch(from #ff6b6b l c h);
-        --peach: oklch(from #f5a97f l c h);
-        --orange: oklch(from #fd971f l c h);
-        --yellow: oklch(from #fcc419 l c h);
+        --peach: oklch(from #ff9d66 l c h);
+        --orange: oklch(from #ff8f2b l c h);
+        --yellow: oklch(from #ffe14d l c h);
         --lime: oklch(from #82c91e l c h);
         --green: oklch(from #40c057 l c h);
         --teal: oklch(from #38d9a9 l c h);
@@ -186,7 +183,12 @@
         --blue: oklch(from #29b6f6 l c h);
         --purple: oklch(from #ae81ff l c h);
         --aqua: oklch(from #00b8d4 l c h);
-        --pink: oklch(from #e599f7 l c h);
+        /* --pink sat at 0.272 chroma (near max for its hue) and read as the
+           loudest accent in the row; everything else sits at 0.14-0.18.
+           #f26eb4 (L 0.74 / C 0.18 / H ~347) keeps the same lightness and
+           roughly the same contrast (6.7:1 on #1c1c1c) at a chroma that sits
+           with the rest of the palette. */
+        --pink: oklch(from #f26eb4 l c h);
         --mauve: oklch(from #c6a0f6 l c h);
         --lavender: oklch(from #b7bdf8 l c h);
         --maroon: oklch(from #ee99a0 l c h);

@@ -11,7 +11,8 @@
         display: flex;
 
         column-gap: attr(gap- ch);
-        row-gap: attr(gap- lh);
+        row-gap: var(--row-gap, 0.2lh);
+        --row-gap: 0.2lh;
 
         &[self-~='grow'] {
             flex-grow: 1;

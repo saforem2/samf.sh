@@ -8,7 +8,13 @@ interface Props {
 const { variant, total, home = false } = Astro.props
 ---
 
-<column box-="square" class="widget" pad-="2 1" id="intro-widget" tabindex="0">
+<column
+    box-="square"
+    class="widget"
+    pad-="2 1"
+    id="intro-widget"
+    tabindex="-1"
+    data-widget-card>
     {
         !home && (
             <row class="iw-variant-header">
@@ -30,7 +36,7 @@ const { variant, total, home = false } = Astro.props
                 </span>
                 {home && (
                     <a href="/about" class="iw-title-about">
-                        [a]bout &rarr;
+                        <span class="key-letter">a</span>bout &rarr;
                     </a>
                 )}
             </div>
@@ -46,31 +52,51 @@ const { variant, total, home = false } = Astro.props
         )
     }
     <span class="iw-tagline">
-        Computational Scientist · <a href="https://anl.gov"
-            >Argonne National Laboratory</a
+        Computational Scientist · <a
+            href="https://www.anl.gov/"
+            target="_blank"
+            rel="noopener">Argonne National Laboratory</a
         >
-        <a href="https://alcf.anl.gov">(ALCF)</a>
     </span>
     <div class="iw-about">
         <p>
-            I'm a Computational Scientist in the{' '}
+            I work in the{' '}
             <a
                 href="https://www.alcf.anl.gov/about/people/group/506"
                 target="_blank">
-                AI / ML Group
+                AI Group
             </a>{' '}
             at the{' '}
-            <a href="https://www.alcf.anl.gov/" target="_blank"> ALCF</a>, where
-            I work on training large models for scientific applications.
+            <a href="https://www.alcf.anl.gov/" target="_blank">
+                Argonne Leadership Computing Facility (ALCF)</a
+            >{' '}
+            where I co-lead the Models &amp; Training group for{' '}
+            <a href="https://auroragpt.anl.gov" target="_blank">AuroraGPT</a
+            ><sup class="iw-fnref" id="iw-fnref-1"><a href="#iw-fn-1">1</a></sup
+            >.
         </p>
         <p>
-            Generally, I am interested in developing novel algorithms and
-            techniques to enable the training of large language models on
-            scientific data, and in applying these models to accelerate
-            scientific discovery across a wide range of domains.
+            I&apos;m generally interested in AI for science and spend my days
+            training big models on big computers.
         </p>
         <details is-="accordion" class="callout callout-tip" data-callout="tip">
-            <summary>Recent Projects</summary>
+            <summary>More</summary>
+            <p>
+                My work spans{' '}
+                <a href="https://arxiv.org/abs/2312.08936" target="_blank">
+                    lattice QCD</a
+                >,{' '}
+                <a href="https://arxiv.org/abs/2509.13523" target="_blank">
+                    weather and climate models</a
+                >, and{' '}
+                <a
+                    href="https://www.biorxiv.org/content/10.1101/2022.10.10.511571v1.abstract"
+                    target="_blank">
+                    genome-scale language models</a
+                >{' '}
+                for protein design and drug discovery. See my{' '}
+                <a href="/posts/resume">CV / resume</a>.
+            </p>
             <p>
                 Some recent projects include AERIS, a billion-parameter
                 diffusion model for global weather forecasting that was a
@@ -82,14 +108,16 @@ const { variant, total, home = false } = Astro.props
                 Computing-Based COVID-19 Research.
             </p>
         </details>
-        <!-- <p> -->
-        <!--     My work at ALCF spans a variety of projects in scientific machine -->
-        <!--     learning, high-performance computing, and large language models, and -->
-        <!--     I am the co-lead of the Models &amp; Pre-Training team for the <a -->
-        <!--         href="https://auroragpt.anl.gov" -->
-        <!--         target="_blank">AuroraGPT</a -->
-        <!--     > project. -->
-        <!-- </p> -->
+        <p class="iw-footnote" id="iw-fn-1">
+            <sup>1</sup> Argonne&rsquo;s internal LLM development effort; see our
+            recent paper on{' '}
+            <a
+                href="https://www.computer.org/csdl/proceedings-article/sc-w/2026/122100a636/2lkuEi9dZFS"
+                target="_blank"
+                rel="noopener">Pre-Training AuroraGPT on Intel XPUs</a
+            >{' '}
+            for more details!
+        </p>
     </div>
     <div class="iw-social-wrap">
         <row class="iw-social-links">
@@ -154,7 +182,11 @@ const { variant, total, home = false } = Astro.props
                     <span class="iw-hl-icon" style="color: var(--yellow)">
                         🏆
                     </span>
-                    <span>ACM Gordon Bell Special Prize — GenSLMs (2023)</span>
+                    <span class="clip" data-clip>
+                        <span class="clip-inner">
+                            ACM Gordon Bell Special Prize — GenSLMs (2023)
+                        </span>
+                    </span>
                 </a>
                 <a
                     href="https://arxiv.org/abs/2509.13523"
@@ -163,7 +195,11 @@ const { variant, total, home = false } = Astro.props
                     <span class="iw-hl-icon" style="color: var(--green)">
                         ✨
                     </span>
-                    <span>Gordon Bell Finalist — AERIS (2025)</span>
+                    <span class="clip" data-clip>
+                        <span class="clip-inner">
+                            Gordon Bell Finalist — AERIS (2025)
+                        </span>
+                    </span>
                 </a>
                 <a
                     href="https://doi.org/10.1109/SC41406.2024.00013"
@@ -172,14 +208,22 @@ const { variant, total, home = false } = Astro.props
                     <span class="iw-hl-icon" style="color: var(--pink)">
                         🌟
                     </span>
-                    <span>Gordon Bell Finalist — MProt-DPO (2024)</span>
+                    <span class="clip" data-clip>
+                        <span class="clip-inner">
+                            Gordon Bell Finalist — MProt-DPO (2024)
+                        </span>
+                    </span>
                 </a>
                 <a
                     href="https://auroragpt.anl.gov"
                     target="_blank"
                     class="iw-hl-item">
                     <span class="iw-hl-icon">🤖</span>
-                    <span>AuroraGPT — Co-lead, Models & Pre-Training</span>
+                    <span class="clip" data-clip>
+                        <span class="clip-inner">
+                            AuroraGPT — Co-lead, Models &amp; Pre-Training
+                        </span>
+                    </span>
                 </a>
             </column>
         )
@@ -263,6 +307,10 @@ const { variant, total, home = false } = Astro.props
         pointer-events: auto;
         gap: 0.5lh;
 
+        @media (max-width: 1024px) {
+            gap: 0.8lh;
+        }
+
         h1 {
             display: inline-flex;
         }
@@ -273,9 +321,8 @@ const { variant, total, home = false } = Astro.props
         }
 
         a {
-            color: var(--foreground2);
-            text-decoration-color: var(--background3);
-
+            /* Links fall back to the body-link style (--url); hover/focus
+               keeps the blue accent flash. */
             &:focus,
             &:hover {
                 color: var(--blue);
@@ -288,16 +335,16 @@ const { variant, total, home = false } = Astro.props
         }
     }
 
-    /* ── Title row: avatar name + right-justified [a]bout CTA ────────────
-       The "Sam Foreman" title badge and the [a]bout link share one line,
-       with [a]bout pushed to the far right (margin-left:auto). */
+    /* ── Title row: avatar name + right-justified about CTA ─────────────
+       The "Sam Foreman" title badge and the about link share one line,
+       with the about link pushed to the far right (margin-left:auto). */
     .iw-title-row {
         display: flex;
         align-items: center;
         gap: 1ch;
     }
     .iw-title-row .iw-about-title {
-        /* Stretch the title band across the row (up to the [a]bout CTA),
+        /* Stretch the title band across the row (up to the about CTA),
            so its tinted background spans the available width instead of
            hugging just the name. */
         flex: 1 1 auto;
@@ -313,7 +360,6 @@ const { variant, total, home = false } = Astro.props
         padding: 0 1ch;
         line-height: 1lh;
         text-decoration: none !important;
-        font-weight: bold;
         white-space: nowrap;
         background-color: color-mix(
             in srgb,
@@ -334,6 +380,15 @@ const { variant, total, home = false } = Astro.props
             border-color 0.1s linear,
             transform 0.1s ease-out,
             box-shadow 0.1s ease-out;
+
+        .key-letter {
+            color: var(--accent);
+        }
+    }
+    .iw-title-about:hover .key-letter,
+    .iw-title-about:focus-visible .key-letter,
+    .iw-title-about[data-vim-focused='true'] .key-letter {
+        color: inherit;
     }
     /* !important on the hover background: the chip is an <a>, so the base
        layer's `body a:hover` relative-color rule otherwise repaints it a
@@ -358,7 +413,9 @@ const { variant, total, home = false } = Astro.props
     }
 
     .iw-tagline {
-        color: var(--foreground2);
+        /* Dimmer than --foreground2, scoped to the tagline only. */
+        --foreground3: oklch(from #999 l c h);
+        color: var(--foreground3);
         /* border-bottom: 1pt solid var(--background2); */
         /* border-bottom-width: clamp(1px, 0.1vw, 2px); */
     }
@@ -370,24 +427,45 @@ const { variant, total, home = false } = Astro.props
 
     .iw-variant-label {
         color: var(--foreground1);
-        font-weight: 600;
     }
 
     .iw-about > p {
         margin-block-start: 0;
     }
+    .iw-fnref {
+        font-size: 0.75em;
+        line-height: 0;
+        a {
+            text-decoration: none;
+        }
+    }
+    .iw-footnote {
+        font-size: 0.8em;
+        color: var(--foreground2);
+        border-top: 1px solid var(--background2);
+        padding-top: 0.5lh;
+        margin-top: 0.25lh;
+    }
     .iw-about {
         overflow-x: hidden;
         overflow-y: auto;
-        border-left: 2pt solid var(--background2);
-        padding-left: 1ch;
+        min-height: 0;
+        flex: 0 1 auto;
+        padding-left: 0;
         p {
             color: var(--foreground1);
             margin-block: 0.5lh;
         }
+        /* Phones: let the body copy breathe — desktop keeps the tighter 0.5lh. */
+        @media (max-width: 1024px) {
+            p {
+                margin-block: 0.7lh;
+                line-height: 1.55;
+            }
+        }
     }
 
-    /* Wrap: icon row + [a]bout CTA. On wide containers they sit
+    /* Wrap: icon row + about CTA. On wide containers they sit
        side-by-side (about pinned right); on narrow (mobile) the
        about chip drops to its own row, full-width. */
     .iw-social-wrap {
@@ -395,9 +473,13 @@ const { variant, total, home = false } = Astro.props
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5lh 1ch;
+        /* breathing room above the icon row: pinned to the card bottom by
+           margin-top:auto, so without a floor the accordion/bio block and the
+           chips sit flush on phones. */
+        padding-block-start: 0.6lh;
         margin-top: auto;
     }
-    /* [a]bout → CTA chip. Same keycap-chip language as the icon row,
+    /* About → CTA chip. Same keycap-chip language as the icon row,
        with a wider tap target and the accent blue palette. */
     .iw-social-wrap > .iw-nav-home {
         margin-left: auto;
@@ -417,7 +499,6 @@ const { variant, total, home = false } = Astro.props
         border: 1px solid
             color-mix(in srgb, var(--background0), var(--foreground0) 18%);
         color: var(--foreground1);
-        font-weight: bold;
         /* A subtle resting drop-shadow so the CTA reads as a raised,
            "click me" chip that stands out from the flat icon-button row
            without recoloring it. The hover below deepens the lift. */
@@ -506,6 +587,17 @@ const { variant, total, home = false } = Astro.props
                 box-shadow 0.1s ease-out;
         }
 
+        /* Coarse pointer: 1lh chips (~19px) are below the WCAG 2.5.8 24px
+           tap-target floor, so grow them to 2.2lh. flex: 1 1 0 keeps the
+           nine chips equal-width, so the row never overflows. */
+        @media (pointer: coarse) and (max-width: 640px) {
+            min-height: 2.2lh;
+
+            a,
+            button {
+                min-height: 2.2lh;
+            }
+        }
         a:hover,
         a:focus-visible,
         a[data-vim-focused='true'],
@@ -784,12 +876,14 @@ const { variant, total, home = false } = Astro.props
         );
         a {
             color: var(--color);
-            font-weight: bold;
         }
     }
 </style>
 
 <script>
+    import { initOverflowMarquee } from '@/utils/overflow-marquee'
+    initOverflowMarquee()
+
     // Wire the merged search chip in iw-social-links to open the
     // existing #search-dialog mounted by NavbarMinimal → Filter.
     document.querySelectorAll('[data-iw-search]').forEach((btn) => {

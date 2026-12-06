@@ -11,19 +11,32 @@
     gap: 1.8ch 1ch;
 }
 
-#widgets-grid.home-grid > [tabindex='0'] {
+/* Stacked (mobile/tablet) home grid: cards draw border badges that protrude
+   0.5lh above the card edge, so the row gap must clear half a line plus the
+   intended visual breathing room or the badge is clipped by the card above. */
+@media (max-width: 1024px) {
+    #widgets-grid.home-grid {
+        row-gap: 1.4lh;
+        padding-block-start: 1lh;
+    }
+}
+
+#widgets-grid.home-grid > [data-widget-card] {
     position: relative;
+    /* overflow must stay visible: the injected frame badge / about chip
+       translate -50% above the card edge. Clipping lives on the widget
+       root / inner scroll container instead. */
     overflow: visible !important;
     --code-mask-under: var(--background0);
     --code-mask-bg: transparent;
-    padding: 1.6lh 1.5ch 0.5lh 1.5ch !important;
+    padding: 1lh 1.5ch 1ch 1.5ch !important;
     opacity: 1;
     transition:
         opacity 150ms linear,
         border-color 120ms ease-out,
         box-shadow 120ms ease-out;
     border: 1px solid var(--wbl-border);
-    border-radius: 2px;
+    border-radius: 0;
     box-shadow: 1px 1px 0 0
         color-mix(
             in srgb,
@@ -33,8 +46,8 @@
 }
 
 /* Suppress the WebTUI inset box frame — card draws its own real border now */
-#widgets-grid.home-grid > [tabindex='0']::before,
-#widgets-grid.home-grid > [tabindex='0']::after {
+#widgets-grid.home-grid > [data-widget-card]::before,
+#widgets-grid.home-grid > [data-widget-card]::after {
     display: none !important;
 }
 
@@ -71,7 +84,7 @@
 
 /* Active border/shadow: hover, focus-within, scroll-active (mobile), vim-focused */
 #widgets-grid.home-grid
-    > [tabindex='0']:is(
+    > [data-widget-card]:is(
         :hover,
         :focus-within,
         [data-scroll-active='true'],
@@ -87,13 +100,13 @@
 }
 
 /* Dim cycle — mirrors Intro.astro behaviour */
-#widgets-grid.home-grid:has([data-vim-focused='true']) > [tabindex='0'],
-#widgets-grid.home-grid:has([data-scroll-active='true']) > [tabindex='0'],
-#widgets-grid.home-grid[data-wbl-hover='true'] > [tabindex='0'] {
+#widgets-grid.home-grid:has([data-vim-focused='true']) > [data-widget-card],
+#widgets-grid.home-grid:has([data-scroll-active='true']) > [data-widget-card],
+#widgets-grid.home-grid[data-wbl-hover='true'] > [data-widget-card] {
     opacity: 0.35;
 }
 #widgets-grid.home-grid
-    > [tabindex='0']:is(
+    > [data-widget-card]:is(
         :hover,
         :focus,
         :focus-within,
@@ -133,7 +146,7 @@
     height: 1lh;
     line-height: 1lh;
     padding: 0 1ch;
-    font-weight: 700;
+    font-weight: inherit;
     white-space: nowrap;
     text-decoration: none !important;
     background-color: color-mix(
@@ -179,7 +192,10 @@
     box-shadow: 1px 1px 0 0 var(--chip-accent);
 }
 
-/* Border badge — JS injects one per card from the card's inline badge */
+/* Border badge — JS injects one per card from the card's inline badge.
+   Idle: flat surface so the keybind underline reads cleanly. Hover: layered
+   oklch tint + visible border + accent shadow, matching pre.astro-code's
+   language chip. */
 #widgets-grid.home-grid .wbl-frame-badge {
     position: absolute;
     top: 0;
@@ -192,11 +208,40 @@
     height: 1lh;
     line-height: 1lh;
     padding: 0 0.7ch;
-    font-weight: 600;
+    font-weight: inherit;
     white-space: nowrap;
     user-select: none;
     pointer-events: auto;
     text-decoration: none;
+    color: var(--wbl-accent);
+    background: var(--background0);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transition:
+        background-color 0.1s linear,
+        color 0.1s linear,
+        border-color 0.1s linear,
+        transform 0.1s ease-out,
+        box-shadow 0.1s ease-out;
+}
+#widgets-grid.home-grid .wbl-frame-badge u {
+    text-decoration: underline;
+    text-decoration-color: var(--wbl-accent);
+    text-decoration-thickness: 2px;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: none;
+    font-weight: bold;
+    padding-left: 5pt;
+}
+#widgets-grid.home-grid #intro-widget .wbl-frame-badge {
+    left: 1.2ch;
+    right: auto;
+}
+#widgets-grid.home-grid
+    > [data-widget-card]:is(:hover, :focus-within, [data-vim-focused='true'])
+    .wbl-frame-badge {
+    transform: translate(-1px, -1px);
     background:
         linear-gradient(
             oklch(
@@ -213,43 +258,13 @@
             var(--code-mask-bg, transparent)
         ),
         var(--code-mask-under, var(--background0));
-    color: var(--wbl-accent);
     border: 1px solid
         color-mix(in srgb, var(--background0), var(--foreground0) 18%);
-    border-radius: 0;
     box-shadow: 2px 2px 0 0
         color-mix(in srgb, var(--wbl-accent) 55%, transparent);
-    transition:
-        background-color 0.1s linear,
-        color 0.1s linear,
-        border-color 0.1s linear,
-        transform 0.1s ease-out,
-        box-shadow 0.1s ease-out;
-}
-#widgets-grid.home-grid .wbl-frame-badge u::before {
-    content: '[';
-    color: var(--wbl-accent);
-}
-#widgets-grid.home-grid .wbl-frame-badge u::after {
-    content: ']';
-    color: var(--wbl-accent);
-}
-#widgets-grid.home-grid .wbl-frame-badge u {
-    text-decoration: none !important;
-}
-#widgets-grid.home-grid #intro-widget .wbl-frame-badge {
-    left: 1.2ch;
-    right: auto;
 }
 #widgets-grid.home-grid
-    > [tabindex='0']:is(:hover, :focus-within, [data-vim-focused='true'])
-    .wbl-frame-badge {
-    transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0 0 var(--wbl-accent);
-    border-color: var(--wbl-accent);
-}
-#widgets-grid.home-grid
-    > [tabindex='0']:is(:hover, :focus-within, [data-vim-focused='true'])
+    > [data-widget-card]:is(:hover, :focus-within, [data-vim-focused='true'])
     .wbl-frame-badge:active {
     transform: translate(0, 0);
     box-shadow: 1px 1px 0 0 var(--wbl-accent);

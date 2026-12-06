@@ -7,18 +7,14 @@ interface Props {
     title?: string
     ogType?: 'website' | 'article'
     publishedTime?: string
-    // Preload the mIosevka-Term (code) woff2. Defaults true so every doc/post
-    // page (all wrap through Doc.astro) is unchanged. The landing page has no
-    // code above the fold — its only Term-using elements are keybind hints in
-    // the closed command palette (display:none until opened) — so it opts out
-    // to keep ~109 KiB off the first-paint critical path. Term's @font-face
-    // stays defined, so it still loads on demand (font-display:swap) if the
-    // palette opens.
-    preloadCodeFont?: boolean
     // Pin the page to one theme on load, ignoring the stored choice. Set by
     // decks that follow an outside template (frontmatter `theme: doe`). The
     // picker still works for the session; the pin returns on reload.
     deckTheme?: string
+    // A slide deck. Body/code fonts default to IBM Plex (Sans/Mono) instead
+    // of mIosevka; a stored explicit pick still wins, and the on-screen
+    // picker can override for the session. Set by SlideLayout.
+    deck?: boolean
 }
 
 const {
@@ -27,8 +23,8 @@ const {
     title,
     ogType,
     publishedTime,
-    preloadCodeFont = true,
     deckTheme,
+    deck = false,
 } = Astro.props as Props
 const pageDescription = description || "Sam Foreman's Personal Website"
 const pageTitle = title || 'Sam Foreman'
@@ -45,24 +41,39 @@ const resolvedOgType = ogType ?? 'website'
 // linking them. Each was a render-blocking <link rel=stylesheet> round-trip
 // (~450ms each on Slow 4G, serialized = the bulk of the mobile render-blocking
 // penalty), yet the files hold ONLY @font-face decls (a few KB total). Inlining
-// removes 4 render-blocking requests with zero behaviour change: the default
-// woff2 are still preloaded (below), font-display:swap still keeps text
-// unblocked, and the alternate weights still fetch lazily only when an element
-// resolves to that family (i.e. when the user picks it in the palette).
+// removes 4 render-blocking requests with zero behaviour change: font-display
+// swap keeps text unblocked, and the alternate weights fetch lazily only when
+// an element resolves to that family (i.e. when the user picks it in the
+// palette). Decks still preload their IBM Plex faces (they are the LCP text).
 // Build-time node:fs read anchored on process.cwd() (= the web/ workspace),
 // NOT import.meta.url (which resolves into dist/ after bundling — the
 // resolveSourceFile footgun). Nerd Font's @font-face lives in global.css, so
 // it is not part of this set.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import '@fontsource/ibm-plex-sans/latin-400.css'
+import '@fontsource/ibm-plex-sans/latin-600.css'
+import '@fontsource/ibm-plex-sans/latin-700.css'
+import '@fontsource/ibm-plex-sans/latin-400-italic.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-600.css'
+import '@fontsource/ibm-plex-mono/latin-700.css'
+import '@fontsource/ibm-plex-mono/latin-400-italic.css'
+import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url'
+import plexSans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url'
+import plexMono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url'
 const fontFaceCss = [
     'miosevka-qp/miosevka-qp.css',
     'miosevka-term/miosevka-term.css',
+    'iosevka25-condensed/iosevka25-condensed.css',
     'iosevka/iosevka.css',
     'victor-mono/victor-mono.css',
     'figtree/figtree.css',
     'iosevka-aile/iosevka-aile.css',
     'iosevka-etoile/iosevka-etoile.css',
+    'openmono/openmono.css',
+    'openmono-kinky/openmono-kinky.css',
+    'openmono-nerd/openmono-nerd.css',
 ]
     .map((rel) =>
         readFileSync(join(process.cwd(), 'public/fonts', rel), 'utf8'),
@@ -74,7 +85,10 @@ const fontFaceCss = [
 <html
     lang="en"
     data-webtui-theme={deckTheme ?? 'custom-light'}
-    data-deck-theme={deckTheme}>
+    data-deck-theme={deckTheme}
+    data-deck={deck ? '' : undefined}
+    data-mono-font={deck ? 'ibm-plex-sans' : 'openmono-condensed'}
+    data-code-font={deck ? 'ibm-plex-mono' : 'openmono'}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -183,12 +197,17 @@ const fontFaceCss = [
             }
 
             // Font preferences — two independent axes, set before paint to
-            // avoid FOUC. Body font (default mIosevka-QP, quasi-proportional
-            // for prose) via data-mono-font; code font (default mIosevka-Term,
-            // mono metrics for ASCII/alignment) via data-code-font. Returning
-            // visitors only have 'mono-font' stored; 'code-font' defaults to
-            // term, matching the old QP-body behavior. See the two-axis CSS in
-            // global.css.
+            // avoid FOUC. Body font defaults to OpenMono Condensed and code
+            // font to OpenMono (UltraCondensed) on the site; decks get IBM
+            // Plex Sans/Mono — see the two-axis CSS in global.css.
+            // Decks (SlideLayout) default to IBM Plex Sans / IBM Plex Mono
+            // instead — presentation type needs weight and aperture, not
+            // quasi-proportional frugality. A stored pick still wins.
+            const isDeck = document.documentElement.hasAttribute('data-deck')
+            const defaultBodyFont = isDeck
+                ? 'ibm-plex-sans'
+                : 'openmono-condensed'
+            const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'openmono'
             // One-time migration: the picker this replaced persisted
             // its miosevka-qp fallback on load, so a stored
             // 'miosevka-qp' from before the explicit-pick marker
@@ -198,13 +217,14 @@ const fontFaceCss = [
             // pickers write the marker on an explicit pick). Any other
             // stored value could only ever come from a real pick.
             if (
+                !isDeck &&
                 localStorage.getItem('mono-font') === 'miosevka-qp' &&
                 localStorage.getItem('mono-font-explicit') === null
             ) {
                 localStorage.removeItem('mono-font')
             }
             const storedBodyFont =
-                localStorage.getItem('mono-font') ?? 'miosevka-qp'
+                localStorage.getItem('mono-font') ?? defaultBodyFont
             document.documentElement.setAttribute(
                 'data-mono-font',
                 storedBodyFont,
@@ -217,7 +237,7 @@ const fontFaceCss = [
                 document.documentElement.setAttribute('data-font-default', '')
             }
             const storedCodeFont =
-                localStorage.getItem('code-font') ?? 'miosevka-term'
+                localStorage.getItem('code-font') ?? defaultCodeFont
             document.documentElement.setAttribute(
                 'data-code-font',
                 storedCodeFont,
@@ -246,7 +266,7 @@ const fontFaceCss = [
                 localStorage.removeItem('mono-font-explicit')
                 document.documentElement.setAttribute(
                     'data-mono-font',
-                    'miosevka-qp',
+                    isDeck ? 'ibm-plex-sans' : 'openmono-condensed',
                 )
                 document.documentElement.setAttribute('data-font-default', '')
             }).observe(document.documentElement, {
@@ -283,14 +303,22 @@ const fontFaceCss = [
                         html.setAttribute('data-mono-font', v)
                         html.removeAttribute('data-font-default')
                     } else {
-                        html.setAttribute('data-mono-font', 'miosevka-qp')
+                        html.setAttribute(
+                            'data-mono-font',
+                            document.documentElement.hasAttribute('data-deck')
+                                ? 'ibm-plex-sans'
+                                : 'openmono-condensed',
+                        )
                         html.setAttribute('data-font-default', '')
                     }
                 }
                 if (e.key === 'code-font' || e.key === null) {
                     html.setAttribute(
                         'data-code-font',
-                        (e.key === null ? null : e.newValue) ?? 'miosevka-term',
+                        (e.key === null ? null : e.newValue) ??
+                            (document.documentElement.hasAttribute('data-deck')
+                                ? 'ibm-plex-mono'
+                                : 'openmono'),
                     )
                 }
             })
@@ -362,55 +390,64 @@ const fontFaceCss = [
         />
         <meta name="theme-color" content="#1c1c1c" />
 
-        <!-- Default font: mIosevka-QP (body prose) + mIosevka-Term
-             (code blocks, via the [data-mono-font='miosevka-qp']
-             override in global.css). Preload the Regular weight of
-             each so first paint doesn't FOUT through Iosevka or a
-             system fallback. -->
-        <link
-            rel="preload"
-            href="/fonts/miosevka-qp/MIosevkaQp-Regular.woff2"
-            as="font"
-            type="font/woff2"
-            crossorigin
-        />
+        <!-- Decks alone preload their faces (IBM Plex). Body pages do NOT
+             preload fonts: a preloaded font competes with the CSS that uses
+             it for early-network slots and delays first paint. The @font-face
+             rules are inlined below and use font-display: swap, so text
+             paints in a fallback immediately and OpenMono swaps in. -->
         {
-            preloadCodeFont && (
-                <link
-                    rel="preload"
-                    href="/fonts/miosevka-term/MIosevkaTerm-Regular.woff2"
-                    as="font"
-                    type="font/woff2"
-                    crossorigin
-                />
-            )
+            deck ? (
+                <>
+                    <link
+                        rel="preload"
+                        href={plexSans400}
+                        as="font"
+                        type="font/woff2"
+                        crossorigin
+                    />
+                    <link
+                        rel="preload"
+                        href={plexSans700}
+                        as="font"
+                        type="font/woff2"
+                        crossorigin
+                    />
+                    <link
+                        rel="preload"
+                        href={plexMono400}
+                        as="font"
+                        type="font/woff2"
+                        crossorigin
+                    />
+                </>
+            ) : null
         }
         <!-- All @font-face decls (default + alternate families) inlined at
              build time from public/fonts/*.css — see fontFaceCss in the
              frontmatter. Replaces 4 render-blocking <link rel=stylesheet>
-             round-trips. The actual WOFF2 weights still fetch lazily (only
-             when an element resolves to a family), and the two defaults are
-             preloaded above. -->
+             round-trips. The WOFF2 weights fetch lazily once an element
+             resolves to a family (font-display:swap paints fallback text
+             immediately); decks preload IBM Plex above. -->
         <style is:inline set:html={fontFaceCss}></style>
         <style is:inline>
-            svg[id^='mermaid-'] {
+            .mermaid svg {
                 display: block;
                 width: 100%;
                 max-width: 100%;
                 height: auto !important;
                 min-height: 0;
             }
-            svg[id^='mermaid-'] foreignObject * {
-                margin: 0 !important;
-                padding: 0 !important;
-                line-height: normal !important;
-            }
             .mermaid.mermaid-interactive {
                 background-color: var(--background0);
-                border: 1px solid var(--background2);
+                border: 0.125ch solid var(--background2);
                 /* Breathing room above and below the figure so it doesn't
                    crowd the surrounding text. */
                 margin-block: 1lh;
+                /* Match the code blocks / tables: never wider than the
+                   structured measure, and on narrow columns never wider
+                   than the column itself. */
+                width: 100%;
+                max-width: min(var(--structured-measure), 100%);
             }
             /* On slides the slide-inner already provides the visual
                container, and the diagram is the dominant content of
@@ -420,119 +457,103 @@ const fontFaceCss = [
                 background-color: transparent;
                 border: none;
                 margin-block: 0;
+                /* Slides size diagrams to the slide; the prose measure
+                   cap must not shrink them. */
+                max-width: none;
             }
             .mermaid.mermaid-interactive:focus-visible {
-                outline: 1px solid var(--blue);
-                outline-offset: -1px;
+                outline: 0.125ch solid var(--accent, var(--blue));
+                outline-offset: -0.125ch;
             }
             .mermaid-viewport {
                 position: relative;
                 overflow: hidden;
                 width: 100%;
-            }
-            .mermaid-controls {
-                position: absolute;
-                bottom: 0.5ch;
-                right: 0.5ch;
+                /* Reserve the control row in flow instead of floating it
+                   over the SVG — absolute positioning covered the top of
+                   the diagram (labels/nodes) whenever it was revealed. */
                 display: flex;
                 flex-direction: column;
-                gap: 0.25ch;
-                padding: 0.25ch;
-                background-color: var(--background1);
-                border: 1px solid var(--background2);
-                z-index: 1;
+                align-items: stretch;
+            }
+            .mermaid-controls {
+                align-self: flex-end;
+                display: flex;
+                align-items: center;
+                padding: 0;
+                margin: 0 0 0.25lh 0;
+                font-size: 0.85rem;
+                line-height: 1.25;
+                background-color: var(--background0);
+                border: 0.125ch solid var(--background2);
+                z-index: 3;
                 user-select: none;
+                /* Controls own a reserved row above the SVG, so hiding them
+                   at rest is free: visibility flips, the row keeps its
+                   height, and nothing shifts on hover. */
                 opacity: 0;
-                transition: opacity 0.15s ease-out;
+                visibility: hidden;
+                transition:
+                    opacity 0.15s ease-out,
+                    visibility 0s linear 0.15s;
             }
             .mermaid-viewport:hover .mermaid-controls,
-            .mermaid-viewport:focus-within .mermaid-controls {
+            /* Keyboard users land on the outer .mermaid block, not the
+               viewport, so reveal on either focus scope. */
+            .mermaid-viewport:focus-within .mermaid-controls,
+            .mermaid.mermaid-interactive:focus-within .mermaid-controls,
+            .mermaid.mermaid-interactive:focus .mermaid-controls {
                 opacity: 1;
+                visibility: visible;
+                transition:
+                    opacity 0.15s ease-out,
+                    visibility 0s;
             }
-            .mermaid-pad {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                grid-template-rows: repeat(3, 1fr);
-                gap: 0;
+            @media (hover: none), (pointer: coarse) {
+                /* No hover on touch — keep the row visible, as before. */
+                .mermaid-controls {
+                    opacity: 1;
+                    visibility: visible;
+                }
             }
-            .mermaid-pad .mc-up {
-                grid-column: 2;
-                grid-row: 1;
-            }
-            .mermaid-pad .mc-left {
-                grid-column: 1;
-                grid-row: 2;
-            }
-            .mermaid-pad .mc-reset {
-                grid-column: 2;
-                grid-row: 2;
-            }
-            .mermaid-pad .mc-right {
-                grid-column: 3;
-                grid-row: 2;
-            }
-            .mermaid-pad .mc-down {
-                grid-column: 2;
-                grid-row: 3;
-            }
-            .mermaid-zoom {
+            .mermaid-control-group {
                 display: flex;
-                gap: 0;
-                justify-content: center;
+                align-items: center;
+            }
+            .mermaid-control-group + .mermaid-control-group {
+                border-inline-start: 0.125ch solid var(--background2);
             }
             .mermaid-ctrl {
                 appearance: none;
-                background: var(--background2);
-                color: var(--foreground1);
-                border: none;
-                width: 1.6ch;
-                height: 0.85lh;
+                background: transparent;
+                color: var(--foreground2);
+                border: 0;
+                border-radius: 0;
+                width: 3.5ch;
+                height: 1.75lh;
                 font-family: inherit;
-                font-size: 0.7em;
-                line-height: 1;
+                font-size: 1rem;
+                line-height: 1.25;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 padding: 0;
+                margin: 0;
+            }
+            .mermaid-ctrl.mc-reset {
+                color: var(--accent, var(--blue));
             }
             .mermaid-ctrl:hover {
-                background: var(--blue);
-                color: var(--background0);
+                background: var(--background1);
+                color: var(--accent, var(--blue));
             }
             .mermaid-ctrl:focus-visible {
-                outline: 1px solid var(--blue);
-                outline-offset: -1px;
-            }
-            .mermaid-ctrl.mc-reset:hover {
-                background: var(--orange);
+                outline: 0.125ch solid var(--accent, var(--blue));
+                outline-offset: 0.125ch;
             }
             .mermaid-ctrl.mc-success {
-                background: var(--green);
-                color: var(--background0);
-            }
-            .mermaid-actions {
-                position: absolute;
-                top: 1ch;
-                right: 1ch;
-                display: flex;
-                gap: 0;
-                z-index: 1;
-                user-select: none;
-                opacity: 0;
-                transition: opacity 0.15s ease-out;
-            }
-            .mermaid-viewport:hover .mermaid-actions,
-            .mermaid-viewport:focus-within .mermaid-actions {
-                opacity: 1;
-            }
-            .mermaid-actions .mermaid-ctrl {
-                width: 3ch;
-                background: var(--background1);
-                border: 1px solid var(--background2);
-            }
-            .mermaid-actions .mermaid-ctrl + .mermaid-ctrl {
-                border-left: none;
+                color: var(--green);
             }
             .mermaid-modal {
                 position: fixed;
@@ -549,7 +570,7 @@ const fontFaceCss = [
                 width: 100%;
                 height: 100%;
                 background-color: var(--background0);
-                border: 1px solid var(--background2);
+                border: 0.125ch solid var(--accent, var(--blue));
                 padding: 2lh 2ch 1lh;
                 display: flex;
                 align-items: center;
@@ -563,71 +584,19 @@ const fontFaceCss = [
                 width: auto !important;
                 height: auto !important;
             }
-            /* Descender clip fix for cloned SVG in the popout.
-               Same rule we apply in-deck (see #restart-cascade in
-               talks/2026-06-03/index.mdx). The popout clones the
-               SVG outside that scope, so we need a global rule too. */
-            .mermaid-modal-inner svg g.node foreignObject {
-                overflow: visible;
-            }
-            .mermaid-modal-inner svg g.node p {
-                line-height: 1.35;
-                padding-bottom: 0.1em;
-            }
-            /* Per-cluster text colors for restart-cascade clones.
-               classDef colors get serialized into the cluster <g>
-               class list (jobC/nodeC/procC/jobTxt/nodeTxt/procTxt),
-               so we can match on those even after the SVG is
-               cloned outside the talk's scoped <style> block. Keep
-               in sync with the in-deck rules. */
-            .mermaid-modal-inner svg g.node.jobTxt .nodeLabel,
-            .mermaid-modal-inner svg g.node.jobTxt span,
-            .mermaid-modal-inner svg g.node.jobTxt p {
-                color: #118cc2 !important;
-            }
-            .mermaid-modal-inner svg g.node.nodeTxt .nodeLabel,
-            .mermaid-modal-inner svg g.node.nodeTxt span,
-            .mermaid-modal-inner svg g.node.nodeTxt p {
-                color: #ee8f24 !important;
-            }
-            .mermaid-modal-inner svg g.node.procTxt .nodeLabel,
-            .mermaid-modal-inner svg g.node.procTxt span,
-            .mermaid-modal-inner svg g.node.procTxt p {
-                color: #1da811 !important;
-            }
-            /* Cluster-title chip badges + their per-cluster bg
-               tints. Same selectors as in-deck, just no
-               #restart-cascade prefix since the modal is outside it. */
-            .mermaid-modal-inner svg .cluster .cluster-label foreignObject {
-                overflow: visible;
-            }
-            .mermaid-modal-inner svg .cluster .cluster-label span {
-                display: inline-block;
-                padding: 0 1ch;
-                color: var(--foreground0, #222) !important;
-                font-weight: 600;
-            }
-            .mermaid-modal-inner svg .cluster.jobC .cluster-label span {
-                background: #118cc218;
-            }
-            .mermaid-modal-inner svg .cluster.nodeC .cluster-label span {
-                background: #ee8f2418;
-            }
-            .mermaid-modal-inner svg .cluster.procC .cluster-label span {
-                background: #1da81118;
-            }
             .mermaid-modal-close {
                 position: absolute;
                 top: 1ch;
                 right: 1ch;
                 appearance: none;
-                background: var(--background1);
+                background: var(--background0);
                 color: var(--foreground1);
-                border: 1px solid var(--background2);
+                border: 0.125ch solid var(--background2);
+                border-radius: 0;
                 width: 3ch;
-                height: 1lh;
+                height: 1.25lh;
                 font-family: inherit;
-                font-size: 0.95em;
+                font-size: 1rem;
                 line-height: 1;
                 cursor: pointer;
                 display: inline-flex;
@@ -635,78 +604,15 @@ const fontFaceCss = [
                 justify-content: center;
                 padding: 0;
             }
-            .mermaid-modal-close::before {
-                content: '\f00d';
-            }
             .mermaid-modal-close:hover {
                 background: var(--red);
                 color: var(--background0);
             }
+            .mermaid-modal-close:focus-visible {
+                outline: 0.125ch solid var(--accent, var(--blue));
+                outline-offset: 0.125ch;
+            }
         </style>
-        <script is:inline>
-            const normalizeMermaidSvgSize = () => {
-                const mermaidSvgs = document.querySelectorAll(
-                    "svg[id^='mermaid-']",
-                )
-
-                mermaidSvgs.forEach((node) => {
-                    const viewBox = node.getAttribute('viewBox')
-                    if (!viewBox) return
-
-                    const parts = viewBox
-                        .trim()
-                        .split(/\s+/)
-                        .map((value) => Number(value))
-                    if (parts.length !== 4) return
-
-                    const width = parts[2]
-                    const height = parts[3]
-                    if (!Number.isFinite(width) || !Number.isFinite(height))
-                        return
-                    if (width <= 0 || height <= 0) return
-
-                    // Set explicit aspect ratio and let CSS handle sizing
-                    node.style.setProperty(
-                        'aspect-ratio',
-                        `${width} / ${height}`,
-                        'important',
-                    )
-                    node.style.setProperty('width', '100%', 'important')
-                    node.style.setProperty('max-width', '100%', 'important')
-                    node.style.setProperty('height', 'auto', 'important')
-                    node.style.setProperty('display', 'block', 'important')
-                })
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener(
-                    'DOMContentLoaded',
-                    normalizeMermaidSvgSize,
-                    {
-                        once: true,
-                    },
-                )
-            } else {
-                normalizeMermaidSvgSize()
-            }
-
-            window.addEventListener('load', normalizeMermaidSvgSize, {
-                once: true,
-            })
-            setTimeout(normalizeMermaidSvgSize, 0)
-            setTimeout(normalizeMermaidSvgSize, 50)
-            setTimeout(normalizeMermaidSvgSize, 250)
-        </script>
-        <!-- <link rel="preconnect" href="https://fonts.googleapis.com" /> -->
-        <!-- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> -->
-        <!-- <link -->
-        <!--     href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" -->
-        <!--     rel="stylesheet" -->
-        <!-- /> -->
-        <!-- <link -->
-        <!--     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..600;1,400..600&display=swap" -->
-        <!--     rel="stylesheet" -->
-        <!-- /> -->
         <script
             type="application/ld+json"
             set:html={JSON.stringify({

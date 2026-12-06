@@ -1,0 +1,462 @@
+import { bundledThemes } from 'shiki'
+import nvimLightRole from './shiki/nvim-light-role.json' with { type: 'json' }
+
+// These TextMate scope maps are based on the installed Onelight Lush role map.
+// Both the light and the dark custom themes are built from that one base so
+// the two never drift apart in scope coverage; the dark theme keeps the same
+// role→hue assignments with lightness lifted for the #1c1c1c canvas. The
+// optional nvim-dark-role.json Cyberdream export is no longer referenced.
+const withOverrides = (
+    base,
+    { name, displayName, foreground, background, rules },
+) => ({
+    ...base,
+    displayName,
+    name,
+    foreground,
+    background,
+    colors: {
+        ...base.colors,
+        'editor.background': background,
+        'editor.foreground': foreground,
+    },
+    tokenColors: [
+        {
+            ...base.tokenColors[0],
+            settings: {
+                ...base.tokenColors[0].settings,
+                foreground,
+            },
+        },
+        ...base.tokenColors.slice(1),
+        ...rules.map(([scope, color, fontStyle]) => ({
+            scope,
+            settings: {
+                foreground: color,
+                ...(fontStyle ? { fontStyle } : {}),
+            },
+        })),
+    ],
+})
+
+export const customLightTheme = withOverrides(nvimLightRole, {
+    name: 'custom-light',
+    displayName: 'Lush OneLight',
+    // Derived from mbph /tmp/lushify-onelight.lua (the active Nvim/Lush
+    // light theme). Keep textmate scopes broadly grouped by treesitter role
+    // so the web theme tracks the editor instead of inventing its own roles.
+    foreground: '#444444',
+    background: '#FFFFFF',
+    rules: [
+        // comments / punctuation — Comment / Delimiter
+        // comment body is italic; the delimiter ('#', '//') is not
+        [['comment'], '#9B9FA6', 'italic'],
+        [['punctuation.definition.comment'], '#9B9FA6', 'normal'],
+        [['punctuation', 'punctuation.separator'], '#6A6A6A'],
+        [
+            [
+                'punctuation.definition.string.begin',
+                'punctuation.definition.string.end',
+            ],
+            '#FF5722',
+        ],
+        // @variable — Identifier-ish body text
+        [['variable', 'variable.other.readwrite'], '#444444'],
+        // @variable.member / @property
+        [['variable.other.member', 'variable.other.property'], '#E05661'],
+        // @variable.parameter — Lush @variable.parameter is #e05661
+        [['variable.parameter'], '#E05661'],
+        // List[float] in an annotation: TextMate scopes the callee name as
+        // meta.indexed-name.python under meta.item-access.python (not as a type).
+        // Scope it to parameter annotations so `nums[0]` stays default-colored,
+        // and paint it with the type color since it IS a type there.
+        [
+            [
+                'meta.function.parameters.python meta.indexed-name.python',
+                'meta.function.parameters.python meta.item-access.python',
+            ],
+            '#FF5722',
+        ],
+        // function params: def f(<this>) — Lush @variable.parameter is #e05661
+        [
+            [
+                'variable.parameter.function',
+                'variable.parameter.function.language.python',
+            ],
+            '#E05661',
+        ],
+        // make sure def/class read as keywords (mauve), not type-orange
+        [
+            [
+                'storage.type.function',
+                'storage.type.class',
+                'storage.type.function.python',
+                'storage.type.class.python',
+            ],
+            '#9A77CF',
+        ],
+        // @variable.builtin (self/this) — now theme orange
+        [['variable.language'], '#FF5722'],
+        // numbers — @number; blue, matching the theme's module/def blue
+        [
+            [
+                'constant.numeric',
+                'constant.character',
+                'constant.character.escape',
+            ],
+            '#118DC3',
+        ],
+        [
+            ['constant.numeric.shell', 'constant.numeric.integer.shell'],
+            '#118DC3',
+        ],
+        // @constant.builtin / True, False, None — Lush purple @constant.builtin
+        [['constant.language', 'constant.language.python'], '#9A77CF'],
+        [['constant.language.boolean', 'constant.language.null'], '#9A77CF'],
+        // strings — theme --green (#05a551) for the literal body; the
+        // quote/backtick delimiters stay theme orange via the
+        // punctuation.definition.string.* override above.
+        [['string'], '#05A551'],
+        [
+            [
+                'string.quoted',
+                'string.template',
+                'string.interpolated',
+                'storage.type.string.python',
+            ],
+            '#05A551',
+        ],
+        [['string.regexp', 'string.regexp.python'], '#05A551'],
+        [
+            ['string.unquoted.argument.shell', 'string.unquoted.argument'],
+            '#6A6A6A',
+        ],
+        // @operator — Operator #56b6c2
+        [['keyword.operator', 'punctuation.accessor'], '#56B6C2'],
+        // keywords — Keyword / Statement / Conditional / Repeat
+        [
+            [
+                'keyword',
+                'keyword.control',
+                'keyword.declaration',
+                'keyword.control.import',
+                'keyword.control.from',
+                'keyword.control.conditional',
+                'keyword.control.flow',
+                'keyword.control.repeat',
+            ],
+            '#9A77CF',
+        ],
+        // storage/types-as-keywords — Type; theme orange instead of amber
+        [['storage.type', 'storage.modifier', 'keyword.type'], '#FF5722'],
+        // @type / annotations — Type; theme orange instead of warm amber
+        [
+            [
+                'entity.name.type',
+                'support.type',
+                'meta.type',
+                'support.type.primitive',
+                'support.type.python',
+            ],
+            '#FF5722',
+        ],
+        // @module — oklch(from #118dc3 l c h) ≡ #118dc3. Shiki's TextMate
+        // pipeline rejects non-hex foregrounds, so the hex is used here;
+        // the oklch() spelling only survives in CSS.
+        [
+            [
+                'entity.name.namespace',
+                'support.module',
+                'entity.name.namespace.python',
+            ],
+            '#118DC3',
+        ],
+        // @function / defs — Function #118dc3
+        [
+            [
+                'entity.name.function',
+                'entity.name.function.python',
+                'entity.name.function.method',
+                'entity.name.function.method.python',
+                'support.function',
+            ],
+            '#118DC3',
+        ],
+        // @function.call / @function.method.call — @function.call #ec407a
+        [
+            [
+                'meta.function-call',
+                'meta.function-call.generic',
+                'meta.function-call.python',
+                'meta.method-call',
+                'meta.method-call.python',
+                'entity.name.function.call',
+                'variable.function',
+            ],
+            '#EC407A',
+        ],
+        // @function.builtin — pink, in line with the call-site pink
+        // (#ec407a) rather than the old string-green.
+        [
+            ['support.function.builtin', 'support.function.builtin.python'],
+            '#FF4081',
+        ],
+        // @attribute / decorators — Attribute #9a77cf
+        [['entity.other.attribute-name', 'meta.function.decorator'], '#9A77CF'],
+        // shell / flags
+        [['entity.name.function.call.shell'], '#118DC3'],
+        [
+            ['constant.other.option', 'constant.other.option.dash.shell'],
+            '#9A77CF',
+        ],
+        // --- base-role overrides (moved out of nvim-light-role.json so
+        // that file stays byte-identical to the upstream Lush export) ---
+        // markdown / markup literals and fenced code
+        [['string', 'markup.fenced_code', 'markup.inline'], '#05A551'],
+        [
+            [
+                'entity.name.tag',
+                'string.quoted',
+                'string.regexp',
+                'string.interpolated',
+                'string.template',
+                'string.unquoted.plain.out.yaml',
+                'keyword.other.template',
+            ],
+            '#05A551',
+        ],
+        // markdown links + markdown metadata delimiters
+        [
+            [
+                'markup.underline.link',
+                'punctuation.definition.metadata.markdown',
+            ],
+            '#FF5722',
+        ],
+    ],
+})
+
+export const customDarkTheme = withOverrides(nvimLightRole, {
+    name: 'custom-dark',
+    displayName: 'Lush Dark',
+    // Dark twin of the Lush light (one-light) role map: same role→hue
+    // assignment, same scope list, same rule order — only the palette is
+    // lifted for the #1c1c1c canvas (same hues as the light theme, lightness
+    // raised so every role clears ~6:1 against #1C1C1C; comment/docstring
+    // grey is the one grey that stays muted by design). Built from the same
+    // base file as customLightTheme so the two themes cannot drift apart in
+    // scope coverage.
+    foreground: '#E4E4E4',
+    background: '#1C1C1C',
+    rules: [
+        // comments / punctuation — Comment / Delimiter
+        // comment body is italic; the delimiter ('#', '//') is not
+        [['comment'], '#9B9FA6', 'italic'],
+        [['punctuation.definition.comment'], '#9B9FA6', 'normal'],
+        // docstrings — same role as comments (the base role file already
+        // puts string.quoted.docstring.multi in the comment group)
+        [['punctuation', 'punctuation.separator'], '#A8A8A8'],
+        // exact scope group the light base paints #6A6A6A (too dim on #1C1C1C)
+        [
+            [
+                'punctuation.definition.arguments',
+                'punctuation.definition.dict',
+                'punctuation.separator',
+                'meta.function-call.arguments',
+            ],
+            '#A8A8A8',
+        ],
+        [
+            [
+                'punctuation.definition.string.begin',
+                'punctuation.definition.string.end',
+            ],
+            '#FF8A5C',
+        ],
+        // @variable — body text
+        [['variable', 'variable.other.readwrite'], '#E4E4E4'],
+        // @variable.member / @property
+        [['variable.other.member', 'variable.other.property'], '#FF8291'],
+        // @variable.parameter — matches the light theme's member/param hue
+        [['variable.parameter'], '#FF8291'],
+        // annotation subscripts — type context, same as light (Type orange)
+        [
+            [
+                'meta.function.parameters.python meta.indexed-name.python',
+                'meta.function.parameters.python meta.item-access.python',
+            ],
+            '#FF8A5C',
+        ],
+        // def/class keywords — same hue family as light's keyword purple
+        [
+            [
+                'storage.type.function',
+                'storage.type.class',
+                'storage.type.function.python',
+                'storage.type.class.python',
+            ],
+            '#B99AE0',
+        ],
+        // @variable.builtin (self/this) — Type orange, as in light
+        [['variable.language'], '#FF8A5C'],
+        // numbers — the light theme's module/def blue
+        [
+            [
+                'constant.numeric',
+                'constant.character',
+                'constant.character.escape',
+            ],
+            '#5EBBE0',
+        ],
+        [
+            ['constant.numeric.shell', 'constant.numeric.integer.shell'],
+            '#5EBBE0',
+        ],
+        // @constant.builtin / True, False, None — keyword purple (light)
+        [['constant.language', 'constant.language.python'], '#B99AE0'],
+        [['constant.language.boolean', 'constant.language.null'], '#B99AE0'],
+        // strings — green, mirroring light (#05A551 lifted to clear AA on #1C1C1C)
+        [['string'], '#45CE72'],
+        [
+            [
+                'string.quoted',
+                'string.template',
+                'string.interpolated',
+                'storage.type.string.python',
+            ],
+            '#45CE72',
+        ],
+        [['string.regexp', 'string.regexp.python'], '#45CE72'],
+        [
+            ['string.unquoted.argument.shell', 'string.unquoted.argument'],
+            '#A8A8A8',
+        ],
+        // @operator — teal (light keeps the #56B6C2 teal)
+        [['keyword.operator', 'punctuation.accessor'], '#57C7D3'],
+        // keywords — purple (light #9A77CF, lifted for dark)
+        [
+            [
+                'keyword',
+                'keyword.control',
+                'keyword.declaration',
+                'keyword.control.import',
+                'keyword.control.from',
+                'keyword.control.conditional',
+                'keyword.control.flow',
+                'keyword.control.repeat',
+            ],
+            '#B99AE0',
+        ],
+        // storage/types-as-keywords — Type orange (light #FF5722)
+        [['storage.type', 'storage.modifier', 'keyword.type'], '#FF8A5C'],
+        // @type / annotations — Type orange
+        [
+            [
+                'entity.name.type',
+                'support.type',
+                'meta.type',
+                'support.type.primitive',
+                'support.type.python',
+            ],
+            '#FF8A5C',
+        ],
+        // @module — light #118DC3 lifted
+        [
+            [
+                'entity.name.namespace',
+                'support.module',
+                'entity.name.namespace.python',
+            ],
+            '#5EBBE0',
+        ],
+        // @function / defs — Function blue (light #118DC3)
+        [
+            [
+                'entity.name.function',
+                'entity.name.function.python',
+                'entity.name.function.method',
+                'entity.name.function.method.python',
+                'support.function',
+            ],
+            '#5EBBE0',
+        ],
+        // @function.call — call-site pink (light #EC407A)
+        [
+            [
+                'meta.function-call',
+                'meta.function-call.generic',
+                'meta.function-call.generic.python',
+                'meta.function-call.python',
+                'meta.method-call',
+                'meta.method-call.python',
+                'entity.name.function.call',
+                'variable.function',
+            ],
+            '#F06E9E',
+        ],
+        // @function.builtin — builtins pink, matching light's #FF4081 lifted
+        [
+            ['support.function.builtin', 'support.function.builtin.python'],
+            '#FF5C93',
+        ],
+        // @attribute / decorators — keyword purple
+        [['entity.other.attribute-name', 'meta.function.decorator'], '#B99AE0'],
+        // shell / flags
+        [['entity.name.function.call.shell'], '#5EBBE0'],
+        [
+            ['constant.other.option', 'constant.other.option.dash.shell'],
+            '#B99AE0',
+        ],
+        // markdown / markup literals and fenced code — same green as strings
+        [['string', 'markup.fenced_code', 'markup.inline'], '#45CE72'],
+        [
+            [
+                'entity.name.tag',
+                'string.quoted',
+                'string.regexp',
+                'string.interpolated',
+                'string.template',
+                'string.unquoted.plain.out.yaml',
+                'keyword.other.template',
+            ],
+            '#45CE72',
+        ],
+        // markdown links + markdown metadata delimiters — Type orange
+        [
+            [
+                'markup.underline.link',
+                'punctuation.definition.metadata.markdown',
+            ],
+            '#FF8A5C',
+        ],
+    ],
+})
+
+// Stock bundled themes ship the comment delimiter ('#', '//') inside the same
+// italic group as the comment body. Both custom themes in this file render the
+// delimiter upright; keep catppuccin consistent by appending one override rule
+// to the bundled themes rather than forking their palettes. Astro accepts a
+// theme object anywhere a theme name is accepted, so call sites just use these
+// exports instead of the bundled names.
+const uprightCommentDelimiter = (theme) => ({
+    ...theme,
+    tokenColors: [
+        ...(theme.tokenColors ?? []),
+        {
+            scope: ['punctuation.definition.comment'],
+            settings: { fontStyle: 'normal' },
+        },
+    ],
+})
+
+const loadBundled = async (name) => {
+    const mod = await bundledThemes[name]()
+    return mod.default ?? mod
+}
+
+export const catppuccinMocha = uprightCommentDelimiter(
+    await loadBundled('catppuccin-mocha'),
+)
+export const catppuccinLatte = uprightCommentDelimiter(
+    await loadBundled('catppuccin-latte'),
+)

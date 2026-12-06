@@ -1,0 +1,118 @@
+---
+/*
+ * BarChart — categorical bar chart, theme-aware (Chart.js canvas).
+ *
+ * Props mirror the previous uPlot implementation so post call-sites are
+ * unchanged:
+ *   id        — unique chart id
+ *   title     — heading above the plot
+ *   yLabel    — y-axis label
+ *   xLabel    — x-axis label
+ *   categories — x category labels (strings)
+ *   series    — array of `{ name, color, data }`; color is a CSS var name
+ *               without `--` (e.g. 'blue'), resolved at runtime
+ *   refs      — optional horizontal reference lines: `{ name, color, dash, data }`
+ *               (data is ignored except its first entry, which is the y value,
+ *               OR a per-category array — both are accepted for compatibility;
+ *               a constant reference is drawn across the axis)
+ *   yMax      — optional y-axis ceiling
+ *   rotate    — rotate x tick labels (degrees) for long category labels
+ *   height    — px height (default 220)
+ */
+export interface BarSeries {
+    name: string
+    color: string
+    data: number[]
+}
+export interface BarRef {
+    name: string
+    color: string
+    dash?: number[]
+    /** constant value, or one value per category (only the first is used) */
+    data: number[]
+}
+export interface Props {
+    id: string
+    title?: string
+    yLabel?: string
+    xLabel?: string
+    categories: string[]
+    series: BarSeries[]
+    refs?: BarRef[]
+    yMax?: number
+    rotate?: number
+    height?: number
+}
+
+const {
+    id,
+    title,
+    yLabel = '',
+    xLabel = '',
+    categories,
+    series,
+    refs = [],
+    yMax,
+    rotate = 0,
+    height = 220,
+} = Astro.props as Props
+
+// Refs historically carried one value per category (all identical for the
+// parity lines this post uses). Collapse to a single constant per ref.
+const hlines = refs
+    .map((r) => ({
+        y: r.data[0],
+        color: r.color,
+        dash: r.dash,
+        label: r.name,
+    }))
+    .filter((r) => Number.isFinite(r.y))
+
+const payload = {
+    kind: 'bar' as const,
+    xLabel,
+    yLabel,
+    categories,
+    series,
+    refs: undefined,
+    hlines,
+    yMax,
+    rotate,
+    height,
+}
+---
+
+<figure class="bar-chart" {id}>
+    {title && <p class="bar-chart-title">{title}</p>}
+    <div
+        class="chart-mount bar-chart-mount"
+        data-chart-id={id}
+        data-label={title ?? yLabel ?? 'bar chart'}
+        data-chart={JSON.stringify(payload)}
+        style={`height:${height}px`}>
+    </div>
+</figure>
+
+<style>
+    .bar-chart {
+        margin-block: 1lh;
+        min-width: 0;
+        flex: 1 1 0;
+        width: 100%;
+        max-width: var(--structured-measure);
+    }
+    .bar-chart-title {
+        text-align: center;
+        color: var(--foreground1);
+        margin-block-end: 0.25lh;
+        font-size: 0.9em;
+    }
+    .bar-chart-mount {
+        width: 100%;
+        position: relative;
+    }
+</style>
+
+<script>
+    import '@/utils/charts'
+</script>

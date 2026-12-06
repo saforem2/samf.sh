@@ -11,7 +11,6 @@ const posts = docs
         const db = b.data.date ? new Date(b.data.date).getTime() : 0
         return db - da
     })
-    .slice(0, 20)
 
 function formatDate(date: Date): string {
     const y = String(date.getFullYear()).slice(-2)
@@ -32,7 +31,8 @@ function stripEmoji(text: string): string {
     pad-="2 1"
     gap-="0"
     class="posts-widget"
-    tabindex="0">
+    tabindex="-1"
+    data-widget-card>
     <span is-="badge" variant-="blue" class="pw-title"
         >&#xf02d; <a href="/posts" class="widget-link"><u>p</u>osts</a></span
     >
@@ -45,7 +45,11 @@ function stripEmoji(text: string): string {
                             ? formatDate(new Date(post.data.date))
                             : ''}
                     </span>
-                    <span class="pw-name">{stripEmoji(post.data.title)}</span>
+                    <span class="pw-name clip" data-clip>
+                        <span class="clip-inner">
+                            {stripEmoji(post.data.title)}
+                        </span>
+                    </span>
                 </a>
             ))
         }
@@ -73,18 +77,11 @@ function stripEmoji(text: string): string {
         );
         a {
             color: var(--color);
-            font-weight: bold;
         }
     }
 
     .pw-list {
         gap: 0;
-        /* Rows sat flush (19px pitch) against the last.fm list's 32px, which
-           reads noticeably airier. The box height is fixed and already
-           scrolls, so gap trades visible rows for breathing room: matching
-           32px outright would drop 11.5 visible rows to 6.8. 0.25lh lands at
-           23.8px and keeps 9.2. */
-        row-gap: 0.25lh;
         flex: 1;
         overflow-x: hidden;
         overflow-y: auto;
@@ -112,7 +109,13 @@ function stripEmoji(text: string): string {
         &:hover {
             color: var(--background0);
             background: var(--widget-accent) !important;
-            .pw-date { color: color-mix(in srgb, var(--background0) 65%, var(--widget-accent)); }
+            .pw-date {
+                color: color-mix(
+                    in srgb,
+                    var(--background0) 65%,
+                    var(--widget-accent)
+                );
+            }
         }
 
         &:nth-child(even) {
@@ -124,9 +127,10 @@ function stripEmoji(text: string): string {
        WCAG 24px tap-target minimum. Grow them only for coarse pointers so
        desktop keeps its dense TUI listing; center the content in the taller
        box. lh keeps the target scaling with the font. */
-    @media (pointer: coarse) {
+    @media (pointer: coarse) and (max-width: 1024px) {
         .pw-item {
-            min-height: 1.3lh;
+            min-height: 2lh;
+            padding-block: 0.22lh;
             align-items: center;
         }
     }
@@ -146,6 +150,11 @@ function stripEmoji(text: string): string {
         text-overflow: ellipsis;
         white-space: nowrap;
         min-width: 0;
+        display: inline-block;
     }
 </style>
 
+<script>
+    import { initOverflowMarquee } from '@/utils/overflow-marquee'
+    initOverflowMarquee()
+</script>

@@ -1,0 +1,133 @@
+---
+/*
+ * PostChart — numeric (non-categorical) post figures on Chart.js.
+ * Numeric x values, log scales, error bars, dual y axes, reference lines.
+ * Sibling of BarChart.astro; shared runtime in @/utils/charts.
+ *
+ * Props:
+ *   id       — unique chart id
+ *   title    — optional heading
+ *   xLabel/yLabel/y1Label — axis titles; set y1Label to enable the right axis
+ *   x        — shared numeric x values
+ *   series   — `{ name, color, data, dash?, err?, marker?, y1?, fill?, borderWidth? }`;
+ *              color is a CSS var name without `--` or any CSS color
+ *   xLog/yLog/y1Log — log scales
+ *   yTicks   — custom y ticks `{ value, label }[]` (replaces auto ticks; e.g. lane labels)
+ *   yMin/yMax — y bounds
+ */
+export interface PostChartSeries {
+    name: string
+    color: string
+    data: (number | null)[]
+    dash?: number[]
+    err?: (number | null)[]
+    marker?: 'circle' | 'rectRot' | 'triangle' | false
+    y1?: boolean
+    fill?: boolean
+    /** override the default 2px line width */
+    borderWidth?: number
+}
+export interface PostChartHLine {
+    y: number
+    color: string
+    dash?: number[]
+    label?: string
+}
+export interface Props {
+    id: string
+    title?: string
+    xLabel?: string
+    yLabel?: string
+    y1Label?: string
+    x: number[]
+    series: PostChartSeries[]
+    xLog?: boolean
+    yLog?: boolean
+    y1Log?: boolean
+    yTicks?: { value: number; label: string }[]
+    yMin?: number
+    yMax?: number
+    hlines?: PostChartHLine[]
+    caption?: string
+    height?: number
+    legend?: boolean
+}
+
+const {
+    id,
+    title,
+    xLabel = '',
+    yLabel = '',
+    y1Label,
+    x,
+    series,
+    xLog = false,
+    yLog = false,
+    y1Log = false,
+    yTicks,
+    yMin,
+    yMax,
+    hlines,
+    caption,
+    height = 300,
+    legend,
+} = Astro.props as Props
+
+const payload = {
+    kind: 'line' as const,
+    xLabel,
+    yLabel,
+    y1Label,
+    x,
+    series,
+    xLog,
+    yLog,
+    y1Log,
+    yTicks,
+    yMin,
+    yMax,
+    hlines,
+    legend,
+}
+const label = title ?? yLabel ?? 'chart'
+---
+
+<figure class="post-chart" {id}>
+    {title && <div class="post-chart-title">{title}</div>}
+    <div
+        class="chart-mount post-chart-mount"
+        data-chart-id={id}
+        data-label={label}
+        data-chart={JSON.stringify(payload)}
+        style={`height:${height}px`}>
+    </div>
+    {caption && <figcaption class="post-chart-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+    .post-chart {
+        margin-block: 1lh;
+        min-width: 0;
+        width: 100%;
+        max-width: var(--structured-measure);
+    }
+    .post-chart-title {
+        text-align: center;
+        color: var(--foreground1);
+        font-size: 0.9em;
+        margin-block-end: 0.25lh;
+    }
+    .post-chart-caption {
+        margin-block-start: 0.4lh;
+        font-size: 0.85em;
+        color: var(--foreground2);
+    }
+    .post-chart-mount {
+        width: 100%;
+        position: relative;
+    }
+</style>
+
+<script>
+    import '@/utils/charts'
+</script>

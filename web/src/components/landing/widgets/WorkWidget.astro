@@ -7,6 +7,12 @@ const { accentPool, randomAccent = true } = Astro.props as Props
 const works = [
     {
         year: '2026',
+        title: 'Pre-Training AuroraGPT on Intel XPUs',
+        href: 'https://www.computer.org/csdl/proceedings-article/sc-w/2026/122100a636/2lkuEi9dZFS',
+        badge: "TPC Workshop at SC '26",
+    },
+    {
+        year: '2026',
         title: 'GLANCED-IO: I/O Optimization for Deep Learning',
         href: 'https://doi.org/10.1145/3806645.3807588',
     },
@@ -126,7 +132,8 @@ const works = [
     pad-="2 1"
     gap-="0"
     class="work-widget"
-    tabindex="0"
+    tabindex="-1"
+    data-widget-card
     data-random-accent={String(randomAccent)}
     data-accent-pool={accentPool?.join(',') ?? undefined}>
     <span is-="badge" variant-="green" class="ww-title"
@@ -141,9 +148,11 @@ const works = [
             works.map((w) => (
                 <a href={w.href} target="_blank" class="ww-item">
                     <span class="ww-year">{w.year}</span>
-                    <span class="ww-name">
-                        {w.title}
-                        {w.badge && <span class="ww-badge">{w.badge}</span>}
+                    <span class="ww-name clip" data-clip>
+                        <span class="clip-inner">
+                            {w.title}
+                            {w.badge && <span class="ww-badge">{w.badge}</span>}
+                        </span>
                     </span>
                 </a>
             ))
@@ -172,18 +181,11 @@ const works = [
         );
         a {
             color: var(--color);
-            font-weight: bold;
         }
     }
 
     .ww-list {
         gap: 0;
-        /* Rows sat flush (19px pitch) against the last.fm list's 32px, which
-           reads noticeably airier. The box height is fixed and already
-           scrolls, so gap trades visible rows for breathing room: matching
-           32px outright would drop 11.5 visible rows to 6.8. 0.25lh lands at
-           23.8px and keeps 9.2. */
-        row-gap: 0.25lh;
         flex: 1;
         overflow-x: hidden;
         overflow-y: auto;
@@ -267,9 +269,10 @@ const works = [
        WCAG 24px tap-target minimum. Grow them only for coarse pointers so
        desktop keeps its dense TUI listing; center the content in the taller
        box. lh keeps the target scaling with the font. */
-    @media (pointer: coarse) {
+    @media (pointer: coarse) and (max-width: 1024px) {
         .ww-item {
-            min-height: 1.3lh;
+            min-height: 2lh;
+            padding-block: 0.22lh;
             align-items: center;
         }
     }
@@ -285,10 +288,11 @@ const works = [
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        display: inline-block;
     }
 
     .ww-badge {
-        color: var(--yellow);
+        color: var(--wbl-accent);
         margin-left: 1ch;
         font-size: 0.85em;
     }
@@ -296,5 +300,7 @@ const works = [
 
 <script>
     import { initWidgetAccentShuffle } from './shuffle-accents'
+    import { initOverflowMarquee } from '@/utils/overflow-marquee'
     initWidgetAccentShuffle()
+    initOverflowMarquee()
 </script>

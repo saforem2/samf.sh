@@ -21,22 +21,71 @@ const themeOptions = {
     doe: 'DOE',
     alcf: 'ALCF',
 }
-const fontOptions = {
-    iosevka: 'Iosevka',
-    'victor-mono': 'Victor Mono',
-    'miosevka-term': 'mIosevka-Term',
-    'miosevka-qp': 'mIosevka-QP',
-    system: 'System',
-    sans: 'Sans',
-    serif: 'Serif',
-    'iosevka-aile': 'Iosevka Aile',
-    'iosevka-etoile': 'Iosevka Etoile',
-}
+// Body font chips for decks: IBM Plex first (the deck default), then
+// mIosevka, the proportional Iosevka cuts, then the generic system stacks.
+const fontRows: { options: [string, string][] }[] = [
+    {
+        options: [
+            ['ibm-plex-sans', 'Default (IBM Plex Sans)'],
+            ['miosevka-qp', 'mIosevka-QP'],
+            ['miosevka-term', 'mIosevka-Term'],
+        ],
+    },
+    {
+        options: [
+            ['iosevka', 'Iosevka'],
+            ['iosevka25-condensed', 'Iosevka25 Condensed'],
+        ],
+    },
+    {
+        options: [
+            ['iosevka-aile', 'Iosevka Aile'],
+            ['iosevka-etoile', 'Iosevka Etoile'],
+        ],
+    },
+    {
+        options: [
+            ['openmono', 'OpenMono'],
+            ['openmono-condensed', 'OpenMono Condensed'],
+            ['openmono-regular', 'OpenMono Regular'],
+            ['openmono-kinky', 'OpenMono Kinky'],
+            ['openmono-kinky-condensed', 'OpenMono Kinky Condensed'],
+            ['openmono-kinky-regular', 'OpenMono Kinky Regular'],
+            ['openmono-nerd', 'OpenMono Nerd'],
+            ['openmono-nerd-condensed', 'OpenMono Nerd Condensed'],
+            ['openmono-nerd-regular', 'OpenMono Nerd Regular'],
+        ],
+    },
+    {
+        options: [
+            ['victor-mono', 'Victor Mono'],
+            ['system', 'System'],
+        ],
+    },
+    {
+        options: [
+            ['sans', 'Sans'],
+            ['serif', 'Serif'],
+            ['ibm-plex-sans', 'IBM Plex Sans'],
+        ],
+    },
+]
 // Code font: true-monospace only — no QP (it breaks ASCII / column
-// alignment). Mirrors the code axis in Filter.astro's command dialog.
+// alignment). IBM Plex Mono first — the deck default.
 const codeFontOptions = {
+    'ibm-plex-mono': 'Default (IBM Plex Mono)',
     'miosevka-term': 'mIosevka-Term',
+    openmono: 'OpenMono',
+    'openmono-condensed': 'OpenMono Condensed',
+    'openmono-regular': 'OpenMono Regular',
+    'openmono-kinky': 'OpenMono Kinky',
+    'openmono-kinky-condensed': 'OpenMono Kinky Condensed',
+    'openmono-kinky-regular': 'OpenMono Kinky Regular',
+    'openmono-nerd': 'OpenMono Nerd',
+    'openmono-nerd-condensed': 'OpenMono Nerd Condensed',
+    'openmono-nerd-regular': 'OpenMono Nerd Regular',
     iosevka: 'Iosevka',
+    'iosevka25-condensed': 'Iosevka25 Condensed',
     'victor-mono': 'Victor Mono',
     system: 'System',
 }
@@ -118,18 +167,20 @@ const deckThemeOptions: Record<string, string> = {
             <span is-="badge" class="shs-title shs-title-blue"
                 >&#xf031; Font</span
             >
-            <row class="shn-theme-buttons" gap-="0">
-                {
-                    Object.entries(fontOptions).map(([key, value]) => (
-                        <button
-                            data-font-option={key}
-                            aria-selected="false"
-                            class="shn-theme-chip shn-font-chip">
-                            {value}
-                        </button>
-                    ))
-                }
-            </row>
+            {
+                fontRows.map((row) => (
+                    <row class="shn-theme-buttons" gap-="0">
+                        {row.options.map(([key, value]) => (
+                            <button
+                                data-font-option={key}
+                                aria-selected="false"
+                                class="shn-theme-chip shn-font-chip">
+                                {value}
+                            </button>
+                        ))}
+                    </row>
+                ))
+            }
         </section>
 
         <section class="slide-help-section">
@@ -290,7 +341,8 @@ const deckThemeOptions: Record<string, string> = {
         font-weight: bold;
         align-self: flex-start;
         u {
-            text-decoration: underline;
+            text-decoration: none;
+            color: var(--accent);
         }
     }
     .shs-title-green {
@@ -603,14 +655,14 @@ const deckThemeOptions: Record<string, string> = {
                     ? ''
                     : (document.documentElement.getAttribute(
                           'data-mono-font',
-                      ) ?? 'miosevka-qp'))
+                      ) ?? 'ibm-plex-sans'))
             fontChips.forEach((btn) => {
                 const v = btn.getAttribute('data-font-option')
                 btn.setAttribute('aria-selected', String(v === curFont))
             })
             const curCodeFont =
                 document.documentElement.getAttribute('data-code-font') ??
-                'miosevka-term'
+                'ibm-plex-mono'
             codeFontChips.forEach((btn) => {
                 const v = btn.getAttribute('data-code-font-option')
                 btn.setAttribute('aria-selected', String(v === curCodeFont))

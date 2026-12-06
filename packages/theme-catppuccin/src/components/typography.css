@@ -39,7 +39,7 @@
 
             code:not(.astro-code code) {
                 color: var(--red);
-                background-color: var(--surface2);
+                background-color: var(--surface0);
             }
         }
     }
