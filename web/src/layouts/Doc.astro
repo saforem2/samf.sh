@@ -2254,10 +2254,12 @@ const articleSchema =
             const scrollHeight = scroller.scrollHeight - scroller.clientHeight
             const progress =
                 scrollHeight > 0
-                    ? Math.min(Math.max(scroller.scrollTop / scrollHeight, 0), 1)
+                    ? Math.min(
+                          Math.max(scroller.scrollTop / scrollHeight, 0),
+                          1,
+                      )
                     : 0
-            if (progressBar)
-                progressBar.style.transform = `scaleX(${progress})`
+            if (progressBar) progressBar.style.transform = `scaleX(${progress})`
             // The divider marker reads the same fraction; CSS maps it to
             // `top: calc(p * (100% - marker-height))`.
             if (resizer)

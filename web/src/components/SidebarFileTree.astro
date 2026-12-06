@@ -451,10 +451,11 @@ const ICON_ABOUT = '\u{f1028}'
 
                     /* ── "more" group: projects, ideas, and now ── */
                     if (slug === 'more') {
-                        const isMoreActive = moreGroups.some(({ pages: subPages }) =>
-                            subPages.some(({ id }) =>
-                                compareUrlPaths(urlPath, id),
-                            ),
+                        const isMoreActive = moreGroups.some(
+                            ({ pages: subPages }) =>
+                                subPages.some(({ id }) =>
+                                    compareUrlPaths(urlPath, id),
+                                ),
                         )
 
                         return (
@@ -476,7 +477,15 @@ const ICON_ABOUT = '\u{f1028}'
                                 </summary>
                                 <div class="tree-children">
                                     {moreGroups.map(
-                                        ({ key, label, pages: subPages, nested }, subIdx) => {
+                                        (
+                                            {
+                                                key,
+                                                label,
+                                                pages: subPages,
+                                                nested,
+                                            },
+                                            subIdx,
+                                        ) => {
                                             const subSlug = key
                                             const subIndexPage = nested
                                                 ? undefined
@@ -485,14 +494,20 @@ const ICON_ABOUT = '\u{f1028}'
                                                   )
                                             const isSubActive = nested
                                                 ? urlPath === `/${subSlug}` ||
-                                                  urlPath.startsWith(`/${subSlug}/`)
+                                                  urlPath.startsWith(
+                                                      `/${subSlug}/`,
+                                                  )
                                                 : subPages.some(({ id }) =>
-                                                      compareUrlPaths(urlPath, id),
+                                                      compareUrlPaths(
+                                                          urlPath,
+                                                          id,
+                                                      ),
                                                   )
                                             const subChildPages = nested
                                                 ? subPages
                                                 : subPages.filter(
-                                                      ({ id }) => id !== subSlug,
+                                                      ({ id }) =>
+                                                          id !== subSlug,
                                                   )
                                             const hasChildren =
                                                 subChildPages.length > 0

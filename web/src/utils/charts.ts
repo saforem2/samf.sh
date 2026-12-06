@@ -83,7 +83,8 @@ function probeCtx(): CanvasRenderingContext2D {
 function probeEl(): HTMLSpanElement {
     if (!_span) {
         _span = document.createElement('span')
-        _span.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
+        _span.style.cssText =
+            'position:absolute;visibility:hidden;pointer-events:none'
         document.body.appendChild(_span)
     }
     return _span
@@ -366,9 +367,7 @@ function buildConfig(p: ChartPayload): ConstructorParameters<typeof Chart>[1] {
         border: { color: border },
         ...(p.yTicks
             ? {
-                  afterBuildTicks: (scale: {
-                      ticks: { value: number }[]
-                  }) => {
+                  afterBuildTicks: (scale: { ticks: { value: number }[] }) => {
                       scale.ticks = p.yTicks!.map((t) => ({ value: t.value }))
                   },
               }
