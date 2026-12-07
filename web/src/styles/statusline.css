@@ -48,6 +48,36 @@
 #vim-statusline > span {
     padding: 0 1ch;
 }
+/* Menu button — site analogue of the slides' `.ss-menu` hamburger. Opens the
+   command dialog (#command-dialog in Filter.astro), the same palette bound to
+   Ctrl/Cmd+P and `:`. Sits flush left; the site bar has no horizontal padding. */
+#vim-statusline > .vsl-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1lh;
+    width: 2ch;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground2);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color 100ms linear,
+        background-color 100ms linear;
+}
+#vim-statusline > .vsl-menu:hover,
+#vim-statusline > .vsl-menu:focus-visible {
+    color: var(--accent, var(--blue));
+    background-color: oklch(
+        from var(--accent, var(--blue)) calc(l * var(--oklch-scale, 0.85)) c h /
+            0.1
+    );
+    outline: none;
+}
 
 .vsl-site {
     /* First section (formerly NORMAL mode / branch): the left bookend, holding
