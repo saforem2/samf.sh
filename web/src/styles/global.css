@@ -3567,14 +3567,25 @@ html[data-webtui-theme='catppuccin-latte'] {
         color: var(--url);
     }
 
-    /* Inline `code` color in body text — also previously theme-scoped.
-       Match code at any depth inside the block (e.g. inside <strong>/<em>),
-       but never code inside a <pre>. */
+    /* Inline `code` color in body text — accent-tinted foreground on the
+       code-chip background. The raw --accent is loud (pink on custom-light,
+       pure yellow on custom-dark), and dark themes need the opposite
+       correction from light ones, so scale lightness by the theme's
+       --oklch-scale (the convention used for accent-derived focus and
+       callout colors) and knock chroma down a quarter rather than pin
+       per-theme hex values. */
     #main-content
         :is(p, blockquote, li, td, th, figcaption, [is-~='typography-block'])
         code:not(pre code):not(pre *) {
-        color: var(--code-fg, var(--foreground2));
-        background-color: var(--code-bg, var(--background1));
+        --inline-code-fg: oklch(
+            from var(--accent) calc(l * var(--oklch-scale, 1)) calc(c * 0.75) h
+        );
+        --inline-code-bg: var(--background1);
+        color: var(--inline-code-fg, var(--code-fg, var(--foreground1)));
+        background-color: var(
+            --inline-code-bg,
+            var(--code-bg, var(--background1))
+        );
         border: 0.125ch solid
             color-mix(in srgb, var(--foreground3) 70%, transparent);
         border-radius: 0;

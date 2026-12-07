@@ -11,40 +11,53 @@
 
 const SELECTOR = '[data-clip]'
 
-function measure(el: HTMLElement): void {
-    const inner = el.querySelector<HTMLElement>(':scope > .clip-inner')
-    if (!inner) return
-
-    const dx = inner.offsetWidth - el.clientWidth
-    if (dx > 1) {
-        // ~30px per second of travel — slow enough to read while it moves,
-        // a smidge quicker than a crawl.
-        const ms = Math.min(5000, Math.max(1200, Math.round((dx / 30) * 1000)))
-        el.style.setProperty('--clip-dx', `${-Math.ceil(dx)}px`)
-        el.style.setProperty('--clip-duration', `${ms}ms`)
-        el.classList.add('is-clippable')
-    } else {
-        el.classList.remove('is-clippable')
-        el.style.removeProperty('--clip-dx')
-        el.style.removeProperty('--clip-duration')
+// Read all widths first, then write. Interleaving offsetWidth reads with
+// style writes forces a synchronous layout per element; batching keeps the
+// up-front pass to a single layout pass for every clipped element on the
+// page.
+function measureAll(targets: HTMLElement[]): void {
+    const measured = targets.map((el) => {
+        const inner = el.querySelector<HTMLElement>(':scope > .clip-inner')
+        return inner ? { el, dx: inner.offsetWidth - el.clientWidth } : null
+    })
+    for (const m of measured) {
+        if (!m) continue
+        if (m.dx > 1) {
+            // ~30px per second of travel — slow enough to read while it moves,
+            // a smidge quicker than a crawl.
+            const ms = Math.min(
+                5000,
+                Math.max(1200, Math.round((m.dx / 30) * 1000)),
+            )
+            m.el.style.setProperty('--clip-dx', `${-Math.ceil(m.dx)}px`)
+            m.el.style.setProperty('--clip-duration', `${ms}ms`)
+            m.el.classList.add('is-clippable')
+        } else {
+            m.el.classList.remove('is-clippable')
+            m.el.style.removeProperty('--clip-dx')
+            m.el.style.removeProperty('--clip-duration')
+        }
     }
 }
 
+function measure(el: HTMLElement): void {
+    measureAll([el])
+}
+
 export function initOverflowMarquee(root: ParentNode = document): void {
-    const targets = root.querySelectorAll<HTMLElement>(SELECTOR)
+    const targets = [...root.querySelectorAll<HTMLElement>(SELECTOR)]
     for (const el of targets) {
         el.addEventListener('pointerenter', () => measure(el), {
             passive: true,
         })
         el.addEventListener('focusin', () => measure(el))
-        // Cheap up-front pass so `is-clippable` reflects steady state before
-        // the first hover (e.g. for tests / debugging).
-        measure(el)
     }
-    // Fonts landing late changes widths; re-measure once they settle.
+    // One batched pass up front so `is-clippable` reflects steady state
+    // before the first hover. Font swaps change widths, so re-measure
+    // once they settle — also batched rather than one forced layout per
+    // element.
+    measureAll(targets)
     if (document.fonts?.ready) {
-        document.fonts.ready.then(() => {
-            for (const el of targets) measure(el)
-        })
+        document.fonts.ready.then(() => measureAll(targets))
     }
 }
