@@ -39,9 +39,3 @@
     src: url('/fonts/iosevka25/Iosevka25-BoldItalic.woff2')
         format('woff2');
 }
-
-/* Keep the normal-width family an opt-in code-font choice. */
-:root[data-code-font='iosevka25'] {
-    --code-font-family:
-        'Iosevka25 Web', 'Symbols Nerd Font', ui-monospace, monospace;
-}

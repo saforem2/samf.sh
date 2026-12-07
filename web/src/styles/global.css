@@ -575,7 +575,7 @@
         min-width: 1.8ch;
         height: 1lh;
         line-height: 1;
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         font-size: 0.85em;
         color: var(--foreground0);
         background-color: color-mix(

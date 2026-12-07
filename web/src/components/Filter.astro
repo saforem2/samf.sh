@@ -558,7 +558,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         border: 1px solid var(--foreground2);
         border-radius: 3px;
         padding: 0 0.5ch;
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         font-size: 0.9em;
         text-align: center;
         white-space: nowrap;
@@ -1132,13 +1132,19 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             explicit,
         )
     }
-    const setCodeFont = (font: string) =>
+    // Mirrors the body axis: an explicit pick is marked so the boot
+    // migration in Layout.astro can distinguish a real choice from the
+    // legacy auto-persisted fallback.
+    const setCodeFont = (font: string, explicit = true) => {
+        if (explicit) localStorage.setItem('code-font-explicit', '1')
         setFontAxis(
             'data-code-font',
             'code-font',
             'data-code-font-option',
             font,
+            explicit,
         )
+    }
 
     // Decks default to IBM Plex; the site stays on mIosevka.
     const isDeck = document.documentElement.hasAttribute('data-deck')
@@ -1178,7 +1184,8 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
     const storedBodyFont = localStorage.getItem('mono-font')
     setBodyFont(storedBodyFont ?? defaultBodyFont, storedBodyFont !== null)
-    setCodeFont(localStorage.getItem('code-font') ?? defaultCodeFont)
+    const storedCodeFont = localStorage.getItem('code-font')
+    setCodeFont(storedCodeFont ?? defaultCodeFont, storedCodeFont !== null)
     syncBodyFontMarks()
     syncSelects()
     // Theme switches change which font renders when none is stored;

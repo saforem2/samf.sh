@@ -39,10 +39,3 @@
     src: url('/fonts/iosevka25-semicondensed/Iosevka25SemiCondensed-BoldItalic.woff2')
         format('woff2');
 }
-
-/* Keep the semi-condensed family an opt-in code-font choice. */
-:root[data-code-font='iosevka25-semicondensed'] {
-    --code-font-family:
-        'Iosevka25 SemiCondensed Web', 'Symbols Nerd Font', ui-monospace,
-        monospace;
-}

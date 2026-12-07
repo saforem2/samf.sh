@@ -236,6 +236,18 @@ const fontFaceCss = [
             if (localStorage.getItem('mono-font') === null) {
                 document.documentElement.setAttribute('data-font-default', '')
             }
+            // Same migration for the code axis: the picker persisted
+            // its old 'openmono' fallback on load, so an unmarked
+            // 'openmono' value may not be a real pick. Explicit picks
+            // are marked by either picker; unmarked ones drop to the
+            // new default.
+            if (
+                !isDeck &&
+                localStorage.getItem('code-font') === 'openmono' &&
+                localStorage.getItem('code-font-explicit') === null
+            ) {
+                localStorage.removeItem('code-font')
+            }
             const storedCodeFont =
                 localStorage.getItem('code-font') ?? defaultCodeFont
             document.documentElement.setAttribute(
