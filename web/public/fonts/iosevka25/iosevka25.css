@@ -1,0 +1,41 @@
+/* Optional, self-hosted subset of Iosevka25 33.2.6 (normal width).
+ * Source files: `/Library/Fonts/Iosevka25-{Regular,Italic,Bold,BoldItalic}.ttf` on mbph.
+ * Subset to the exact codepoint coverage shipped by iosevka25-condensed.
+ * License and copyright: ./OFL.txt.
+ */
+
+@font-face {
+    font-family: 'Iosevka25 Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/iosevka25/Iosevka25-Regular.woff2')
+        format('woff2');
+}
+
+@font-face {
+    font-family: 'Iosevka25 Web';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/iosevka25/Iosevka25-Italic.woff2')
+        format('woff2');
+}
+
+@font-face {
+    font-family: 'Iosevka25 Web';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/iosevka25/Iosevka25-Bold.woff2')
+        format('woff2');
+}
+
+@font-face {
+    font-family: 'Iosevka25 Web';
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/iosevka25/Iosevka25-BoldItalic.woff2')
+        format('woff2');
+}

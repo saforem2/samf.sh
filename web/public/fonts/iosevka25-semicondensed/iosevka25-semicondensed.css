@@ -1,0 +1,41 @@
+/* Optional, self-hosted subset of Iosevka25 SemiCondensed 33.2.6.
+ * Source files: `/Library/Fonts/Iosevka25-SemiCondensed*.ttf` on mbph.
+ * Subset to the exact codepoint coverage shipped by iosevka25-condensed.
+ * License and copyright: ./OFL.txt.
+ */
+
+@font-face {
+    font-family: 'Iosevka25 SemiCondensed Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/iosevka25-semicondensed/Iosevka25SemiCondensed-Regular.woff2')
+        format('woff2');
+}
+
+@font-face {
+    font-family: 'Iosevka25 SemiCondensed Web';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/iosevka25-semicondensed/Iosevka25SemiCondensed-Italic.woff2')
+        format('woff2');
+}
+
+@font-face {
+    font-family: 'Iosevka25 SemiCondensed Web';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/iosevka25-semicondensed/Iosevka25SemiCondensed-Bold.woff2')
+        format('woff2');
+}
+
+@font-face {
+    font-family: 'Iosevka25 SemiCondensed Web';
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fonts/iosevka25-semicondensed/Iosevka25SemiCondensed-BoldItalic.woff2')
+        format('woff2');
+}

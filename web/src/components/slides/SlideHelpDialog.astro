@@ -34,7 +34,9 @@ const fontRows: { options: [string, string][] }[] = [
     {
         options: [
             ['iosevka', 'Iosevka'],
+            ['iosevka25', 'Iosevka25'],
             ['iosevka25-condensed', 'Iosevka25 Condensed'],
+            ['iosevka25-semicondensed', 'Iosevka25 SemiCondensed'],
         ],
     },
     {
@@ -85,7 +87,9 @@ const codeFontOptions = {
     'openmono-nerd-condensed': 'OpenMono Nerd Condensed',
     'openmono-nerd-regular': 'OpenMono Nerd Regular',
     iosevka: 'Iosevka',
+    iosevka25: 'Iosevka25',
     'iosevka25-condensed': 'Iosevka25 Condensed',
+    'iosevka25-semicondensed': 'Iosevka25 SemiCondensed',
     'victor-mono': 'Victor Mono',
     system: 'System',
 }
@@ -461,7 +465,7 @@ const deckThemeOptions: Record<string, string> = {
             border: 1px solid var(--foreground2);
             border-radius: 3px;
             padding: 0 0.5ch;
-            font-family: var(--font-family);
+            font-family: var(--code-font-family);
             font-size: 0.9em;
             white-space: nowrap;
         }
@@ -608,13 +612,15 @@ const deckThemeOptions: Record<string, string> = {
         })
 
         // Code font picker: the second, independent axis (see
-        // Filter.astro). Sets data-code-font + persists 'code-font'.
+        // Filter.astro). Sets data-code-font + persists 'code-font' and
+        // the explicit-pick marker the boot migration in Layout reads.
         const codeFontChips = dlg.querySelectorAll<HTMLElement>(
             '.shn-code-font-chip[data-code-font-option]',
         )
         const setCodeFont = (font: string) => {
             document.documentElement.setAttribute('data-code-font', font)
             localStorage.setItem('code-font', font)
+            localStorage.setItem('code-font-explicit', '1')
             codeFontChips.forEach((btn) => {
                 const v = btn.getAttribute('data-code-font-option')
                 btn.setAttribute('aria-selected', String(v === font))

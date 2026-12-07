@@ -39,10 +39,3 @@
     src: url('/fonts/iosevka25-condensed/Iosevka25Condensed-BoldItalic.woff2')
         format('woff2');
 }
-
-/* Keep the condensed family an opt-in code-font choice. */
-:root[data-code-font='iosevka25-condensed'] {
-    --code-font-family:
-        'Iosevka25 Condensed Web', 'Symbols Nerd Font', ui-monospace,
-        monospace;
-}

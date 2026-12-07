@@ -65,7 +65,9 @@ import plexMono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400
 const fontFaceCss = [
     'miosevka-qp/miosevka-qp.css',
     'miosevka-term/miosevka-term.css',
+    'iosevka25/iosevka25.css',
     'iosevka25-condensed/iosevka25-condensed.css',
+    'iosevka25-semicondensed/iosevka25-semicondensed.css',
     'iosevka/iosevka.css',
     'victor-mono/victor-mono.css',
     'figtree/figtree.css',
@@ -87,8 +89,8 @@ const fontFaceCss = [
     data-webtui-theme={deckTheme ?? 'custom-light'}
     data-deck-theme={deckTheme}
     data-deck={deck ? '' : undefined}
-    data-mono-font={deck ? 'ibm-plex-sans' : 'openmono-condensed'}
-    data-code-font={deck ? 'ibm-plex-mono' : 'openmono'}>
+    data-mono-font={deck ? 'ibm-plex-sans' : 'miosevka-qp'}
+    data-code-font={deck ? 'ibm-plex-mono' : 'miosevka-term'}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -197,17 +199,15 @@ const fontFaceCss = [
             }
 
             // Font preferences — two independent axes, set before paint to
-            // avoid FOUC. Body font defaults to OpenMono Condensed and code
-            // font to OpenMono (UltraCondensed) on the site; decks get IBM
+            // avoid FOUC. Body font defaults to mIosevka-QP and code
+            // font to mIosevka-Term on the site; decks get IBM
             // Plex Sans/Mono — see the two-axis CSS in global.css.
             // Decks (SlideLayout) default to IBM Plex Sans / IBM Plex Mono
             // instead — presentation type needs weight and aperture, not
             // quasi-proportional frugality. A stored pick still wins.
             const isDeck = document.documentElement.hasAttribute('data-deck')
-            const defaultBodyFont = isDeck
-                ? 'ibm-plex-sans'
-                : 'openmono-condensed'
-            const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'openmono'
+            const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'miosevka-qp'
+            const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'miosevka-term'
             // One-time migration: the picker this replaced persisted
             // its miosevka-qp fallback on load, so a stored
             // 'miosevka-qp' from before the explicit-pick marker
@@ -235,6 +235,18 @@ const fontFaceCss = [
             // in either font picker clears the mark.
             if (localStorage.getItem('mono-font') === null) {
                 document.documentElement.setAttribute('data-font-default', '')
+            }
+            // Same migration for the code axis: the picker persisted
+            // its old 'openmono' fallback on load, so an unmarked
+            // 'openmono' value may not be a real pick. Explicit picks
+            // are marked by either picker; unmarked ones drop to the
+            // new default.
+            if (
+                !isDeck &&
+                localStorage.getItem('code-font') === 'openmono' &&
+                localStorage.getItem('code-font-explicit') === null
+            ) {
+                localStorage.removeItem('code-font')
             }
             const storedCodeFont =
                 localStorage.getItem('code-font') ?? defaultCodeFont
@@ -266,7 +278,7 @@ const fontFaceCss = [
                 localStorage.removeItem('mono-font-explicit')
                 document.documentElement.setAttribute(
                     'data-mono-font',
-                    isDeck ? 'ibm-plex-sans' : 'openmono-condensed',
+                    isDeck ? 'ibm-plex-sans' : 'miosevka-qp',
                 )
                 document.documentElement.setAttribute('data-font-default', '')
             }).observe(document.documentElement, {
@@ -307,7 +319,7 @@ const fontFaceCss = [
                             'data-mono-font',
                             document.documentElement.hasAttribute('data-deck')
                                 ? 'ibm-plex-sans'
-                                : 'openmono-condensed',
+                                : 'miosevka-qp',
                         )
                         html.setAttribute('data-font-default', '')
                     }
@@ -318,7 +330,7 @@ const fontFaceCss = [
                         (e.key === null ? null : e.newValue) ??
                             (document.documentElement.hasAttribute('data-deck')
                                 ? 'ibm-plex-mono'
-                                : 'openmono'),
+                                : 'miosevka-term'),
                     )
                 }
             })
@@ -394,7 +406,7 @@ const fontFaceCss = [
              preload fonts: a preloaded font competes with the CSS that uses
              it for early-network slots and delays first paint. The @font-face
              rules are inlined below and use font-display: swap, so text
-             paints in a fallback immediately and OpenMono swaps in. -->
+             paints in a fallback immediately and the chosen font swaps in. -->
         {
             deck ? (
                 <>

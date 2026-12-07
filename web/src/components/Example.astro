@@ -191,8 +191,11 @@ ${css ? `<style>${css}</style>` : ''}
                 if (!previewDoc || !previewHtml) return
 
                 const fontStylesheets: Record<string, string> = {
+                    iosevka25: '/fonts/iosevka25/iosevka25.css',
                     'iosevka25-condensed':
                         '/fonts/iosevka25-condensed/iosevka25-condensed.css',
+                    'iosevka25-semicondensed':
+                        '/fonts/iosevka25-semicondensed/iosevka25-semicondensed.css',
                     iosevka: '/fonts/iosevka/iosevka.css',
                     'victor-mono': '/fonts/victor-mono/victor-mono.css',
                     'miosevka-qp': '/fonts/miosevka-qp/miosevka-qp.css',
@@ -216,8 +219,11 @@ ${css ? `<style>${css}</style>` : ''}
                         '/fonts/openmono-nerd/openmono-nerd.css',
                 }
                 const codeFontStylesheets: Record<string, string> = {
+                    iosevka25: '/fonts/iosevka25/iosevka25.css',
                     'iosevka25-condensed':
                         '/fonts/iosevka25-condensed/iosevka25-condensed.css',
+                    'iosevka25-semicondensed':
+                        '/fonts/iosevka25-semicondensed/iosevka25-semicondensed.css',
                     iosevka: '/fonts/iosevka/iosevka.css',
                     'victor-mono': '/fonts/victor-mono/victor-mono.css',
                     'miosevka-term': '/fonts/miosevka-term/miosevka-term.css',
@@ -237,7 +243,7 @@ ${css ? `<style>${css}</style>` : ''}
                         '/fonts/openmono-nerd/openmono-nerd.css',
                 }
                 const fontKey =
-                    html.getAttribute('data-mono-font') ?? 'openmono-condensed'
+                    html.getAttribute('data-mono-font') ?? 'miosevka-qp'
                 const fontHref = fontStylesheets[fontKey]
                 let fontLink = previewDoc.querySelector<HTMLLinkElement>(
                     '#selected-body-font',
@@ -255,7 +261,7 @@ ${css ? `<style>${css}</style>` : ''}
                 }
 
                 const codeFontKey =
-                    html.getAttribute('data-code-font') ?? 'openmono'
+                    html.getAttribute('data-code-font') ?? 'miosevka-term'
                 const codeFontHref = codeFontStylesheets[codeFontKey]
                 let codeFontLink = previewDoc.querySelector<HTMLLinkElement>(
                     '#selected-code-font',

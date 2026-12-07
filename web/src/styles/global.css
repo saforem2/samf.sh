@@ -228,8 +228,13 @@
            Switch the user-visible body font via [data-mono-font]. */
         --font-stack-iosevka:
             'Iosevka Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+        --font-stack-iosevka25:
+            'Iosevka25 Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-iosevka25-condensed:
             'Iosevka25 Condensed Web', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
+        --font-stack-iosevka25-semicondensed:
+            'Iosevka25 SemiCondensed Web', 'JetBrains Mono', Menlo, Monaco,
             monospace;
         --font-stack-victor-mono:
             'Victor Mono', 'JetBrains Mono', Menlo, Monaco, monospace;
@@ -250,8 +255,9 @@
             'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
         --font-stack-miosevka-qp:
             'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
-        /* OpenMono — Condensed is the site default, UltraCondensed for
-           code; Regular and Kinky/Nerd cuts are also wired up. Nerd
+        /* OpenMono — opt-in only (site default is mIosevka-QP).
+           Condensed and UltraCondensed plus Regular and Kinky/Nerd cuts
+           are wired up. Nerd
            carries the site's PUA icon subset baked in; Kinky is the
            decorative curled-terminal cut. Kitty config equivalent:
            style=UltraCondensed features='calt cv03 cv04 +NWID'. */
@@ -297,16 +303,17 @@
         --font-stack-iosevka-etoile:
             'Iosevka Etoile Web', ui-serif, Georgia, serif;
         /* Two independent font axes, each set by its own picker / attribute:
-             body  → --font-stack      via [data-mono-font]   (default OpenMono Condensed)
-             code  → --code-font-family via [data-code-font]   (default OpenMono UltraCondensed)
+             body  → --font-stack      via [data-mono-font]   (default mIosevka-QP)
+             code  → --code-font-family via [data-code-font]   (default mIosevka-Term)
            Code-block rules reference --code-font-family (NOT --font-family),
            so the two never bleed into each other. 'Symbols Nerd Font' is
            appended to both so icons render regardless of either choice. */
-        --font-stack: var(--font-stack-openmono-condensed);
+        --font-stack: var(--font-stack-miosevka-qp);
         --font-family: var(--font-stack), 'Symbols Nerd Font';
-        /* Code default = OpenMono UltraCondensed. Overridden by
+        /* Code default = mIosevka-Term. Overridden by
            [data-code-font]. */
-        --code-font-family: var(--font-stack-openmono), 'Symbols Nerd Font';
+        --code-font-family:
+            var(--font-stack-miosevka-term), 'Symbols Nerd Font';
         /* Body type: back to the default 16px. Absolute px so
            descendants using this token don't double-apply the rem bump. */
         --font-size: 16px;
@@ -366,8 +373,14 @@
     :root[data-mono-font='iosevka'] {
         --font-stack: var(--font-stack-iosevka);
     }
+    :root[data-mono-font='iosevka25'] {
+        --font-stack: var(--font-stack-iosevka25);
+    }
     :root[data-mono-font='iosevka25-condensed'] {
         --font-stack: var(--font-stack-iosevka25-condensed);
+    }
+    :root[data-mono-font='iosevka25-semicondensed'] {
+        --font-stack: var(--font-stack-iosevka25-semicondensed);
     }
     :root[data-mono-font='victor-mono'] {
         --font-stack: var(--font-stack-victor-mono);
@@ -433,6 +446,13 @@
     :root[data-code-font='iosevka'] {
         --code-font-family: var(--font-stack-iosevka), 'Symbols Nerd Font';
     }
+    :root[data-code-font='iosevka25'] {
+        --code-font-family: var(--font-stack-iosevka25), 'Symbols Nerd Font';
+    }
+    :root[data-code-font='iosevka25-condensed'] {
+        --code-font-family:
+            var(--font-stack-iosevka25-condensed), 'Symbols Nerd Font';
+    }
     :root[data-code-font='victor-mono'] {
         --code-font-family: var(--font-stack-victor-mono), 'Symbols Nerd Font';
     }
@@ -440,6 +460,10 @@
         --code-font-family:
             'IBM Plex Mono', 'Symbols Nerd Font', ui-monospace, SFMono-Regular,
             Menlo, Consolas, monospace;
+    }
+    :root[data-code-font='iosevka25-semicondensed'] {
+        --code-font-family:
+            var(--font-stack-iosevka25-semicondensed), 'Symbols Nerd Font';
     }
     :root[data-code-font='miosevka-term'] {
         --code-font-family:
@@ -551,7 +575,7 @@
         min-width: 1.8ch;
         height: 1lh;
         line-height: 1;
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         font-size: 0.85em;
         color: var(--foreground0);
         background-color: color-mix(
@@ -685,7 +709,7 @@
     }
 
     code {
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         color: var(--code-fg, inherit);
         background-color: var(--code-bg);
 
@@ -710,7 +734,7 @@
     pre,
     [is-~='pre'] {
         white-space: pre;
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         font-size: var(--font-size);
         line-height: var(--line-height);
     }
@@ -3543,14 +3567,25 @@ html[data-webtui-theme='catppuccin-latte'] {
         color: var(--url);
     }
 
-    /* Inline `code` color in body text — also previously theme-scoped.
-       Match code at any depth inside the block (e.g. inside <strong>/<em>),
-       but never code inside a <pre>. */
+    /* Inline `code` color in body text — accent-tinted foreground on the
+       code-chip background. The raw --accent is loud (pink on custom-light,
+       pure yellow on custom-dark), and dark themes need the opposite
+       correction from light ones, so scale lightness by the theme's
+       --oklch-scale (the convention used for accent-derived focus and
+       callout colors) and knock chroma down a quarter rather than pin
+       per-theme hex values. */
     #main-content
         :is(p, blockquote, li, td, th, figcaption, [is-~='typography-block'])
         code:not(pre code):not(pre *) {
-        color: var(--code-fg, var(--foreground2));
-        background-color: var(--code-bg, var(--background1));
+        --inline-code-fg: oklch(
+            from var(--accent) calc(l * var(--oklch-scale, 1)) calc(c * 0.75) h
+        );
+        --inline-code-bg: var(--background1);
+        color: var(--inline-code-fg, var(--code-fg, var(--foreground1)));
+        background-color: var(
+            --inline-code-bg,
+            var(--code-bg, var(--background1))
+        );
         border: 0.125ch solid
             color-mix(in srgb, var(--foreground3) 70%, transparent);
         border-radius: 0;

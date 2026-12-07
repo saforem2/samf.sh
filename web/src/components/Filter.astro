@@ -63,10 +63,17 @@ const themeOptions = {
 // <select> (the chip rows outgrew the palette once OpenMono landed).
 const bodyFontGroups: { label: string; options: [string, string][] }[] = [
     {
+        label: 'mIosevka',
+        options: [
+            ['miosevka-qp', 'mIosevka-QP (default)'],
+            ['miosevka-term', 'mIosevka-Term'],
+        ],
+    },
+    {
         label: 'OpenMono',
         options: [
             ['openmono', 'UltraCondensed'],
-            ['openmono-condensed', 'Condensed (default)'],
+            ['openmono-condensed', 'Condensed'],
             ['openmono-regular', 'Regular'],
             ['openmono-kinky', 'Kinky (UltraCondensed)'],
             ['openmono-kinky-condensed', 'Kinky Condensed'],
@@ -77,17 +84,12 @@ const bodyFontGroups: { label: string; options: [string, string][] }[] = [
         ],
     },
     {
-        label: 'mIosevka',
-        options: [
-            ['miosevka-qp', 'mIosevka-QP'],
-            ['miosevka-term', 'mIosevka-Term'],
-        ],
-    },
-    {
         label: 'Iosevka',
         options: [
             ['iosevka', 'Iosevka'],
+            ['iosevka25', 'Iosevka25'],
             ['iosevka25-condensed', 'Iosevka25 Condensed'],
+            ['iosevka25-semicondensed', 'Iosevka25 SemiCondensed'],
             ['iosevka-aile', 'Iosevka Aile'],
             ['iosevka-etoile', 'Iosevka Etoile'],
         ],
@@ -106,9 +108,13 @@ const bodyFontGroups: { label: string; options: [string, string][] }[] = [
 // Code font: true-monospace only — no QP (it breaks ASCII / column alignment).
 const codeFontGroups: { label: string; options: [string, string][] }[] = [
     {
+        label: 'mIosevka',
+        options: [['miosevka-term', 'mIosevka-Term (default)']],
+    },
+    {
         label: 'OpenMono',
         options: [
-            ['openmono', 'UltraCondensed (default)'],
+            ['openmono', 'UltraCondensed'],
             ['openmono-condensed', 'Condensed'],
             ['openmono-regular', 'Regular'],
             ['openmono-kinky', 'Kinky (UltraCondensed)'],
@@ -120,10 +126,6 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         ],
     },
     {
-        label: 'mIosevka',
-        options: [['miosevka-term', 'mIosevka-Term']],
-    },
-    {
         label: 'Default',
         options: [['ibm-plex-mono', 'IBM Plex Mono (decks)']],
     },
@@ -131,7 +133,9 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         label: 'Iosevka',
         options: [
             ['iosevka', 'Iosevka'],
+            ['iosevka25', 'Iosevka25'],
             ['iosevka25-condensed', 'Iosevka25 Condensed'],
+            ['iosevka25-semicondensed', 'Iosevka25 SemiCondensed'],
         ],
     },
     {
@@ -554,7 +558,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         border: 1px solid var(--foreground2);
         border-radius: 3px;
         padding: 0 0.5ch;
-        font-family: var(--font-family);
+        font-family: var(--code-font-family);
         font-size: 0.9em;
         text-align: center;
         white-space: nowrap;
@@ -1070,8 +1074,8 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
     })
 
     // ── Font pickers (two independent axes) ───────────────────────────
-    // Body font → data-mono-font + localStorage 'mono-font' (default openmono-condensed).
-    // Code font → data-code-font + localStorage 'code-font'  (default openmono).
+    // Body font → data-mono-font + localStorage 'mono-font' (default miosevka-qp).
+    // Code font → data-code-font + localStorage 'code-font'  (default miosevka-term).
     // Select-based; other components (SlideHelpDialog chips) keep using
     // data-*-font-option buttons, so sync both.
     const syncSelects = () => {
@@ -1128,18 +1132,24 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             explicit,
         )
     }
-    const setCodeFont = (font: string) =>
+    // Mirrors the body axis: an explicit pick is marked so the boot
+    // migration in Layout.astro can distinguish a real choice from the
+    // legacy auto-persisted fallback.
+    const setCodeFont = (font: string, explicit = true) => {
+        if (explicit) localStorage.setItem('code-font-explicit', '1')
         setFontAxis(
             'data-code-font',
             'code-font',
             'data-code-font-option',
             font,
+            explicit,
         )
+    }
 
     // Decks default to IBM Plex; the site stays on mIosevka.
     const isDeck = document.documentElement.hasAttribute('data-deck')
-    const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'openmono-condensed'
-    const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'openmono'
+    const defaultBodyFont = isDeck ? 'ibm-plex-sans' : 'miosevka-qp'
+    const defaultCodeFont = isDeck ? 'ibm-plex-mono' : 'miosevka-term'
 
     // Themes whose stylesheet supplies a default body font under the
     // [data-font-default] mark (themes/doe.css, themes/alcf.css, and the
@@ -1174,7 +1184,8 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
     const storedBodyFont = localStorage.getItem('mono-font')
     setBodyFont(storedBodyFont ?? defaultBodyFont, storedBodyFont !== null)
-    setCodeFont(localStorage.getItem('code-font') ?? defaultCodeFont)
+    const storedCodeFont = localStorage.getItem('code-font')
+    setCodeFont(storedCodeFont ?? defaultCodeFont, storedCodeFont !== null)
     syncBodyFontMarks()
     syncSelects()
     // Theme switches change which font renders when none is stored;
