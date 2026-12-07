@@ -251,6 +251,13 @@ const total = variants.length
         variant >= 8 && (
             <>
                 <div id="vim-statusline">
+                    <button
+                        type="button"
+                        class="vsl-menu"
+                        aria-label="Open menu"
+                        title="Open menu (Ctrl/Cmd+P)">
+                        <span aria-hidden="true">&#xf0c9;</span>
+                    </button>
                     <a
                         class="vsl-site"
                         href="https://github.com/saforem2/samf.sh"
@@ -276,6 +283,8 @@ const total = variants.length
     }
 
     <script>
+        import { initStatuslineMenu } from '@/utils/statusline-menu'
+        initStatuslineMenu()
         import { isUserTyping } from '@/utils/vim'
 
         const clockDateEl = document.getElementById('vsl-clock-date')

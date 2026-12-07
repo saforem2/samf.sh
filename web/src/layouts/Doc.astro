@@ -749,6 +749,13 @@ const articleSchema =
             </article>
         </row>
         <div id="vim-statusline">
+            <button
+                type="button"
+                class="vsl-menu"
+                aria-label="Open menu"
+                title="Open menu (Ctrl/Cmd+P)">
+                <span aria-hidden="true">&#xf0c9;</span>
+            </button>
             <!-- <span class="vsl-vim-icon">&#xe62b; </span> -->
             <a
                 class="vsl-site"
@@ -815,6 +822,8 @@ const articleSchema =
         isUserTyping,
         vimFocusElement,
     } from '@/utils/vim'
+    import { initStatuslineMenu } from '@/utils/statusline-menu'
+    initStatuslineMenu()
     /* charts.ts: layout-level side-effect import so MDX pages get the chart runtime
        (Astro does not hoist component-scoped <script> tags into MDX pages). */
     import '@/utils/charts'
