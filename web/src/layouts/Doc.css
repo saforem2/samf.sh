@@ -151,6 +151,14 @@
     width: 100%;
     max-width: var(--structured-measure);
 }
+/* Embedded iframes (slide PDFs, decks, demos) follow the structured
+   measure like code blocks and tables — the article column can be much
+   wider than 120ch on large monitors. `min(..., 100%)` keeps it inside the
+   column on narrow screens. `.reveal-full-page` keeps its own full-width
+   treatment on /about via global.css (unlayered + !important). */
+#main-content iframe {
+    max-width: min(var(--structured-measure), 100%);
+}
 
 .figure-wide > :is(img, picture, svg),
 .figure-wide :is(img, svg) {
