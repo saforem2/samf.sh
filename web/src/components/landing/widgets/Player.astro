@@ -454,7 +454,11 @@
         min-height: 0;
         flex: 1 1 auto;
         scrollbar-width: thin;
-        scrollbar-color: var(--foreground2) transparent;
+        scrollbar-color: var(
+                --wbl-accent,
+                var(--widget-accent, var(--foreground2))
+            )
+            transparent;
         scrollbar-gutter: stable;
     }
     #playing {
