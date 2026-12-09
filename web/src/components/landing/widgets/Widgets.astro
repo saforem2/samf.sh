@@ -656,12 +656,11 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
         max-height: round(90vh, 1lh);
         height: auto;
         overflow-y: auto;
+        /* Grid can overflow on short viewports; the accent is set here because
+           card-level --widget-accent / --wbl-accent don't inherit upward. */
+        --wbl-accent: var(--accent);
         scrollbar-width: thin;
-        scrollbar-color: var(
-                --wbl-accent,
-                var(--widget-accent, var(--foreground2))
-            )
-            transparent;
+        scrollbar-color: var(--wbl-accent, var(--foreground2)) transparent;
         top: calc((100vh - 1lh) / 2);
         transform: translate(-50%, -50%);
 
