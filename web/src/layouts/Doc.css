@@ -2022,3 +2022,16 @@ html[data-reader] #reader-controls {
         border-color: var(--red);
     }
 }
+
+/* Standalone /guestbook page: host the guestbook at prose width. */
+.guestbook-frame {
+    width: 100%;
+    height: 900px;
+    /* #main-content is a flex column with a fixed height on desktop; flex
+       children default to `flex: 0 1 auto` and shrink to fit, which was
+       squashing the fixed height to whatever space was left. Opt out. */
+    flex: 0 0 auto;
+    border: 1px solid var(--foreground3);
+    background: var(--background1);
+    display: block;
+}
