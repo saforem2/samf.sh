@@ -12,6 +12,7 @@ export const categoryOrder = [
     'projects',
     'ideas',
     'now',
+    'guestbook',
     // 'start',
     // 'installation',
     // 'components',
@@ -62,6 +63,7 @@ export const categoryLabels: Record<(typeof categoryOrder)[number], string> = {
     ideas: 'ideas',
     webtui: 'style',
     now: 'now',
+    guestbook: 'guestbook',
     // ---------------------------
     // landing: '  start',
     // posts: '  posts',
