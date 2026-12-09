@@ -78,7 +78,11 @@ function formatDate(date: Date): string {
         overflow-y: auto;
         min-height: 0;
         scrollbar-width: thin;
-        scrollbar-color: var(--foreground2) transparent;
+        scrollbar-color: var(
+                --wbl-accent,
+                var(--widget-accent, var(--foreground2))
+            )
+            transparent;
         scrollbar-gutter: stable;
         margin-block-start: -0.5lh;
     }
