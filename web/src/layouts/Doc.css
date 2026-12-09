@@ -1400,8 +1400,10 @@ h6::before {
             pointer-events: none;
         }
 
-        .next,
-        .prev {
+        /* Scope to the pager row only — a bare `.next`/`.prev` would also
+           recolor any matching class inside article content. */
+        #doc-pagination > .next,
+        #doc-pagination > .prev {
             text-decoration: none;
             /* The [n]ext / [b]ack chip is the notch's label: pin its text to
                the accent instead of the global background1-badge grey, which
