@@ -48,7 +48,12 @@ type TocLine = DocHeading & {
 }
 
 const { frontmatter, headings } = Astro.props as {
-    frontmatter: { title: string; date?: string; description?: string }
+    frontmatter: {
+        title: string
+        date?: string
+        description?: string
+        draft?: boolean
+    }
     headings: DocHeading[]
 }
 
@@ -155,6 +160,13 @@ const currentPath = Astro.url.pathname.endsWith('/')
     ? Astro.url.pathname
     : `${Astro.url.pathname}/`
 const isPost = currentPath.startsWith('/posts/')
+// Comments (giscus) are scoped to individual dated posts: talks and the
+// webtui docs aren't discussion surfaces, utility pages (about/now/projects/…)
+// aren't either, and the /posts/ section and year/frontmatter-dated hub pages
+// (`/posts/2026/`, `/posts/auroragpt/`, …) carry no `date`, so comments stay
+// off them too. Drafts are skipped.
+const frontmatterDraft = Boolean(frontmatter.draft)
+const isCommentable = isPost && !frontmatterDraft && !!frontmatter.date
 const isTalk = currentPath.startsWith('/talks/')
 const isAbout = currentPath === '/about/'
 // Action buttons (reader / github source / raw / copy / share) appear on
@@ -658,7 +670,7 @@ const articleSchema =
                                     />
                                 )
                             }
-                            <Comments />
+                            {isCommentable && <Comments />}
                             {
                                 relatedPosts.length > 0 && (
                                     <aside style="margin-top: 2lh; border-top: 1px solid var(--foreground2); padding-top: 1lh;">
