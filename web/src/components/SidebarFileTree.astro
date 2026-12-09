@@ -341,6 +341,7 @@ const stripEmoji = (text: string) =>
 const ICON_FOLDER_OPEN = '\u{f0dcf}'
 const ICON_FILE = '\u{f0224}'
 const ICON_ABOUT = '\u{f1028}'
+const ICON_GUESTBOOK = '\u{f15b}'
 ---
 
 <nav box-="square" shear-="top" id="sidebar">
@@ -361,8 +362,11 @@ const ICON_ABOUT = '\u{f1028}'
         <a href="/rss.xml" target="_blank" class="sidebar-action" title="RSS"
             >&#xf09e;</a
         >
-        <a href="/guestbook" class="sidebar-action" title="Guestbook"
-            >&#xf040;</a
+        <a
+            href="/guestbook"
+            class="sidebar-action"
+            title="Guestbook"
+            aria-label="Guestbook">&#xf15b;</a
         >
         <button id="search-button-sidebar" class="sidebar-action" title="Search"
             >&#xf002;</button
@@ -446,6 +450,37 @@ const ICON_ABOUT = '\u{f1028}'
                                 <span class="tree-label">
                                     <Fragment
                                         set:html={labelWithKey('about')}
+                                    />
+                                </span>
+                            </a>
+                        )
+                    }
+
+                    /* ── "guestbook" standalone: flat link with pencil icon ── */
+                    if (slug === 'guestbook') {
+                        return (
+                            <a
+                                href="/guestbook"
+                                class:list={[
+                                    'tree-file',
+                                    'tree-entry',
+                                    'depth-1',
+                                    {
+                                        active: compareUrlPaths(
+                                            urlPath,
+                                            'guestbook',
+                                        ),
+                                    },
+                                ]}
+                                data-slug="guestbook"
+                                data-last={isLastCategory ? '' : undefined}>
+                                <span class="tree-line" />
+                                <span class="tree-icon file-icon">
+                                    {ICON_GUESTBOOK}
+                                </span>
+                                <span class="tree-label">
+                                    <Fragment
+                                        set:html={labelWithKey('guestbook')}
                                     />
                                 </span>
                             </a>
