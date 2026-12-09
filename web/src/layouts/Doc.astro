@@ -657,6 +657,20 @@ const articleSchema =
                                     />
                                 )
                             }
+                            <aside
+                                class="guestbook"
+                                aria-labelledby="guestbook-heading">
+                                <h2 id="guestbook-heading">Guestbook</h2>
+                                <p class="guestbook-intro">
+                                    Leave a note — questions, corrections, or
+                                    just a hello.
+                                </p>
+                                <iframe
+                                    src="https://guestbooks.meadow.cafe/guestbook/6821"
+                                    title="Guestbook for samf.sh"
+                                    loading="lazy"
+                                    class="guestbook-frame"></iframe>
+                            </aside>
                             {
                                 relatedPosts.length > 0 && (
                                     <aside style="margin-top: 2lh; border-top: 1px solid var(--foreground2); padding-top: 1lh;">

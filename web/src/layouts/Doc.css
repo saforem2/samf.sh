@@ -336,6 +336,34 @@
     padding: 0 0.5ch;
 }
 
+/* Guestbook embed — hosted at guestbooks.meadow.cafe. The iframe brings its
+   own page chrome (themed independently of the site), so keep this wrapper
+   quiet: a single top rule, matching the related-posts block above it.
+   The aside is hidden in reader view like other asides. */
+.guestbook {
+    margin-top: 2lh;
+    border-top: 1px solid var(--foreground2);
+    padding-top: 1lh;
+    max-width: var(--structured-measure);
+}
+.guestbook h2 {
+    font-size: 1.25em;
+    margin: 0 0 0.25lh;
+    color: var(--foreground1);
+}
+.guestbook-intro {
+    color: var(--foreground2);
+    margin: 0 0 1lh;
+    font-size: 0.95em;
+}
+.guestbook-frame {
+    width: 100%;
+    height: 720px;
+    border: 1px solid var(--foreground3);
+    background: var(--background1);
+    display: block;
+}
+
 .post-meta-row {
     display: flex;
     align-items: center;
