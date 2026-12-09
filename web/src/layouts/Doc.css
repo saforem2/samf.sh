@@ -1403,6 +1403,14 @@ h6::before {
         .next,
         .prev {
             text-decoration: none;
+            /* The [n]ext / [b]ack chip is the notch's label: pin its text to
+               the accent instead of the global background1-badge grey, which
+               washes out on the page. The fill stays the quiet background0
+               from the theme; on hover both fill and frame go accent. */
+            & [is-~='badge'] {
+                --badge-text: var(--accent);
+                color: var(--accent);
+            }
             /* WebTUI draws the box-= border with currentColor, and these
                are <a> links (so the border was inheriting the blue link
                color). Set color to background3 for a muted grey frame;
@@ -1444,6 +1452,8 @@ h6::before {
             &:focus [is-='badge'],
             &:hover [is-='badge'] {
                 --badge-color: var(--accent);
+                --badge-text: var(--background0);
+                color: var(--background0);
             }
             /* Pressed: snap flat with a smaller shadow. */
             &:active {
