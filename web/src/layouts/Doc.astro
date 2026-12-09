@@ -160,11 +160,13 @@ const currentPath = Astro.url.pathname.endsWith('/')
     ? Astro.url.pathname
     : `${Astro.url.pathname}/`
 const isPost = currentPath.startsWith('/posts/')
-// Comments (giscus) are scoped to real posts: talks and the webtui docs
-// aren't discussion surfaces, and utility pages (about/now/projects/...)
-// aren't either. Draft posts are skipped too.
+// Comments (giscus) are scoped to individual dated posts: talks and the
+// webtui docs aren't discussion surfaces, utility pages (about/now/projects/…)
+// aren't either, and the /posts/ section and year/frontmatter-dated hub pages
+// (`/posts/2026/`, `/posts/auroragpt/`, …) carry no `date`, so comments stay
+// off them too. Drafts are skipped.
 const frontmatterDraft = Boolean(frontmatter.draft)
-const isCommentable = isPost && !frontmatterDraft
+const isCommentable = isPost && !frontmatterDraft && !!frontmatter.date
 const isTalk = currentPath.startsWith('/talks/')
 const isAbout = currentPath === '/about/'
 // Action buttons (reader / github source / raw / copy / share) appear on
