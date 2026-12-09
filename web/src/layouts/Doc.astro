@@ -772,11 +772,19 @@ const articleSchema =
             </button>
             <!-- <span class="vsl-vim-icon">&#xe62b; </span> -->
             <a
-                class="vsl-site"
+                class="vsl-site vsl-site-repo"
                 href={githubBase}
                 target="_blank"
-                title="Source repository on GitHub">
-                &#xea84; samf.sh
+                rel="noopener noreferrer"
+                title="Source repository on GitHub"
+                aria-label="samf.sh on GitHub">
+                &#xea84;
+            </a>
+            <a
+                class="vsl-site vsl-site-domain"
+                href="https://samf.sh"
+                title="samf.sh"
+                >samf.sh
             </a>
             {
                 /* Path as clickable breadcrumbs. Each segment links to its
