@@ -1510,23 +1510,46 @@ const ICON_GUESTBOOK = '\u{f15b}'
 
     /* ── Tree line characters (vertical bars + connectors) ── */
 
+    /* ├─ / └─ connectors and the │ guide under open folders are all drawn
+       as 1px CSS rules from the same --tree-stem offset. Mixing font glyphs
+       (├─) with a CSS border for the guide left them a sub-pixel apart at
+       some zoom levels; one mechanism keeps every stroke on the same x. */
+    .tree-line,
+    .tree-children {
+        --tree-stem: calc(0.5ch - 0.5px);
+    }
+
     .tree-line {
         display: inline-block;
+        position: relative;
+        align-self: stretch;
         width: 2ch;
         flex-shrink: 0;
         color: var(--foreground3);
         user-select: none;
-        text-align: left;
     }
 
     .tree-file > .tree-line::before,
     .tree-folder > summary > .tree-line::before {
-        content: '├─' / '';
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--tree-stem);
+        border-inline-start: 1px solid currentColor;
+    }
+
+    .tree-file > .tree-line::after,
+    .tree-folder > summary > .tree-line::after {
+        content: '';
+        position: absolute;
+        inset-block-start: calc(50% - 0.5px);
+        inset-inline: var(--tree-stem) 0.25ch;
+        border-block-start: 1px solid currentColor;
     }
 
     .tree-file[data-last] > .tree-line::before,
     .tree-folder[data-last] > summary > .tree-line::before {
-        content: '└─' / '';
+        inset-block-end: calc(50% - 0.5px);
     }
 
     .tree-children {
@@ -1538,9 +1561,14 @@ const ICON_GUESTBOOK = '\u{f15b}'
         content: '';
         position: absolute;
         inset-block: 0;
-        inset-inline-start: 0.5ch;
+        inset-inline-start: var(--tree-stem);
         border-inline-start: 1px solid var(--foreground3);
         pointer-events: none;
+    }
+    /* Match the dimmed resting weight of the ├─/└─ glyphs on file-tree
+       rows so the guide doesn't read darker than the connectors. */
+    #category-list .tree-folder:not([data-last]) > .tree-children::before {
+        opacity: 0.62;
     }
 
     /* ── Chevron (expand/collapse indicator) ── */
