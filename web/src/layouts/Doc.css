@@ -1087,6 +1087,8 @@ h6::before {
    .heading-collapse <details> wrapper below. */
 #main-content .heading-collapse > summary > :is(h2, h3, h4, h5, h6) {
     margin-block: 0 !important;
+    /* Room between the fold count and the band's right edge. */
+    padding-inline-end: 1ch !important;
 }
 
 .doc-heading-icon {
@@ -1215,9 +1217,32 @@ h6::before {
 }
 
 .fold-count {
-    color: var(--foreground1);
+    color: var(--callout-color, var(--foreground1));
+    opacity: 75%;
     font-weight: var(--font-weight-normal);
     white-space: nowrap;
+}
+
+/* In a callout summary the count follows the ::after dot fill. */
+#main-content details.callout > summary > .fold-count {
+    order: 1;
+    margin-inline-start: 1ch;
+}
+
+/* The fill and count summarise what is folded away; once the fold is open
+   the content is right there, so drop them (vim shows fold text only for a
+   closed fold). */
+#main-content details[open] > summary :is(.fold-fill, .fold-count),
+#main-content details[open] > summary > .fold-count {
+    display: none;
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)[open]
+    > summary::after {
+    /* display, not content: a nested theme rule pins content with
+       !important. */
+    display: none;
 }
 
 /* Move the heading top/bottom margin onto the accordion wrapper so adjacent

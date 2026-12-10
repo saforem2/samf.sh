@@ -2664,6 +2664,20 @@ const articleSchema =
                 lineCounts.push([fold, count, name])
             }
         }
+        // Collapsible callouts (Now Playing, Spotify, ...) get the same
+        // `+N lines` after their dot leader.
+        for (const fold of mainContent.querySelectorAll<HTMLDetailsElement>(
+            'details.callout:not(.callout-inline)',
+        )) {
+            const summary = fold.querySelector<HTMLElement>(':scope > summary')
+            if (!summary || summary.querySelector(':scope > .fold-count'))
+                continue
+            const name = summary.textContent?.trim() ?? ''
+            const count = document.createElement('span')
+            count.className = 'fold-count'
+            summary.append(count)
+            lineCounts.push([fold, count, name])
+        }
         // Line counts depend on the column width, so redo them on resize.
         const updateLineCounts = () => {
             for (const [fold, count, name] of lineCounts) {
@@ -2678,10 +2692,32 @@ const articleSchema =
         }
         updateLineCounts()
         let resizeTimer = 0
-        window.addEventListener('resize', () => {
+        const scheduleLineCounts = () => {
             clearTimeout(resizeTimer)
             resizeTimer = window.setTimeout(updateLineCounts, 200)
+        }
+        window.addEventListener('resize', scheduleLineCounts)
+        // Some fold bodies fill in after load (Now Playing, live tables).
+        // Watch only the counted folds, and ignore the count text we write.
+        const watcher = new MutationObserver((records) => {
+            if (
+                records.some(
+                    (r) =>
+                        !(
+                            r.target instanceof Element
+                                ? r.target
+                                : r.target.parentElement
+                        )?.closest('.fold-count'),
+                )
+            )
+                scheduleLineCounts()
         })
+        for (const [fold] of lineCounts)
+            watcher.observe(fold, {
+                childList: true,
+                subtree: true,
+                characterData: true,
+            })
         // Signal vim navigation to re-apply tabindex to restructured content
         window.dispatchEvent(new Event('headings-collapsed'))
     }
