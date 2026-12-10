@@ -1,0 +1,419 @@
+---
+interface Props {
+    kind: 'posts' | 'talks' | 'work' | 'projects'
+    title: string
+    rows?: number
+    hidden?: boolean
+}
+
+const { kind, title, rows, hidden } = Astro.props
+const id = `about-${kind}-pane`
+---
+
+<div {id} class="about-table-pane" data-about-table-pane={kind} {hidden}>
+    <div class="about-pane-head">
+        <span class="about-pane-title">
+            <strong id={`${id}-title`} data-pane-title>{title}</strong>
+            <span data-pane-count>{rows === undefined ? '' : `(${rows})`}</span>
+        </span>
+        <button
+            type="button"
+            class="about-pane-button"
+            data-pane-filter-button
+            aria-label={`Filter ${title} rows`}
+            aria-keyshortcuts="/"
+            aria-controls={`${id}-filter`}
+            aria-expanded="false"
+            hidden>[/] filter</button
+        >
+    </div>
+    <div id={`${id}-filter`} class="about-pane-filter" data-pane-filter hidden>
+        <label for={`${id}-query`}>Filter {title} rows</label>
+        <input
+            id={`${id}-query`}
+            type="search"
+            data-pane-query
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <button type="button" class="about-pane-button" data-pane-close-filter>
+            Close filter
+        </button>
+    </div>
+    <span id={`${id}-keys`} class="sr-only" data-pane-keys hidden>
+        Use J and K to move between rows, Enter to open the primary link, slash
+        to filter, or Tab to reach individual links and controls.
+    </span>
+    <div
+        id={kind === 'work' ? 'work-table' : undefined}
+        class="table-scroll-wrapper about-pane-scroll"
+        data-pane-scroll
+        tabindex="0"
+        role="region"
+        aria-labelledby={`${id}-title`}>
+        <slot />
+    </div>
+    <div class="about-pane-empty" data-pane-empty hidden
+        >No rows match this filter.</div
+    >
+    <div class="about-pane-foot" data-pane-foot hidden>
+        <span data-pane-position></span>
+        <span data-pane-scroll-hint hidden>↔ scroll</span>
+        <button
+            type="button"
+            class="about-pane-button"
+            data-pane-row-links-button
+            aria-controls={`${id}-links`}
+            aria-expanded="false"
+            hidden>Open links in row</button
+        >
+    </div>
+    <ul id={`${id}-links`} class="about-pane-links" data-pane-row-links hidden
+    ></ul>
+    <span class="sr-only" data-pane-results role="status"></span>
+</div>
+
+<style is:global>
+    /* Same bounds as the old About scrollers; keep a page-scroll gutter on desktop. */
+    .about-table-pane {
+        --pane-border: var(--foreground2);
+        --pane-leading: 13ch;
+        --pane-min: 34ch;
+        --pane-width: 84ch;
+        position: relative;
+        inline-size: var(--pane-width);
+        max-inline-size: min(calc(100% - 8ch), var(--structured-measure));
+        margin-block: 1.5lh;
+        margin-inline-end: 8ch;
+        /* Room for the title and position labels that sit on the frame. */
+        padding-block: 0.5lh;
+        border: 1px solid var(--pane-border);
+        transition: border-color 0.15s ease;
+    }
+
+    .about-table-pane:focus-within {
+        --pane-border: var(--accent, var(--foreground0));
+    }
+
+    .about-table-pane .sr-only {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    [data-about-table-pane='talks'] {
+        --pane-min: 54ch;
+        --pane-width: 106ch;
+    }
+
+    [data-about-table-pane='work'] {
+        --pane-leading: 7ch;
+    }
+
+    [data-about-table-pane='projects'] {
+        --pane-leading: 8ch;
+        --pane-min: 68ch;
+        --pane-width: 116ch;
+    }
+
+    @media (max-width: 80ch) {
+        .about-table-pane {
+            max-inline-size: min(100%, var(--structured-measure));
+            margin-inline-end: 0;
+        }
+    }
+
+    .about-table-pane [hidden],
+    .about-table-pane[hidden] {
+        display: none;
+    }
+
+    /* Title and position labels sit ON the frame, lazygit/btop style:
+       ┌─ Talks (47) ──────── [/ filter] ─┐ … └──────────── 12/47 ─┘
+       The pane border is the line; each label is a chip filled with the
+       page background so it interrupts the line. */
+    .about-pane-head,
+    .about-pane-foot {
+        position: absolute;
+        inset-inline: 1ch;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 1ch;
+        block-size: 1lh;
+        pointer-events: none;
+    }
+
+    .about-pane-head {
+        inset-block-start: 0;
+        translate: 0 -50%;
+    }
+
+    .about-pane-foot {
+        inset-block-end: 0;
+        translate: 0 50%;
+        justify-content: flex-end;
+    }
+
+    .about-pane-head > *,
+    .about-pane-foot > * {
+        pointer-events: auto;
+        padding-inline: 0.5ch;
+        background: var(--background0);
+        white-space: nowrap;
+    }
+
+    .about-pane-head > .about-pane-button {
+        margin-inline-start: auto;
+    }
+
+    .about-pane-title {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .about-pane-title::before {
+        content: '─ ';
+        color: var(--pane-border);
+    }
+
+    .about-pane-title::after {
+        content: ' ─';
+        color: var(--pane-border);
+    }
+
+    .about-pane-title [data-pane-count],
+    .about-pane-foot [data-pane-scroll-hint] {
+        color: var(--foreground2);
+    }
+
+    .about-pane-foot [data-pane-position] {
+        font-variant-numeric: tabular-nums;
+        color: var(--foreground1);
+    }
+
+    .about-table-pane:focus-within [data-pane-position] {
+        color: var(--foreground0);
+        font-weight: bold;
+    }
+
+    .about-pane-filter {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.25lh 1ch;
+        min-block-size: 1.5lh;
+        padding: 0.25lh 1ch;
+        background: var(--background1);
+        border-block-end: 1px solid var(--pane-border);
+    }
+
+    .about-pane-links {
+        border-block-start: 1px solid var(--pane-border);
+    }
+
+    .about-pane-button {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        block-size: auto;
+        margin: 0;
+        padding: 0.125lh 0.5ch;
+        color: inherit;
+        font: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+        cursor: pointer;
+    }
+
+    .about-pane-button:hover {
+        color: var(--background0);
+        background: var(--foreground0);
+    }
+
+    .about-pane-filter input {
+        flex: 1 1 18ch;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        padding: 0.125lh 0.5ch;
+        background: var(--background0);
+        color: var(--foreground0);
+        border: 1px solid var(--foreground2);
+        font: inherit;
+    }
+
+    .about-pane-empty,
+    .about-pane-links {
+        margin: 0;
+        padding: 0.25lh 1ch;
+        overflow-wrap: anywhere;
+    }
+
+    .about-pane-links {
+        padding-inline-start: 4ch;
+    }
+
+    .about-pane-scroll {
+        margin: 0;
+        max-inline-size: none;
+        max-block-size: 20lh;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        scrollbar-color: var(--foreground2) var(--background1);
+        /* Account for the sticky header and leading column when the browser
+           scrolls a focused link or sort button into view. */
+        scroll-padding-block-start: var(--pane-column-head, 2lh);
+        scroll-padding-inline-start: var(--pane-leading);
+    }
+
+    /* A sized WebKit scrollbar is native and remains visible in overlay
+       mode; Gecko uses scrollbar-color and the platform's visibility setting. */
+    @supports selector(::-webkit-scrollbar) {
+        .about-pane-scroll {
+            scrollbar-color: auto;
+        }
+        .about-pane-scroll::-webkit-scrollbar {
+            width: 1ch;
+            height: 0.5lh;
+        }
+        .about-pane-scroll::-webkit-scrollbar-track,
+        .about-pane-scroll::-webkit-scrollbar-corner {
+            background: var(--background1);
+        }
+        .about-pane-scroll::-webkit-scrollbar-thumb {
+            background: var(--foreground2);
+        }
+        .about-pane-scroll:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+            background: var(--foreground1);
+        }
+    }
+
+    .about-pane-scroll:focus-visible,
+    .about-table-pane :is(a, button, input, summary):focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+    }
+
+    /* Scrollable on narrow screens rather than squashing dates or changing table roles. */
+    .about-pane-scroll > table {
+        table-layout: fixed;
+        inline-size: 100%;
+        min-inline-size: var(--pane-min);
+        max-inline-size: none;
+        /* Keep the header's separators attached to the sticky cells. */
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .about-pane-scroll thead th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 3;
+        white-space: nowrap;
+    }
+
+    .about-pane-scroll thead th:first-child {
+        z-index: 4;
+        inline-size: var(--pane-leading);
+    }
+
+    .about-pane-scroll :is(th, td):first-child,
+    [data-about-table-pane='projects'] :is(th, td):nth-child(2) {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-about-table-pane='talks'] thead th:nth-child(3) {
+        inline-size: 28%;
+    }
+
+    [data-about-table-pane='projects'] thead th:nth-child(2) {
+        inline-size: 13ch;
+    }
+
+    [data-about-table-pane='projects'] thead th:nth-child(3) {
+        inline-size: 30%;
+    }
+
+    [data-about-table-pane='projects'] thead th:nth-child(5) {
+        inline-size: 14ch;
+    }
+
+    .about-pane-scroll tbody tr > td:not(:first-child) {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* Reveal in place on keyboard focus. Unlike a tooltip, the full text and
+       every inline link stay in the original cell, including on narrow screens. */
+    .about-pane-scroll
+        tbody
+        tr:is(:focus-visible, :has(:focus-visible), :has(details[open]))
+        > td:not(:first-child) {
+        overflow: visible;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .about-pane-scroll .col-desc {
+        color: var(--foreground2);
+    }
+
+    /* Reverse the sticky cells and links too. Preserve the normal header,
+       zebra and transition styles from the shared tables. */
+    .about-pane-scroll
+        tbody
+        tr:is(:hover, :focus-within, [data-pane-cursor])
+        > td {
+        background-color: var(--foreground0);
+        color: var(--background0);
+        box-shadow: none;
+    }
+
+    .about-pane-scroll
+        tbody
+        tr:is(:hover, :focus-within, [data-pane-cursor])
+        :is(
+            a:not(.footnote-popover-content a),
+            .repo-kind,
+            .repo-branch,
+            .col-desc
+        ) {
+        color: var(--background0);
+    }
+
+    .about-pane-scroll tr:focus-visible > td {
+        box-shadow: inset 0 -2px var(--background0);
+    }
+
+    @media (forced-colors: active) {
+        .about-pane-scroll
+            tbody
+            tr:is(:hover, :focus-within, [data-pane-cursor])
+            > td {
+            forced-color-adjust: none;
+            background-color: Highlight;
+            color: HighlightText;
+        }
+        .about-pane-scroll
+            tbody
+            tr:is(:hover, :focus-within, [data-pane-cursor])
+            :is(
+                a:not(.footnote-popover-content a),
+                .repo-kind,
+                .repo-branch,
+                .col-desc
+            ) {
+            color: HighlightText;
+        }
+    }
+</style>

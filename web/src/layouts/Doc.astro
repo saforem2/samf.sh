@@ -1030,6 +1030,7 @@ const articleSchema =
             Array.from(container.children).forEach((child) => {
                 if (!(child instanceof HTMLElement)) return
                 if (child.tagName === 'SUMMARY') return
+                if (child.matches('[data-about-table-pane]')) return
                 if (isFocusableElement(child)) return
                 if (isListContainer(child)) return
                 if (isHeadingCollapse(child)) {
@@ -3405,6 +3406,8 @@ const articleSchema =
 </style>
 
 <script>
+    import '@/utils/about-table-pane'
+
     /* Wire click-to-zoom on every <img> inside #main-content (except the
        opt-out list mirrored from the CSS above). */
     function setupImageZoom() {
