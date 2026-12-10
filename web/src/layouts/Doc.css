@@ -911,6 +911,14 @@ h6::before {
     color: inherit;
 }
 
+/* Codicons vary in advance width in the proportional Symbols Nerd Font;
+   a fixed 2-cell box keeps the label after each one on the same column. */
+.toc-text > .doc-heading-icon {
+    display: inline-block;
+    inline-size: 2ch;
+    white-space: nowrap;
+}
+
 /* Post-title emoji get a fixed 2-cell box (min, so a wide glyph never
    overlaps the following space) so titles stay on the character grid. */
 #posts-table .post-title-emoji {
@@ -930,15 +938,15 @@ h6::before {
 /* Square only structural edges (callout title row, section folds). Link
    chips keep their rounded pastel look. */
 #main-content details.callout > summary,
-#main-content[data-about] .heading-collapse > summary {
+#main-content .heading-collapse > summary {
     border-radius: 0;
 }
 
-#main-content[data-about] .terminal-fold > summary {
+#main-content .terminal-fold > summary {
     font-style: normal;
 }
 
-#main-content[data-about] .terminal-fold > summary::before {
+#main-content .terminal-fold > summary::before {
     content: '▸' / '' !important;
     order: 0;
     margin-inline: 0 1ch;
@@ -946,21 +954,54 @@ h6::before {
     color: var(--callout-color, var(--foreground2));
 }
 
-#main-content[data-about] .terminal-fold[open] > summary::before {
+#main-content .terminal-fold[open] > summary::before {
     content: '▾' / '' !important;
 }
 
-#main-content[data-about] .terminal-fold > summary::after {
+#main-content .terminal-fold > summary::after {
     content: none;
 }
 
-#main-content[data-about] .terminal-fold > summary > .counted-fold-heading {
+#main-content .terminal-fold > summary > .counted-fold-heading {
     display: flex;
     align-items: baseline;
     flex: 1;
     flex-wrap: wrap;
     min-inline-size: 0;
     column-gap: 1ch;
+}
+
+/* Callouts fold the same way as headings: ▸/▾ on the left, title, then
+   the same fading dot leader, instead of a +/x pinned to the right. */
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)
+    > summary::before {
+    content: '▸' / '';
+    order: -1;
+    margin-inline: 0;
+    padding: 0;
+    color: var(--callout-color, var(--foreground2));
+    font-weight: var(--font-weight-normal);
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)[open]
+    > summary::before {
+    content: '▾' / '';
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)
+    > summary::after {
+    content: '';
+    position: static !important;
+    inset: auto !important;
+    flex: 1 0 1ch;
+    block-size: 1lh;
+    align-self: center;
+    background: radial-gradient(circle, var(--foreground2) 1px, transparent 1px)
+        left center / 1ch 100%;
+    mask-image: linear-gradient(to right, #000, transparent);
 }
 
 .fold-fill {

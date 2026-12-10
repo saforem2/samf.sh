@@ -2497,7 +2497,6 @@ const articleSchema =
 <script>
     const mainContent = document.getElementById('main-content')
     if (mainContent) {
-        const isAbout = mainContent.hasAttribute('data-about')
         // Process each heading level top-down (h2 first, then h3, etc.)
         // so parent sections are established before children are wrapped
         for (let level = 2; level <= 6; level++) {
@@ -2551,8 +2550,7 @@ const articleSchema =
                     /\b(19|20)\d{2}\s*$/.test(headingText) ||
                     collapseExact.has(headingBare)
                 details.open = !collapseByDefault
-                if (isAbout && collapseByDefault)
-                    details.classList.add('terminal-fold')
+                if (collapseByDefault) details.classList.add('terminal-fold')
                 details.dataset.headingLevel = String(level)
                 const summary = document.createElement('summary')
                 parent.insertBefore(details, heading)
@@ -2584,30 +2582,50 @@ const articleSchema =
                 }
             }
         }
-        const byYear = isAbout ? document.getElementById('by-year') : null
-        const fold = byYear?.closest('details.terminal-fold')
-        if (byYear && fold) {
-            // Count the talk entries actually in this fold, not the broader
-            // talks table, year headings, or the lines they happen to wrap to.
-            const total = fold.querySelectorAll(
-                ':scope > .heading-collapse[data-heading-level="4"] > .callout[data-callout="tip"]',
-            ).length
+        // Every fold that starts closed reads as one vim-style fold line:
+        // `▸ ### Title ········ +N talks`. Under "By Year" each talk entry
+        // is a callout, so the count is the callouts inside the fold.
+        for (const fold of mainContent.querySelectorAll<HTMLDetailsElement>(
+            'details.terminal-fold',
+        )) {
+            const heading = fold.querySelector<HTMLElement>(
+                ':scope > summary > :is(h2, h3, h4, h5, h6)',
+            )
+            if (!heading || heading.querySelector('.fold-fill')) continue
+            const total = fold.querySelectorAll('.callout').length
+            const inTalks =
+                heading.id === 'by-year' ||
+                !!fold.parentElement
+                    ?.closest('details')
+                    ?.querySelector(':scope > summary > #by-year')
+            const noun = total === 1 ? 'talk' : 'talks'
+            const plain = heading.cloneNode(true) as HTMLElement
+            for (const el of plain.querySelectorAll(
+                '.heading-anchor, .doc-heading-icon',
+            ))
+                el.remove()
+            const name = plain.textContent?.trim() ?? ''
             const label = document.createElement('span')
             label.className = 'fold-label'
-            label.append(...byYear.childNodes)
+            label.append(...heading.childNodes)
             const fill = document.createElement('span')
             fill.className = 'fold-fill'
             fill.setAttribute('aria-hidden', 'true')
-            const count = document.createElement('span')
-            count.className = 'fold-count'
-            count.textContent = `+${total} ${total === 1 ? 'talk' : 'talks'}`
-            byYear.setAttribute('aria-label', 'By Year')
-            byYear.classList.add('counted-fold-heading')
-            byYear.append(label, fill, count)
-            byYear.parentElement?.setAttribute(
-                'aria-label',
-                `By Year, ${total} ${total === 1 ? 'talk' : 'talks'}`,
-            )
+            heading.classList.add('counted-fold-heading')
+            heading.setAttribute('aria-label', name)
+            heading.append(label, fill)
+            // Only talk folds get a count: elsewhere a callout tally says
+            // little about how much is tucked away (a list, a table, prose).
+            if (inTalks && total > 0) {
+                const count = document.createElement('span')
+                count.className = 'fold-count'
+                count.textContent = `+${total} ${noun}`
+                heading.append(count)
+                heading.parentElement?.setAttribute(
+                    'aria-label',
+                    `${name}, ${total} ${noun}`,
+                )
+            }
         }
         // Signal vim navigation to re-apply tabindex to restructured content
         window.dispatchEvent(new Event('headings-collapsed'))
