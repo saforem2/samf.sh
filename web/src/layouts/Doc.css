@@ -64,7 +64,7 @@
     display: inline-flex;
     align-items: center;
     height: 1lh;
-    padding: 0 1ch;
+    padding: 0 0.75ch;
     border: 0;
     background: none;
     color: var(--foreground2);
@@ -83,10 +83,12 @@
     outline-offset: -1px;
 }
 
+/* Flat key glyph, lazygit/vim-footer style (`:cmd /search ?help`). Reset the
+   site-wide <kbd> box (border, fill, padding), which is taller than the bar. */
 #doc-footer .vsl-hints kbd {
-    margin-inline-end: 0.5ch;
+    all: unset;
+    margin-inline-end: 0.25ch;
     color: var(--url, var(--blue));
-    font: inherit;
     font-weight: 600;
 }
 
