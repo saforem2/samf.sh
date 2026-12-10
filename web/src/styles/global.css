@@ -1229,7 +1229,8 @@
     details[is-~='accordion'].callout:not(.callout-inline):has(
             .slide-deck-placeholder
         ) {
-        max-width: none !important;
+        /* Wider than prose, but no wider than tables and figures. */
+        max-width: var(--structured-measure) !important;
     }
     /* Kept OUTSIDE the .callout nesting block — Lightning CSS's nesting
        parser silently dropped the parent compound selector when this
