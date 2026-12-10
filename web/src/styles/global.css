@@ -1253,22 +1253,22 @@
     details[is-~='accordion'] {
         &[variant-='directory'] {
             > summary::before {
-                content: '>  ';
+                content: '>  ';
             }
 
             &[open] > summary::before {
-                content: 'v  ';
+                content: 'v  ';
             }
         }
     }
     details[is-~='accordion'] {
         &[variant-='sidebar-year'] {
             > summary::before {
-                content: '>  ';
+                content: '>  ';
             }
 
             &[open] > summary::before {
-                content: 'v  ';
+                content: 'v  ';
             }
         }
 
@@ -2244,7 +2244,7 @@ pre.astro-code[data-language='shell'],
 pre.astro-code[data-language='zsh'],
 pre.astro-code[data-language='console'] {
     --lang-badge: var(--material-green);
-    --lang-icon: '\f489';
+    --lang-icon: '\ea85';
 }
 pre.astro-code[data-language='js'],
 pre.astro-code[data-language='javascript'],
@@ -2286,7 +2286,7 @@ pre.astro-code[data-language='markdown'],
 pre.astro-code[data-language='md'],
 pre.astro-code[data-language='mdx'] {
     --lang-badge: var(--material-blue-grey);
-    --lang-icon: '\f15b';
+    --lang-icon: '\ea7b';
 }
 pre.astro-code[data-language='diff'],
 pre.astro-code[data-language='patch'] {
@@ -3137,28 +3137,16 @@ html[data-webtui-theme='catppuccin-latte'] {
     .table-scroll-hint {
         display: none;
     }
-    .table-scroll-wrapper.has-horizontal-overflow:not([data-scroll-end='true'])
-        .table-scroll-hint {
+    .table-scroll-wrapper.has-horizontal-overflow + .table-scroll-hint {
         display: block;
-        position: absolute;
-        inset-block-end: 0.5lh;
-        inset-inline-end: 1ch;
-        z-index: 5;
-        width: max-content;
-        padding: 0.15lh 0.75ch;
+        max-width: var(--structured-measure);
+        margin-block-start: -1lh;
         color: var(--foreground1);
-        background: var(--background1);
-        border: 0.125ch solid var(--foreground3);
-        font-size: 0.8em;
-        line-height: 1.2;
-        pointer-events: none;
-        opacity: 0.9;
+        text-align: end;
+        white-space: nowrap;
     }
-    .table-scroll-wrapper.has-horizontal-overflow:not(
-            [data-scroll-end='true']
-        ):hover
-        .table-scroll-hint {
-        display: none;
+    .table-scroll-hint > span {
+        background: var(--background1);
     }
     .table-scroll-wrapper > table {
         margin: 0;
@@ -3492,6 +3480,23 @@ html[data-webtui-theme='catppuccin-latte'] {
     #main-content a[data-footnote-backref] {
         background-color: transparent;
         padding: 0;
+    }
+
+    /* Restyle only generated note references, not ordinary superscripts. */
+    #main-content sup:has(> a[data-footnote-ref]) {
+        font-size: inherit;
+        line-height: inherit;
+        vertical-align: baseline;
+    }
+    #main-content a[data-footnote-ref] {
+        color: var(--foreground1);
+        white-space: nowrap;
+    }
+    #main-content a[data-footnote-ref]::before {
+        content: '[' / '';
+    }
+    #main-content a[data-footnote-ref]::after {
+        content: ']' / '';
     }
 
     /* CSL bibliography (#refs) — hanging indent so each entry's continuation

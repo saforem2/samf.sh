@@ -15,7 +15,7 @@ const { title, url } = Astro.props as Props
         data-action="copy"
         data-url={url}
         title="Copy link"
-        aria-label="Copy link">&#xf0c5;</button
+        aria-label="Copy link">&#xebcc;</button
     >
     <a
         class="share-btn share-btn-twitter"
@@ -25,7 +25,7 @@ const { title, url } = Astro.props as Props
         target="_blank"
         rel="noopener noreferrer"
         title="Share on Twitter/X"
-        aria-label="Share on Twitter/X">&#xf099;</a
+        aria-label="Share on Twitter/X">&#xeb72;</a
     >
     <a
         class="share-btn share-btn-bluesky"
@@ -173,10 +173,10 @@ const { title, url } = Astro.props as Props
             const originalTitle = btn.getAttribute('title')
             try {
                 await navigator.clipboard.writeText(url)
-                btn.textContent = '\uf00c'
+                btn.textContent = '\ueab2'
                 btn.setAttribute('title', 'Copied!')
             } catch {
-                btn.textContent = '\uf00d'
+                btn.textContent = '\uea76'
                 btn.setAttribute('title', 'Copy failed')
             }
             setTimeout(() => {

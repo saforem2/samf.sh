@@ -1,6 +1,6 @@
 /* Self-hosted, subset Symbols Nerd Font. ~84KB vs 950KB upstream.
  *
- * 576 glyphs: every codepoint the site references, plus +/-8 either side.
+ * 797 glyphs: every codepoint the site references, plus +/-8 either side.
  * Nerd Font groups related icons adjacently, so that neighbourhood covers
  * swapping an icon for a nearby variant without regenerating. Keeping
  * whole upstream BLOCKS instead measured 171KB, a lot to pay for icons
@@ -28,8 +28,18 @@
  *      Do not skip this.
  *   4. Bump ?v= below to a fresh hash of the file.
  *
- * U+EFC9, U+F61F and U+F698 are referenced but absent from upstream
- * Symbols Nerd Font entirely, so they are tofu regardless.
+ * Adding a few glyphs: subset the Nerd Fonts 3.4.0 SymbolsNerdFont to
+ * ONLY the new codepoints and fontTools.merge it onto the current file,
+ * rather than re-subsetting everything. That keeps every existing glyph
+ * byte-identical (U+E709, U+F019, U+F024 differ from the 3.4.0 release).
+ * The site's nf-cod-* icons were added this way.
+ *
+ * Icon family: generic UI icons use nf-cod-* (codicons) only. Brand and
+ * language logos with no codicon (Bluesky, LinkedIn, Spotify, Last.fm,
+ * Vim, language icons on code blocks) keep their original family.
+ *
+ * U+F61F and U+F698 are referenced but absent from upstream Symbols Nerd
+ * Font entirely, so they are tofu regardless.
  *
  * NO local() src on purpose. This is a *curated subset* whose glyph
  * coverage (incl. the high Material-Design F0xxx range used by the
@@ -45,7 +55,7 @@
  */
 @font-face {
     font-family: 'Symbols Nerd Font';
-    src: url('/fonts/nerd/SymbolsNerdFont-Regular.woff2?v=517e5242') format('woff2');
+    src: url('/fonts/nerd/SymbolsNerdFont-Regular.woff2?v=53c1538f') format('woff2');
     font-display: swap;
     font-style: normal;
     font-weight: 400;
