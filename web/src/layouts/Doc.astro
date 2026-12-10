@@ -41,6 +41,7 @@ type DocHeading = {
     depth: number
     text: string
     slug: string
+    icon?: string
 }
 
 type TocLine = DocHeading & {
@@ -57,6 +58,16 @@ const { frontmatter, headings } = Astro.props as {
     headings: DocHeading[]
 }
 
+// Normalize a trailing slash before the startsWith checks so the
+// bare collection-index path ('/posts', '/talks') matches the same
+// branch as nested entries ('/posts/foo/'). Production normalizes
+// to '/posts/' via Netlify; Astro dev sometimes serves '/posts'
+// unredirected, which previously fell through and hid the
+// Related-posts block. Hoisted above the TOC so /about can be detected.
+const currentPath = Astro.url.pathname.endsWith('/')
+    ? Astro.url.pathname
+    : `${Astro.url.pathname}/`
+const isAbout = currentPath === '/about/'
 const sortedPages = makeSidebarOrderedPages()
 const pageIndex = sortedPages.findIndex((page) =>
     compareUrlPaths(page.id, Astro.url.pathname),
@@ -69,7 +80,20 @@ const prevDoc = pageIndex === 0 ? undefined : sortedPages.at(pageIndex - 1)
 
 const allTocHeadings: DocHeading[] = [
     { depth: 1, text: frontmatter.title, slug: 'toc-page-title' },
-    ...headings.filter((heading) => heading.depth >= 2),
+    ...headings
+        .filter((heading) => heading.depth >= 2)
+        .map((heading) => {
+            // MDX collects the aria-hidden Nerd Font span as part of its text.
+            // Separate it for the TOC without re-slugging the heading.
+            const icon = isAbout && heading.text.match(/^\p{Co}(?=\s)/u)?.[0]
+            return icon
+                ? {
+                      ...heading,
+                      text: heading.text.slice(icon.length).trimStart(),
+                      icon,
+                  }
+                : heading
+        }),
 ]
 
 // Mirror the runtime collapse-by-default predicate (see the collapsible-
@@ -150,15 +174,6 @@ const rawBody = await Astro.slots.render('default')
 const readingTime = getReadingTime(rawBody.replace(/<[^>]*>/g, ''))
 
 // Find related posts (same parent directory).
-// Normalize a trailing slash before the startsWith checks so the
-// bare collection-index path ('/posts', '/talks') matches the same
-// branch as nested entries ('/posts/foo/'). Production normalizes
-// to '/posts/' via Netlify; Astro dev sometimes serves '/posts'
-// unredirected, which previously fell through and hid the
-// Related-posts block.
-const currentPath = Astro.url.pathname.endsWith('/')
-    ? Astro.url.pathname
-    : `${Astro.url.pathname}/`
 const isPost = currentPath.startsWith('/posts/')
 // Comments (giscus) are scoped to individual dated posts: talks and the
 // webtui docs aren't discussion surfaces, utility pages (about/now/projects/…)
@@ -168,7 +183,6 @@ const isPost = currentPath.startsWith('/posts/')
 const frontmatterDraft = Boolean(frontmatter.draft)
 const isCommentable = isPost && !frontmatterDraft && !!frontmatter.date
 const isTalk = currentPath.startsWith('/talks/')
-const isAbout = currentPath === '/about/'
 // Action buttons (reader / github source / raw / copy / share) appear on
 // every Doc-layout page EXCEPT the /about/ landing page (slide decks use a
 // different layout and never reach here). Share buttons in particular only
@@ -497,7 +511,10 @@ const articleSchema =
                              programmatically focusable (a bare <main> is not,
                              which Lighthouse flags as "no skip link target")
                              without adding it to the Tab order. -->
-                        <main id="main-content" tabindex="-1">
+                        <main
+                            id="main-content"
+                            tabindex="-1"
+                            data-about={isAbout ? '' : undefined}>
                             <span
                                 id="toc-page-title"
                                 aria-hidden="true"
@@ -1599,13 +1616,15 @@ const articleSchema =
             if (!slug) return
 
             const level = parseInt(heading.tagName[1], 10)
+            const headingText = heading.textContent ?? ''
+            const title = heading.querySelector(':scope > .doc-heading-icon')
+                ? headingText.replace(/^\p{Co}\s*/u, '')
+                : headingText
+            if (title !== headingText) heading.setAttribute('aria-label', title)
             const anchor = document.createElement('a')
             anchor.className = 'heading-anchor'
             anchor.href = `#${slug}`
-            anchor.setAttribute(
-                'aria-label',
-                `Link to section ${heading.textContent ?? ''}`,
-            )
+            anchor.setAttribute('aria-label', `Link to section ${title}`)
             anchor.textContent = '#'.repeat(level)
             anchor.style.marginInlineEnd = '1ch'
             heading.prepend(anchor)
@@ -1774,15 +1793,24 @@ const articleSchema =
 
                     if (headingHasScrolledPast && target) {
                         const level = parseInt(target.tagName[1])
-                        const prefix = '#'.repeat(level)
-                        const colorVar = `var(--h${level})`
+                        const marker = document.createElement('span')
+                        marker.className = 'heading-anchor'
+                        marker.style.color = `var(--h${level})`
+                        marker.style.marginInlineEnd = '1ch'
+                        marker.textContent = '#'.repeat(level)
                         const clone = target.cloneNode(true) as HTMLElement
                         clone.querySelector('.heading-anchor')?.remove()
+                        const icon = clone.querySelector('.doc-heading-icon')
+                        icon?.remove()
+                        clone.querySelector('.fold-fill')?.remove()
+                        clone.querySelector('.fold-count')?.remove()
                         const text = clone.textContent?.trim() ?? ''
                         if (text) {
                             titleEl.style.setProperty('--h1-prefix', 'none')
-                            titleEl.style.color = colorVar
-                            titleEl.innerHTML = `<span class="heading-anchor" style="color: ${colorVar}; margin-inline-end: 1ch;">${prefix}</span>${text}`
+                            titleEl.style.color = marker.style.color
+                            titleEl.replaceChildren(marker)
+                            if (icon) titleEl.append(icon, ' ')
+                            titleEl.append(text)
                         }
                     } else {
                         titleEl.style.removeProperty('--h1-prefix')
@@ -2469,6 +2497,7 @@ const articleSchema =
 <script>
     const mainContent = document.getElementById('main-content')
     if (mainContent) {
+        const isAbout = mainContent.hasAttribute('data-about')
         // Process each heading level top-down (h2 first, then h3, etc.)
         // so parent sections are established before children are wrapped
         for (let level = 2; level <= 6; level++) {
@@ -2500,7 +2529,7 @@ const articleSchema =
                 // the exact-label match.
                 const headingClone = heading.cloneNode(true) as HTMLElement
                 for (const a of headingClone.querySelectorAll(
-                    '.heading-anchor',
+                    '.heading-anchor, .doc-heading-icon',
                 )) {
                     a.remove()
                 }
@@ -2522,12 +2551,13 @@ const articleSchema =
                     /\b(19|20)\d{2}\s*$/.test(headingText) ||
                     collapseExact.has(headingBare)
                 details.open = !collapseByDefault
+                if (isAbout && collapseByDefault)
+                    details.classList.add('terminal-fold')
                 details.dataset.headingLevel = String(level)
                 const summary = document.createElement('summary')
-                summary.appendChild(heading.cloneNode(true))
-                details.appendChild(summary)
                 parent.insertBefore(details, heading)
-                heading.remove()
+                summary.appendChild(heading)
+                details.appendChild(summary)
                 // Collect siblings until next heading of same or higher level,
                 // or a container that holds such a heading
                 const headingSelector = Array.from(
@@ -2553,6 +2583,31 @@ const articleSchema =
                     details.appendChild(sibling)
                 }
             }
+        }
+        const byYear = isAbout ? document.getElementById('by-year') : null
+        const fold = byYear?.closest('details.terminal-fold')
+        if (byYear && fold) {
+            // Count the talk entries actually in this fold, not the broader
+            // talks table, year headings, or the lines they happen to wrap to.
+            const total = fold.querySelectorAll(
+                ':scope > .heading-collapse[data-heading-level="4"] > .callout[data-callout="tip"]',
+            ).length
+            const label = document.createElement('span')
+            label.className = 'fold-label'
+            label.append(...byYear.childNodes)
+            const fill = document.createElement('span')
+            fill.className = 'fold-fill'
+            fill.setAttribute('aria-hidden', 'true')
+            const count = document.createElement('span')
+            count.className = 'fold-count'
+            count.textContent = `+${total} ${total === 1 ? 'talk' : 'talks'}`
+            byYear.setAttribute('aria-label', 'By Year')
+            byYear.classList.add('counted-fold-heading')
+            byYear.append(label, fill, count)
+            byYear.parentElement?.setAttribute(
+                'aria-label',
+                `By Year, ${total} ${total === 1 ? 'talk' : 'talks'}`,
+            )
         }
         // Signal vim navigation to re-apply tabindex to restructured content
         window.dispatchEvent(new Event('headings-collapsed'))
@@ -2889,14 +2944,9 @@ const articleSchema =
         vertical-align: baseline;
 
         > summary {
-            /* inline-block instead of inline so the summary's box
-               (and its padding) is part of the pointer hit area.
-               Plain inline made the trigger exactly the visible
-               1-char superscript — easy for a mouse to miss in
-               practice. 0.5ch padding widens the target on both
-               sides without visually shifting surrounding text. */
+            /* inline-block so the whole box is the pointer target; the
+               [1] brackets now give it 3 cells, so no extra padding. */
             display: inline-block;
-            padding: 0 0.5ch;
             cursor: help;
             list-style: none;
             border: none !important;
@@ -2912,6 +2962,11 @@ const articleSchema =
             /* Disable the full-screen backdrop from popover.css */
             &::before {
                 display: none !important;
+            }
+
+            &:focus-visible,
+            &:has([data-footnote-ref]:focus-visible) {
+                outline: 1px solid var(--focus-marker, var(--url));
             }
         }
     }
@@ -3537,37 +3592,46 @@ const articleSchema =
             const scrollHint = document.createElement('span')
             scrollHint.className = 'table-scroll-hint'
             scrollHint.setAttribute('aria-hidden', 'true')
-            scrollHint.textContent = '↔ scroll'
-            table.parentNode?.insertBefore(wrap, table)
-            wrap.appendChild(table)
-            wrap.appendChild(scrollHint)
+            const indicator = document.createElement('span')
+            indicator.textContent = '[ ←→ ]'
+            scrollHint.append(indicator)
+            table.before(wrap, scrollHint)
+            wrap.append(table)
+
+            const heading = wrap
+                .closest('.heading-collapse')
+                ?.querySelector<HTMLElement>(':scope > summary > [id]')
 
             const updateScrollState = () => {
                 const overflows = wrap.scrollWidth > wrap.clientWidth + 1
                 wrap.classList.toggle('has-horizontal-overflow', overflows)
                 if (overflows) {
                     wrap.setAttribute('role', 'region')
-                    wrap.setAttribute('tabindex', '0')
+                    wrap.tabIndex = 0
+                    if (heading?.id) {
+                        wrap.setAttribute('aria-labelledby', heading.id)
+                    } else {
+                        wrap.setAttribute(
+                            'aria-label',
+                            table.caption?.textContent?.trim() ||
+                                'Horizontally scrollable table',
+                        )
+                    }
                     wrap.setAttribute(
-                        'aria-label',
-                        'Horizontally scrollable table',
-                    )
-                    wrap.dataset.scrollEnd = String(
-                        wrap.scrollLeft + wrap.clientWidth >=
-                            wrap.scrollWidth - 1,
+                        'aria-description',
+                        'Use the Left and Right arrow keys to scroll horizontally.',
                     )
                 } else {
                     wrap.removeAttribute('role')
                     wrap.removeAttribute('tabindex')
                     wrap.removeAttribute('aria-label')
-                    delete wrap.dataset.scrollEnd
+                    wrap.removeAttribute('aria-labelledby')
+                    wrap.removeAttribute('aria-description')
                 }
             }
-            wrap.addEventListener('scroll', updateScrollState, {
-                passive: true,
-            })
-            new ResizeObserver(updateScrollState).observe(wrap)
-            new ResizeObserver(updateScrollState).observe(table)
+            const observer = new ResizeObserver(updateScrollState)
+            observer.observe(wrap)
+            observer.observe(table)
             updateScrollState()
         }
     }

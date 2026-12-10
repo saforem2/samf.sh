@@ -888,7 +888,8 @@ h6::before {
             transform 180ms ease-out,
             color 100ms linear;
     }
-    &:hover > .heading-anchor {
+    &:hover > .heading-anchor,
+    &:hover > .fold-label > .heading-anchor {
         transform: rotate(-6deg);
     }
 }
@@ -903,6 +904,78 @@ h6::before {
    .heading-collapse <details> wrapper below. */
 #main-content .heading-collapse > summary > :is(h2, h3, h4, h5, h6) {
     margin-block: 0 !important;
+}
+
+.doc-heading-icon {
+    font-family: 'Symbols Nerd Font', monospace;
+    color: inherit;
+}
+
+/* Post-title emoji get a fixed 2-cell box (min, so a wide glyph never
+   overlaps the following space) so titles stay on the character grid. */
+#posts-table .post-title-emoji {
+    display: inline-block;
+    min-inline-size: 2ch;
+    text-align: center;
+}
+
+/* Doc callouts keep their theme tint and hover feedback; the hard margin
+   rule, rather than rounded card chrome, is the structural edge. */
+#main-content details.callout[is-~='accordion'] {
+    border-inline-start: 0.35ch solid var(--callout-color);
+    border-radius: 0;
+    padding-inline-start: 1ch;
+}
+
+/* Square only structural edges (callout title row, section folds). Link
+   chips keep their rounded pastel look. */
+#main-content details.callout > summary,
+#main-content[data-about] .heading-collapse > summary {
+    border-radius: 0;
+}
+
+#main-content[data-about] .terminal-fold > summary {
+    font-style: normal;
+}
+
+#main-content[data-about] .terminal-fold > summary::before {
+    content: '▸' / '' !important;
+    order: 0;
+    margin-inline: 0 1ch;
+    padding: 0;
+    color: var(--callout-color, var(--foreground2));
+}
+
+#main-content[data-about] .terminal-fold[open] > summary::before {
+    content: '▾' / '' !important;
+}
+
+#main-content[data-about] .terminal-fold > summary::after {
+    content: none;
+}
+
+#main-content[data-about] .terminal-fold > summary > .counted-fold-heading {
+    display: flex;
+    align-items: baseline;
+    flex: 1;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    column-gap: 1ch;
+}
+
+.fold-fill {
+    flex: 1 0 1ch;
+    block-size: 1lh;
+    align-self: center;
+    background: radial-gradient(circle, var(--foreground2) 1px, transparent 1px)
+        left center / 1ch 100%;
+    mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.fold-count {
+    color: var(--foreground1);
+    font-weight: var(--font-weight-normal);
+    white-space: nowrap;
 }
 
 /* Move the heading top/bottom margin onto the accordion wrapper so adjacent

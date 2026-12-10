@@ -17,6 +17,7 @@ type TocLine = {
     text: string
     slug: string
     treePrefix: string
+    icon?: string
 }
 const { tocLines = [] } = Astro.props as { tocLines?: TocLine[] }
 // Headings only — drop the depth-1 page-title entry (the active leaf itself
@@ -1245,7 +1246,16 @@ const ICON_GUESTBOOK = '\u{f15b}'
                             class:list={['toc-heading', `depth-${h.depth}`]}
                             data-heading-slug={h.slug}
                             data-depth={h.depth}>
-                            <span class="toc-text">{h.text}</span>
+                            <span class="toc-text">
+                                {h.icon && (
+                                    <span
+                                        class="doc-heading-icon"
+                                        aria-hidden="true">
+                                        {h.icon}{' '}
+                                    </span>
+                                )}
+                                {h.text}
+                            </span>
                         </a>
                     ))}
                 </div>
