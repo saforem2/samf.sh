@@ -911,6 +911,16 @@ h6::before {
     color: inherit;
 }
 
+/* Codicons keep their 16px-grid proportions, so wide icons (note,
+   megaphone) are only ~0.6-0.7em tall and sit low next to capitals. 1.15em
+   brings them up to cap height; line-height 1 keeps the line box. */
+#main-content .doc-heading-icon {
+    display: inline-block;
+    font-size: 1.15em;
+    line-height: 1;
+    vertical-align: -0.02em;
+}
+
 /* Codicons vary in advance width in the proportional Symbols Nerd Font;
    a fixed 2-cell box keeps the label after each one on the same column. */
 .toc-text > .doc-heading-icon {
