@@ -1,6 +1,6 @@
 /* Self-hosted, subset Symbols Nerd Font. ~84KB vs 950KB upstream.
  *
- * 785 glyphs: every codepoint the site references, plus +/-8 either side.
+ * 797 glyphs: every codepoint the site references, plus +/-8 either side.
  * Nerd Font groups related icons adjacently, so that neighbourhood covers
  * swapping an icon for a nearby variant without regenerating. Keeping
  * whole upstream BLOCKS instead measured 171KB, a lot to pay for icons
@@ -55,7 +55,7 @@
  */
 @font-face {
     font-family: 'Symbols Nerd Font';
-    src: url('/fonts/nerd/SymbolsNerdFont-Regular.woff2?v=759c52aa') format('woff2');
+    src: url('/fonts/nerd/SymbolsNerdFont-Regular.woff2?v=53c1538f') format('woff2');
     font-display: swap;
     font-style: normal;
     font-weight: 400;
