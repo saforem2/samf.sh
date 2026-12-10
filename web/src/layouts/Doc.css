@@ -1,22 +1,130 @@
+#doc-footer {
+    flex: none;
+    min-inline-size: 0;
+}
+
 #mobile-nav {
     display: none;
     gap: 1ch;
-    position: fixed;
-    bottom: 0;
-    /* Symmetric 0.5ch gutter on both sides so the bar isn't flush to the
-       screen edges. left/right (not width) define the box, so it can't
-       overflow the way width:100vw + margin-inline would. */
-    left: 0.5ch;
-    right: 0.5ch;
-    z-index: 100;
     padding: 0.5lh 1ch;
-    background-color: var(--background0, white);
-    border-top: 1px solid var(--foreground2, #ccc);
 
     button {
-        /* Equal width regardless of content / variant- attribute. */
         flex: 1 1 0;
         min-width: 0;
+    }
+}
+
+#doc-tabline {
+    display: flex;
+    flex: none;
+    /* One row like a vim tabline; overflow scrolls instead of wrapping. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: 2ch;
+    border-block-end: 1px solid var(--background3);
+    line-height: 1.3;
+}
+
+#doc-tabline a,
+#doc-commandline button {
+    flex: none;
+    padding: 0.2lh 1ch;
+    color: var(--foreground0);
+    background: var(--background0);
+    text-decoration: none;
+    transition:
+        color 100ms linear,
+        background-color 100ms linear;
+}
+
+#doc-tabline a:hover,
+#doc-commandline button:hover {
+    background: var(--focus-hover-bg, var(--background1));
+}
+
+#doc-tabline a[aria-current] {
+    background: var(--foreground0);
+    color: var(--background0);
+    font-weight: 600;
+}
+
+#doc-tabline a:focus-visible,
+#doc-tabline a[data-vim-focused='true'],
+#doc-commandline button:focus-visible {
+    outline: 1px solid var(--focus-fg, var(--accent));
+    outline-offset: -2px;
+}
+
+#doc-footer #doc-mode {
+    flex: none;
+    background: var(--foreground0);
+    color: var(--background0);
+    font-weight: 600;
+}
+
+#doc-footer #doc-mode[data-mode='command'] {
+    background: var(--accent, var(--magenta));
+    color: var(--background0);
+}
+
+#doc-footer #doc-mode[data-mode='search'] {
+    background: var(--url, var(--blue));
+    color: var(--background0);
+}
+
+#doc-footer .vsl-file {
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+}
+
+#doc-footer .vsl-heading:not([hidden]) {
+    display: flex;
+    gap: 1ch;
+    min-inline-size: 4ch;
+}
+
+#vsl-heading-link {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#doc-footer :is(.vsl-pos, .vsl-loc) {
+    flex: none;
+}
+
+#doc-commandline {
+    display: flex;
+    border-block-start: 1px solid var(--background3);
+    background: var(--background0);
+    font-size: 0.9em;
+    line-height: 1.3;
+}
+
+#doc-commandline button {
+    border: 0;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#doc-commandline button {
+    padding-inline: 1ch 2ch;
+    color: var(--foreground2);
+}
+
+#doc-commandline kbd {
+    margin-inline-end: 1ch;
+    color: var(--url, var(--blue));
+    font: inherit;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #doc-tabline a,
+    #doc-commandline button {
+        transition: none;
     }
 }
 
@@ -488,13 +596,8 @@
     gap: 0.5ch;
 }
 
-/* ── Statusline: flat lualine look ───────────────────────────────────────
-   The #vim-statusline / .vsl-* rules moved to src/styles/statusline.css so the
-   landing page can load JUST them (via Intro.astro) instead of all of Doc.css.
-   Doc pages get them via Doc.astro's <style is:global> block, which imports
-   statusline.css right before this file. The reader-mode / mobile
-   `#vim-statusline { display:none }` rules below (in the responsive + reader
-   blocks) stay here — they are doc-page-only. */
+/* Shared statusline styles are in styles/statusline.css. Doc-only chrome
+   (mode, heading, command row and responsive layout) stays here. */
 
 h1::before {
     content: '#';
@@ -567,22 +670,13 @@ h6::before {
 
 #sidebar-container {
     display: flex;
-    /* Default to auto (fit the tree's natural width) instead of a fixed 32ch;
-       the resizer sets an explicit px value on --sidebar-width when dragged.
-       min-width: 23ch — wide enough to contain the natural content (file tree
-       + nested TOC headings). The container is overflow:visible, so a
-       narrower floor lets the rows spill past the right edge and overlap the
-       article text, which reads as a stray dark vertical seam at the boundary.
-       Keeping the floor at/above content width prevents that collision. */
-    width: var(--sidebar-width, auto);
+    --sidebar-default-width: 26ch;
+    width: var(--sidebar-width, var(--sidebar-default-width));
     /* Cap at 90vw (not 100vw) so a wide drag / long tree row always leaves
        a viewport-edge gutter and can't push the article fully offscreen. */
     max-width: 90vw;
     min-width: 23ch;
-    flex: 0 0 var(--sidebar-width, auto);
-    /* No extra left inset: #doc-columns already sits ~2ch in from the
-       viewport edge (outer wrapper gutter), so the file tree lines up with
-       the page's natural left margin without an additional 1ch here. */
+    flex: 0 0 var(--sidebar-width, var(--sidebar-default-width));
 }
 
 #sidebar-container.collapsed {
@@ -697,25 +791,6 @@ h6::before {
     border-right-color: var(--accent);
 }
 
-/* Reading-position marker on the divider: a short accent tick that rides the
-   dashed line as you scroll the article, so the eye can park on the rule and
-   see how far through the document it is. The scroll handler in Doc.astro
-   sets --scroll-progress (0..1) on #sidebar-resizer from the same source as
-   the top #scroll-progress bar. It lives on the resizer, whose height is the
-   full column, so the travel is the full line. Sits centred on the 2px dashed
-   line (resizer border); display:none on the resizer (stacked mobile / reader
-   view) hides it too. */
-#sidebar-resizer::after {
-    content: '';
-    position: absolute;
-    top: calc(var(--scroll-progress, 0) * (100% - 1lh));
-    right: -0.25ch;
-    width: 0.5ch;
-    height: 1lh;
-    border-radius: 0;
-    background: var(--accent);
-    pointer-events: none;
-}
 #toc-container {
     display: flex;
     width: var(--toc-width, 34ch);
@@ -1601,20 +1676,11 @@ article {
 /* Removed auto-collapse at medium widths (80-120ch) — sidebars now show
    their content unless explicitly collapsed via the toggle button */
 
-/* Intermediate widths (just above the mobile stack, up to comfortable
-   desktop): tighten the sidebar floor from 25ch to 23ch so the article
-   isn't squeezed, while still fitting most post-title label chars. The
-   tree's post-title rows (.tree-label) truncate cleanly with ellipsis, so
-   a narrower floor just shows fewer label chars — no overflow into the
-   article. Above ~110ch there's room for the roomy 25ch default again.
-   Only applies when NOT collapsed and only to the width *fallback*: if the
-   user dragged the resizer, --sidebar-width is set and their choice still
-   wins (down to the 23ch min-width floor). */
+/* Preserve room for the article just above the stack breakpoint. The drag
+   value still takes precedence over either default. */
 @media (min-width: 80ch) and (max-width: 110ch) {
     #sidebar-container:not(.collapsed) {
-        min-width: 23ch;
-        width: var(--sidebar-width, 23ch);
-        flex-basis: var(--sidebar-width, 23ch);
+        --sidebar-default-width: 23ch;
     }
 }
 
@@ -1646,8 +1712,20 @@ article {
         width: 100%;
     }
 
-    #sidebar-container.collapsed #category-container {
+    #sidebar-container #category-container {
         display: block;
+        margin-block-end: 6lh;
+    }
+
+    #sidebar-container #category-list {
+        position: static;
+        overflow: visible;
+    }
+
+    #sidebar-container.collapsed #sidebar-actions {
+        position: relative;
+        flex-direction: row;
+        gap: 0;
     }
 
     #sidebar-toggle {
@@ -1662,20 +1740,28 @@ article {
         display: flex;
     }
 
-    /* The fixed #mobile-nav at bottom: 0 overlays the last ~2lh of
-       the scroll area. Body is the scroll container on mobile but
-       its padding-bottom doesn't extend scrollHeight (well-known
-       browser quirk on body as scroll root) — so use margin-bottom
-       on the *last article child* instead. Margin extends scrollable
-       height; padding on body doesn't. 5lh = ~85px, clears the
-       nav (≈40px) + the [n]ext chip's box-shear bottom border + a
-       multi-line title wrap. */
-    #doc-pagination {
-        margin-block-end: 5lh;
+    #doc-footer {
+        position: fixed;
+        inset: auto 0.5ch 0;
+        z-index: 100;
+        background: var(--background0);
+        border-block-start: 1px solid var(--background3);
     }
 
-    #vim-statusline {
+    #doc-footer
+        #vim-statusline
+        > :is(.vsl-menu, .vsl-site, .vsl-keys, .vsl-clock) {
         display: none;
+    }
+
+    /* Key hints are noise on touch; Menu/Docs already sit below. */
+    #doc-commandline {
+        display: none;
+    }
+
+    /* Clear the fixed footer at the end of the mobile reading surface. */
+    #doc-pagination {
+        margin-block-end: 6lh;
     }
 
     #doc-article {
@@ -1702,17 +1788,35 @@ article {
     }
 }
 
+#doc-scroll-body {
+    position: relative;
+    padding-inline-end: 0.75ch;
+}
+
 #scroll-progress {
-    position: sticky;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--accent, var(--red));
-    transform-origin: left;
-    transform: scaleX(0);
-    z-index: 50;
-    transition: transform 50ms linear;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 3px;
+    background: var(--background2);
+    pointer-events: none;
+    z-index: 2;
+}
+
+#scroll-progress::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--scroll-progress, 0) * (100% - 1lh));
+    inline-size: 100%;
+    block-size: 1lh;
+    background: var(--accent, var(--foreground1));
+}
+
+@media (max-width: 768px) {
+    #scroll-progress {
+        position: fixed;
+        inset: 2.5lh 0.5ch 4lh auto;
+    }
 }
 
 p:has(> img) {
@@ -1790,8 +1894,8 @@ html[data-reader] #sidebar-container,
 html[data-reader] #sidebar-resizer,
 html[data-reader] #toc-container,
 html[data-reader] #toc-resizer,
-html[data-reader] #vim-statusline,
-html[data-reader] #mobile-nav,
+html[data-reader] #doc-tabline,
+html[data-reader] #doc-footer,
 html[data-reader] #doc-pagination,
 html[data-reader] #main-content aside {
     display: none !important;
