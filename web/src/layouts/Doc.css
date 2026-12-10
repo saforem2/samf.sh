@@ -85,6 +85,10 @@
     #doc-layout {
     --doc-reverse-bg: var(--foreground0);
     --doc-reverse-fg: var(--background0);
+    /* The shared focus ring draws in --focus-marker (the accent). Match it
+       to the reverse fill so a focused control reads as one solid block
+       rather than a dark block with a pink border. */
+    --focus-marker: var(--doc-reverse-bg);
 
     & ::selection {
         background-color: var(--doc-reverse-bg);
