@@ -2592,7 +2592,36 @@ const articleSchema =
         }
         // Every fold that starts closed reads as one vim-style fold line:
         // `▸ ### Title ········ +N talks`. Under "By Year" each talk entry
-        // is a callout, so the count is the callouts inside the fold.
+        // is a callout, so the count is the callouts inside the fold. Any
+        // other fold says how many rendered lines it hides, like neovim's
+        // `+-- 12 lines` fold text.
+        const probe = document.createElement('div')
+        probe.textContent = 'x'
+        probe.style.cssText = 'position:absolute;visibility:hidden'
+        mainContent.append(probe)
+        const lineHeight = probe.getBoundingClientRect().height || 24
+        probe.remove()
+        // Height of everything after the summary with every nested
+        // disclosure opened, in body lines. Closed <details> content has no
+        // layout, so open them for the measurement and restore before paint.
+        const hiddenLines = (fold: HTMLDetailsElement) => {
+            const all = [fold, ...fold.querySelectorAll('details')]
+            const wasOpen = all.map((d) => d.open)
+            for (const d of all) d.open = true
+            const body = [...fold.children].filter(
+                (el) => el.tagName !== 'SUMMARY',
+            )
+            let lines = 0
+            if (body.length) {
+                const top = body[0].getBoundingClientRect().top
+                const bottom =
+                    body[body.length - 1].getBoundingClientRect().bottom
+                lines = Math.max(1, Math.round((bottom - top) / lineHeight))
+            }
+            all.forEach((d, i) => (d.open = wasOpen[i]))
+            return lines
+        }
+        const lineCounts: [HTMLDetailsElement, HTMLElement, string][] = []
         for (const fold of mainContent.querySelectorAll<HTMLDetailsElement>(
             'details.terminal-fold',
         )) {
@@ -2622,19 +2651,37 @@ const articleSchema =
             heading.classList.add('counted-fold-heading')
             heading.setAttribute('aria-label', name)
             heading.append(label, fill)
-            // Only talk folds get a count: elsewhere a callout tally says
-            // little about how much is tucked away (a list, a table, prose).
+            const count = document.createElement('span')
+            count.className = 'fold-count'
+            heading.append(count)
             if (inTalks && total > 0) {
-                const count = document.createElement('span')
-                count.className = 'fold-count'
                 count.textContent = `+${total} ${noun}`
-                heading.append(count)
                 heading.parentElement?.setAttribute(
                     'aria-label',
                     `${name}, ${total} ${noun}`,
                 )
+            } else {
+                lineCounts.push([fold, count, name])
             }
         }
+        // Line counts depend on the column width, so redo them on resize.
+        const updateLineCounts = () => {
+            for (const [fold, count, name] of lineCounts) {
+                const n = hiddenLines(fold)
+                const unit = n === 1 ? 'line' : 'lines'
+                count.textContent = `+${n} ${unit}`
+                fold.querySelector(':scope > summary')?.setAttribute(
+                    'aria-label',
+                    `${name}, ${n} ${unit}`,
+                )
+            }
+        }
+        updateLineCounts()
+        let resizeTimer = 0
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer)
+            resizeTimer = window.setTimeout(updateLineCounts, 200)
+        })
         // Signal vim navigation to re-apply tabindex to restructured content
         window.dispatchEvent(new Event('headings-collapsed'))
     }
