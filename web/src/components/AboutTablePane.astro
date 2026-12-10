@@ -164,7 +164,7 @@ const id = `about-${kind}-pane`
     .about-pane-head > *,
     .about-pane-foot > * {
         pointer-events: auto;
-        padding-inline: 0.5ch;
+        padding-inline: 1ch;
         background: var(--background0);
         white-space: nowrap;
     }
@@ -178,16 +178,6 @@ const id = `about-${kind}-pane`
         overflow: hidden;
         text-overflow: ellipsis;
         font-variant-numeric: tabular-nums;
-    }
-
-    .about-pane-title::before {
-        content: '─ ';
-        color: var(--pane-border);
-    }
-
-    .about-pane-title::after {
-        content: ' ─';
-        color: var(--pane-border);
     }
 
     .about-pane-title [data-pane-count],
@@ -232,6 +222,16 @@ const id = `about-${kind}-pane`
         text-decoration: underline;
         text-underline-offset: 0.15em;
         cursor: pointer;
+    }
+
+    /* Buttons that sit on the frame are chips like the title: opaque page
+       background over the border line, one row tall, no underline. */
+    :is(.about-pane-head, .about-pane-foot) > .about-pane-button {
+        padding-block: 0;
+        padding-inline: 1ch;
+        line-height: inherit;
+        background: var(--background0);
+        text-decoration: none;
     }
 
     .about-pane-button:hover {
