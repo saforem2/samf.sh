@@ -236,7 +236,9 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
                     </button>
                 </row>
             </section>
-            <section class="command-section command-section-keys">
+            <section
+                class="command-section command-section-keys"
+                id="command-keybinds">
                 <span is-="badge" class="command-section-title cmd-title-orange"
                     >&#xea65; <u>K</u>eybinds</span
                 >
@@ -788,6 +790,56 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
     const isPrimaryModifier = (event: KeyboardEvent) =>
         (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
 
+    // `?` = the same command dialog as `:`, scrolled to the keybinds
+    // section so it reads as help.
+    // Doc pages only (#doc-mode lives in Doc.astro's statusline); on Home
+    // `?` stays exactly the plain command dialog.
+    const keybindsSection = document.getElementById('doc-mode')
+        ? document.getElementById('command-keybinds')
+        : null
+    const openHelp = () => {
+        if (!commandDialog.open) commandDialog.showModal()
+        // Scroll only; focus stays where the dialog puts it so j/k/Tab
+        // behave exactly as after `:`.
+        keybindsSection?.scrollIntoView({ block: 'nearest' })
+    }
+
+    // Doc cmdline hint row (`: cmd  / search  ? help`) — each entry opens the
+    // existing dialog its key opens; no separate input/mechanism.
+    document
+        .querySelectorAll<HTMLButtonElement>('button[data-cmdline]')
+        .forEach((button) => {
+            button.addEventListener('click', () => {
+                const kind = button.dataset.cmdline
+                if (kind === 'help') openHelp()
+                else if (kind === 'search') {
+                    if (!searchDialog.open) searchDialog.showModal()
+                } else if (!commandDialog.open) commandDialog.showModal()
+            })
+        })
+
+    // Statusline mode segment (doc pages only): mirrors which dialog is open.
+    const modeEl = document.getElementById('doc-mode')
+    if (modeEl) {
+        const syncMode = () => {
+            const mode = searchDialog.open
+                ? 'search'
+                : commandDialog.open
+                  ? 'command'
+                  : 'normal'
+            modeEl.textContent = mode.toUpperCase()
+            modeEl.dataset.mode = mode
+        }
+        const modeObserver = new MutationObserver(syncMode)
+        for (const dialog of [searchDialog, commandDialog]) {
+            modeObserver.observe(dialog, {
+                attributes: true,
+                attributeFilter: ['open'],
+            })
+        }
+        syncMode()
+    }
+
     const updateThemeCurrentValue = () => {
         if (!themeCurrentValue) return
 
@@ -858,7 +910,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
         if (e.key === '?') {
             e.preventDefault()
-            commandDialog.showModal()
+            openHelp()
         }
     })
 

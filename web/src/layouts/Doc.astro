@@ -504,8 +504,8 @@ const articleSchema =
                         >
                     </div>
                 </header>
-                <row gap-="1" self-="grow">
-                    <div id="scroll-progress" aria-hidden="true"></div>
+                <row gap-="1" self-="grow" id="doc-scroll-body">
+                    <div id="scroll-progress" aria-hidden="true" hidden></div>
                     <!-- tabindex="-1": in reader view this element, not
                          #main-content, is the document scroller, and the
                          browser only sends arrow / PageDown keys to a
@@ -783,78 +783,109 @@ const articleSchema =
                 </row>
             </article>
         </row>
-        <div id="vim-statusline">
-            <button
-                type="button"
-                class="vsl-menu"
-                aria-label="Open menu"
-                title="Open menu (Ctrl/Cmd+P)">
-                <span aria-hidden="true">&#xeb94;</span>
-            </button>
-            <!-- <span class="vsl-vim-icon">&#xe62b; </span> -->
-            <a
-                class="vsl-site vsl-site-repo"
-                href={githubBase}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Source repository on GitHub"
-                aria-label="samf.sh on GitHub">
-                &#xea84;
-            </a>
-            <a
-                class="vsl-site vsl-site-domain"
-                href="https://samf.sh"
-                title="samf.sh"
-                >samf.sh
-            </a>
-            {
-                /* Path as clickable breadcrumbs. Each segment links to its
+        <footer id="doc-footer">
+            <div id="vim-statusline">
+                <button
+                    type="button"
+                    class="vsl-menu"
+                    aria-label="Open menu"
+                    title="Open menu (Ctrl/Cmd+P)">
+                    <span aria-hidden="true">&#xeb94;</span>
+                </button>
+                <span id="doc-mode">NORMAL</span>
+                <a
+                    class="vsl-site vsl-site-repo"
+                    href={githubBase}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Source repository on GitHub"
+                    aria-label="samf.sh on GitHub">
+                    &#xea84;
+                </a>
+                <a
+                    class="vsl-site vsl-site-domain"
+                    href="https://samf.sh"
+                    title="samf.sh"
+                    >samf.sh
+                </a>
+                {
+                    /* Path as clickable breadcrumbs. Each segment links to its
                cumulative SITE path when that page exists (see `breadcrumbs`
                in the frontmatter); segments with no route render as plain
                text. The leading "/" per crumb keeps it reading as one
                contiguous path. Root ("/") shows a single non-link slash. */
-            }
-            <span class="vsl-file">
-                {
-                    breadcrumbs.length === 0 ? (
-                        <span class="vsl-crumb">/</span>
-                    ) : (
-                        breadcrumbs.map(({ seg, href }) => (
-                            <>
-                                <span class="vsl-crumb-sep">/</span>
-                                {href ? (
-                                    <a
-                                        class="vsl-crumb"
-                                        href={href}
-                                        title={`Go to ${href}`}>
-                                        {seg}
-                                    </a>
-                                ) : (
-                                    <span class="vsl-crumb">{seg}</span>
-                                )}
-                            </>
-                        ))
-                    )
                 }
-            </span>
-            <span class="vsl-spacer"></span>
-            <span class="vsl-keys">
-                <span id="vsl-last-key"></span>
-            </span>
-            <span class="vsl-clock">
-                <span id="vsl-clock-date"></span>
-                <span class="vsl-clock-sep">·</span>
-                <span id="vsl-clock-time"></span>
-            </span>
-            <span class="vsl-pos">Top</span>
-            <span class="vsl-loc">1:1</span>
-        </div>
-        <div id="mobile-nav">
-            <button size-="small" variant-="background1" id="menu-button">
-                &#xeb86; Menu
-            </button>
-            <button size-="small" id="docs-button">&#xea7b; Docs</button>
-        </div>
+                <span class="vsl-file">
+                    {
+                        breadcrumbs.length === 0 ? (
+                            <span class="vsl-crumb">/</span>
+                        ) : (
+                            breadcrumbs.map(({ seg, href }) => (
+                                <>
+                                    <span class="vsl-crumb-sep">/</span>
+                                    {href ? (
+                                        <a
+                                            class="vsl-crumb"
+                                            href={href}
+                                            aria-current={
+                                                href === currentPath
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            title={`Go to ${href}`}>
+                                            {seg}
+                                        </a>
+                                    ) : (
+                                        <span class="vsl-crumb">{seg}</span>
+                                    )}
+                                </>
+                            ))
+                        )
+                    }
+                </span>
+                <span class="vsl-heading" hidden>
+                    <span aria-hidden="true">›</span>
+                    <a id="vsl-heading-link" class="vsl-crumb"></a>
+                </span>
+                <span class="vsl-spacer"></span>
+                <span class="vsl-hints" role="group" aria-label="Command line">
+                    <button
+                        type="button"
+                        data-cmdline="command"
+                        aria-haspopup="dialog"
+                        aria-keyshortcuts=":"><kbd>:</kbd>cmd</button
+                    >
+                    <button
+                        type="button"
+                        data-cmdline="search"
+                        aria-haspopup="dialog"
+                        aria-keyshortcuts="/"><kbd>/</kbd>search</button
+                    >
+                    <button
+                        type="button"
+                        data-cmdline="help"
+                        aria-haspopup="dialog"
+                        aria-keyshortcuts="?"><kbd>?</kbd>help</button
+                    >
+                </span>
+                <span class="vsl-keys">
+                    <span id="vsl-last-key"></span>
+                </span>
+                <span class="vsl-clock">
+                    <span id="vsl-clock-date"></span>
+                    <span class="vsl-clock-sep">·</span>
+                    <span id="vsl-clock-time"></span>
+                </span>
+                <span class="vsl-pos">Top</span>
+                <span class="vsl-loc">1:1</span>
+            </div>
+            <div id="mobile-nav">
+                <button size-="small" variant-="background1" id="menu-button">
+                    &#xeb86; Menu
+                </button>
+                <button size-="small" id="docs-button">&#xea7b; Docs</button>
+            </div>
+        </footer>
     </column>
 </Layout>
 
@@ -950,18 +981,14 @@ const articleSchema =
     const tocSidebar = document.getElementById(
         'toc-sidebar',
     ) as HTMLElement | null
-    // Navbar was removed; the equivalent action surface is the row of
-    // sidebar action buttons (Home / Theme / GitHub / RSS / Search) at the
-    // top of the left sidebar. Keep the helper name so existing call sites
-    // and keybind labels still work.
-    const getNavbarTarget = () => {
-        const actions = document.getElementById('sidebar-actions')
-        return actions?.querySelector(
-            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        )
-    }
+    const getNavbarTarget = () =>
+        Array.from(
+            document.querySelectorAll<HTMLElement>(
+                '#sidebar-actions button, #sidebar-actions a',
+            ),
+        ).find(isVimVisible)
     const getSidebarTarget = () =>
-        sidebar?.querySelector('a.active') ||
+        sidebar?.querySelector('#category-list a[aria-current="page"]') ||
         sidebar?.querySelector('details summary') ||
         sidebar?.querySelector('a')
     const getTocTarget = () =>
@@ -1647,216 +1674,178 @@ const articleSchema =
 
 <!-- TOC Active Heading -->
 <script>
-    const scrollContainer = document.getElementById(
-        'scroll-container',
-    ) as HTMLElement | null
-    // The TOC now lives in the left sidebar as tree children under the active
-    // page leaf (cloned from #sidebar-toc-template by SidebarFileTree's
-    // script). The links carry data-heading-slug, so the scrollspy works the
-    // same — it just queries the sidebar location instead of the old
-    // #toc-list. The script may run before the sidebar finishes cloning, so
-    // re-query lazily inside the sync if the first pass found nothing.
-    let tocLinks = Array.from(
-        document.querySelectorAll('#sidebar .sidebar-toc a[data-heading-slug]'),
-    ) as HTMLAnchorElement[]
+    const main = document.getElementById('main-content')
+    const scrollContainer = document.getElementById('scroll-container')
+    const outline = document.querySelector<HTMLTemplateElement>(
+        '#sidebar-toc-template',
+    )
+    const breadcrumb = document.querySelector<HTMLElement>(
+        '#doc-footer .vsl-heading',
+    )
+    const crumbLink =
+        document.querySelector<HTMLAnchorElement>('#vsl-heading-link')
+    const title = document.querySelector<HTMLElement>(
+        '#doc-article > header h1',
+    )
+    const sidebarScroller = document.getElementById('category-list')
 
-    if (scrollContainer) {
-        const buildHeadingElements = () =>
-            tocLinks
-                .map((link) => {
-                    const slug = link.dataset.headingSlug
-                    if (!slug) return null
-                    return document.getElementById(slug)
-                })
-                .filter(
-                    (element): element is HTMLElement =>
-                        element instanceof HTMLElement,
+    if (
+        main &&
+        scrollContainer &&
+        outline &&
+        breadcrumb &&
+        crumbLink &&
+        title
+    ) {
+        const sourceLinks = outline.content.querySelectorAll<HTMLAnchorElement>(
+            'a[data-heading-slug]',
+        )
+        const originalTitle = title.innerHTML
+        const toc = Array.from(sourceLinks, (link) => ({
+            slug: link.dataset.headingSlug!,
+            depth: link.dataset.depth!,
+            text: link.querySelector('.toc-text')?.textContent?.trim() ?? '',
+            heading: document.getElementById(link.dataset.headingSlug!),
+        }))
+        let treeLinks: NodeListOf<HTMLAnchorElement> | undefined
+        let activeIndex = -2
+        let pinnedHeading: HTMLElement | null = null
+
+        const syncOutline = (index: number, desktop: boolean) => {
+            if (!treeLinks?.length) {
+                treeLinks = document.querySelectorAll<HTMLAnchorElement>(
+                    '#sidebar .sidebar-toc a[data-heading-slug]',
                 )
-        let headingElements = buildHeadingElements()
-
-        const setActiveTocLink = (activeId: string) => {
-            // Find which H2 section owns the active heading: if the active link
-            // is itself a depth-2, that's the section; otherwise walk backwards
-            // to the nearest preceding depth-2.
-            let activeSectionIdx = -1
-            const activeIdx = tocLinks.findIndex(
-                (l) => l.dataset.headingSlug === activeId,
-            )
-            if (activeIdx !== -1) {
-                for (let i = activeIdx; i >= 0; i--) {
-                    if (tocLinks[i].dataset.depth === '2') {
-                        activeSectionIdx = i
-                        break
-                    }
-                }
+                if (treeLinks.length) activeIndex = -2
             }
-            let currentSectionIdx = -1
-            tocLinks.forEach((link, i) => {
-                if (link.dataset.depth === '2') currentSectionIdx = i
-                link.classList.toggle(
-                    'active',
-                    link.dataset.headingSlug === activeId,
-                )
-                // Dim everything before the active heading so the current
-                // spot in the outline is unambiguous.
-                link.classList.toggle(
-                    'toc-past',
-                    activeIdx !== -1 && i < activeIdx,
-                )
-                if (link.dataset.depth !== '2') {
+            if (index === activeIndex) return
+            activeIndex = index
+            const active = toc[index]
+            let section = index
+            while (section >= 0 && toc[section].depth !== '2') section -= 1
+            let currentSection = -1
+            let activeLink: HTMLAnchorElement | undefined
+            treeLinks.forEach((link, i) => {
+                if (link.dataset.depth === '2') currentSection = i
+                else
                     link.classList.toggle(
                         'toc-section-open',
-                        currentSectionIdx === activeSectionIdx &&
-                            activeSectionIdx !== -1,
+                        section !== -1 && currentSection === section,
                     )
-                }
+                link.classList.toggle('toc-past', i < index)
+                if (i === index) {
+                    link.setAttribute('aria-current', 'location')
+                    activeLink = link
+                } else link.removeAttribute('aria-current')
             })
+
+            if (activeLink && desktop && sidebarScroller?.clientHeight) {
+                // Scroll the tree only; scrollIntoView can also move the page.
+                const row = activeLink.getBoundingClientRect()
+                const pane = sidebarScroller.getBoundingClientRect()
+                if (row.top < pane.top)
+                    sidebarScroller.scrollTop += row.top - pane.top
+                else if (row.bottom > pane.bottom)
+                    sidebarScroller.scrollTop += row.bottom - pane.bottom
+            }
+
+            breadcrumb.hidden = !active
+            if (active) {
+                const text =
+                    active.text.replace(
+                        /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D]+\s*/gu,
+                        '',
+                    ) || active.text
+                crumbLink.href = `#${active.slug}`
+                crumbLink.textContent = text
+                crumbLink.title = text
+            }
         }
 
         const syncActiveHeading = () => {
-            // The sidebar clones the heading links from a <template> in its own
-            // script; if that hadn't run when this listener was wired up,
-            // re-query now so the scrollspy picks them up.
-            if (tocLinks.length === 0) {
-                tocLinks = Array.from(
-                    document.querySelectorAll(
-                        '#sidebar .sidebar-toc a[data-heading-slug]',
-                    ),
-                ) as HTMLAnchorElement[]
-                if (tocLinks.length > 0)
-                    headingElements = buildHeadingElements()
+            if (!main.getClientRects().length) return
+            const mainScrolls = getComputedStyle(main).overflowY !== 'visible'
+            const containerScrolls =
+                getComputedStyle(scrollContainer).overflowY !== 'visible'
+            const scroller = mainScrolls
+                ? main
+                : containerScrolls
+                  ? scrollContainer
+                  : null
+            const top = scroller
+                ? scroller.getBoundingClientRect().top + scroller.clientTop
+                : 0
+            let index = -1
+            for (let i = 0; i < toc.length; i += 1) {
+                const heading = toc[i].heading
+                if (!heading?.getClientRects().length) continue
+                if (heading.getBoundingClientRect().top > top + 24) break
+                index = i
             }
-            if (headingElements.length === 0) return
+            syncOutline(index, scroller !== null)
 
-            const containerTop = scrollContainer.getBoundingClientRect().top
-            let activeHeading = headingElements[0]
-
-            for (const heading of headingElements) {
-                const top = heading.getBoundingClientRect().top - containerTop
-                if (top <= 24) {
-                    activeHeading = heading
-                } else {
-                    break
-                }
-            }
-
-            if (activeHeading) {
-                setActiveTocLink(activeHeading.id)
-                const activeLink = document.querySelector(
-                    '#sidebar .sidebar-toc a.active',
-                ) as HTMLAnchorElement | null
-                // Keep the active TOC link in view WITHIN the sidebar's own
-                // scroll box — but only when the sidebar actually is an
-                // independent scroller (desktop). At <=768px the layout stacks
-                // and the whole document scrolls (#main-content goes
-                // overflow:visible / static), so the sidebar sits in normal
-                // flow; calling scrollIntoView there walks up to the document
-                // and yanks the page back as you scroll. Guard on the mobile
-                // layout and skip the auto-scroll entirely.
-                const mc = document.getElementById('main-content')
-                const isStacked =
-                    !mc || getComputedStyle(mc).overflowY === 'visible'
-                if (activeLink && !isStacked) {
-                    activeLink.scrollIntoView({ block: 'nearest' })
-                }
-
-                // Update the article border label with the active heading
-                const titleEl = document.querySelector(
-                    '#doc-article > header h1',
-                ) as HTMLElement | null
-                const mainEl =
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    (window as any).getDocScroller?.() ??
-                    document.getElementById('main-content')
-                if (titleEl && mainEl) {
-                    if (titleEl.dataset.originalHtml === undefined) {
-                        titleEl.dataset.originalHtml = titleEl.innerHTML
-                    }
-
-                    // Find the nearest heading (walk up through
-                    // collapsible wrappers to find the actual heading)
-                    let target: HTMLElement | null = null
-                    if (/^H[1-6]$/.test(activeHeading.tagName)) {
-                        target = activeHeading
-                    } else {
-                        const collapse =
-                            activeHeading.closest?.('.heading-collapse')
-                        target = collapse?.querySelector(
-                            'summary :is(h1,h2,h3,h4,h5,h6)',
-                        ) as HTMLElement | null
-                    }
-
-                    // Keep the pinned label out of the way while its source
-                    // heading is still visible. This mirrors Treesitter
-                    // Context: a heading moves into the context line only
-                    // after it has scrolled above the article viewport.
-                    const scrollerTop =
-                        mainEl.getBoundingClientRect().top + mainEl.clientTop
-                    const headingHasScrolledPast =
-                        target !== null &&
-                        target.getBoundingClientRect().bottom <= scrollerTop
-
-                    if (headingHasScrolledPast && target) {
-                        const level = parseInt(target.tagName[1])
-                        const marker = document.createElement('span')
-                        marker.className = 'heading-anchor'
-                        marker.style.color = `var(--h${level})`
-                        marker.style.marginInlineEnd = '1ch'
-                        marker.textContent = '#'.repeat(level)
-                        const clone = target.cloneNode(true) as HTMLElement
-                        clone.querySelector('.heading-anchor')?.remove()
-                        const icon = clone.querySelector('.doc-heading-icon')
-                        icon?.remove()
-                        clone.querySelector('.fold-fill')?.remove()
-                        clone.querySelector('.fold-count')?.remove()
-                        const text = clone.textContent?.trim() ?? ''
-                        if (text) {
-                            titleEl.style.setProperty('--h1-prefix', 'none')
-                            titleEl.style.color = marker.style.color
-                            titleEl.replaceChildren(marker)
-                            if (icon) titleEl.append(icon, ' ')
-                            titleEl.append(text)
-                        }
-                    } else {
-                        titleEl.style.removeProperty('--h1-prefix')
-                        titleEl.style.removeProperty('color')
-                        titleEl.innerHTML = titleEl.dataset.originalHtml
-                        // Re-inserting the cursor would replay its blink on
-                        // every scroll near the top; keep it static instead.
-                        titleEl
-                            .querySelector('.doc-title-cursor')
-                            ?.setAttribute('data-settled', '')
-                    }
-                }
+            // Keep the article's existing pinned heading once the source
+            // has scrolled out of its viewport.
+            const active = toc[index]
+            const heading = active?.heading ?? null
+            const nextPinned =
+                heading && heading.getBoundingClientRect().bottom <= top
+                    ? heading
+                    : null
+            if (pinnedHeading === nextPinned) return
+            pinnedHeading = nextPinned
+            if (nextPinned) {
+                const color = `var(--h${active.depth})`
+                const marker = document.createElement('span')
+                marker.className = 'heading-anchor'
+                marker.setAttribute('aria-hidden', 'true')
+                marker.style.marginInlineEnd = '1ch'
+                marker.style.color = color
+                marker.textContent = '#'.repeat(Number(active.depth))
+                title.style.setProperty('--h1-prefix', 'none')
+                title.style.color = color
+                title.replaceChildren(marker, active.text)
+            } else {
+                title.style.removeProperty('--h1-prefix')
+                title.style.removeProperty('color')
+                title.innerHTML = originalTitle
             }
         }
 
-        // Use capture to intercept scroll events from any ancestor
-        // (the actual scroller may be #scroll-container, article, or body)
-        document.addEventListener('scroll', syncActiveHeading, {
-            passive: true,
-            capture: true,
-        })
-        window.addEventListener('hashchange', syncActiveHeading)
-
-        // headingElements caches the nodes getElementById returned at startup,
-        // but the heading-collapse script runs AFTER this one and rebuilds
-        // every heading: it clones the <h2> into a <summary> and removes the
-        // original (`heading.remove()`). The cached nodes are then detached,
-        // and a detached element's getBoundingClientRect() is all zeros — so
-        // `top - containerTop` went hugely negative for EVERY heading, the
-        // `top <= 24` test passed on all of them, the loop never hit its
-        // break, and the sidebar highlighted the LAST heading no matter where
-        // the page was scrolled.
-        //
-        // Rebuild the cache once the restructure is done. The event already
-        // exists for the vim-nav tabindex pass; this just subscribes to it.
+        let frame = 0
+        const scheduleSync = () => {
+            if (frame) return
+            frame = requestAnimationFrame(() => {
+                frame = 0
+                syncActiveHeading()
+            })
+        }
+        document.addEventListener(
+            'scroll',
+            (event) => {
+                if (
+                    event.target === main ||
+                    event.target === scrollContainer ||
+                    event.target === document
+                ) {
+                    scheduleSync()
+                }
+            },
+            { passive: true, capture: true },
+        )
+        main.addEventListener('toggle', scheduleSync, true)
+        window.addEventListener('hashchange', scheduleSync)
+        window.addEventListener('resize', scheduleSync, { passive: true })
+        window.addEventListener('pageshow', scheduleSync)
+        window.addEventListener('doc-viewport-change', scheduleSync)
         window.addEventListener('headings-collapsed', () => {
-            headingElements = buildHeadingElements()
-            syncActiveHeading()
+            // Collapsible headings replace their original nodes.
+            toc.forEach((entry) => {
+                entry.heading = document.getElementById(entry.slug)
+            })
+            scheduleSync()
         })
-
-        syncActiveHeading()
+        scheduleSync()
     }
 </script>
 
@@ -1952,10 +1941,11 @@ const articleSchema =
     }
 
     const getNavbarFocusTarget = () => {
-        const actions = document.getElementById('sidebar-actions')
-        return actions?.querySelector(
-            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        )
+        return Array.from(
+            document.querySelectorAll<HTMLElement>(
+                '#sidebar-actions button, #sidebar-actions a',
+            ),
+        ).find(isElementVisible)
     }
 
     const getMainFocusTarget = () => {
@@ -2226,34 +2216,32 @@ const articleSchema =
             }
         }
 
-        const onMouseMove = (event: MouseEvent) => {
+        sidebarResizer.addEventListener('pointerdown', (event) => {
+            if (
+                !event.isPrimary ||
+                event.button !== 0 ||
+                sidebarContainer.classList.contains('collapsed')
+            )
+                return
+            event.preventDefault()
+            sidebarResizer.setPointerCapture(event.pointerId)
+            sidebarResizer.classList.add('dragging')
+        })
+        sidebarResizer.addEventListener('pointermove', (event) => {
+            if (!sidebarResizer.hasPointerCapture(event.pointerId)) return
             const { left } = sidebarContainer.getBoundingClientRect()
             const { minWidth, maxWidth } = getBounds()
-            const rawWidth = event.clientX - left
-            const nextWidth = Math.min(maxWidth, Math.max(minWidth, rawWidth))
-            setSidebarWidth(nextWidth)
-        }
-
-        const onMouseUp = () => {
+            setSidebarWidth(
+                Math.min(maxWidth, Math.max(minWidth, event.clientX - left)),
+            )
+        })
+        sidebarResizer.addEventListener('lostpointercapture', () => {
             sidebarResizer.classList.remove('dragging')
-            const styles = window.getComputedStyle(sidebarContainer)
-            const widthPx = parseFloat(styles.width)
-            if (!Number.isNaN(widthPx)) {
+            const widthPx = parseFloat(
+                window.getComputedStyle(sidebarContainer).width,
+            )
+            if (!Number.isNaN(widthPx))
                 localStorage.setItem('sidebar-width', String(widthPx))
-            }
-            window.removeEventListener('mousemove', onMouseMove)
-            window.removeEventListener('mouseup', onMouseUp)
-        }
-
-        sidebarResizer.addEventListener('mousedown', (event) => {
-            if (sidebarContainer.classList.contains('collapsed')) {
-                return
-            }
-
-            event.preventDefault()
-            sidebarResizer.classList.add('dragging')
-            window.addEventListener('mousemove', onMouseMove)
-            window.addEventListener('mouseup', onMouseUp)
         })
     }
 </script>
@@ -2275,7 +2263,7 @@ const articleSchema =
     const tocContainer = document.getElementById(
         'toc-container',
     ) as HTMLElement | null
-    const article = document.querySelector('article') as HTMLElement
+    const article = document.getElementById('doc-article') as HTMLElement
 
     function setMobileActive(panel: 'menu' | 'docs' | 'toc') {
         sidebarContainer.classList.toggle('mobile-hidden', panel !== 'menu')
@@ -2294,50 +2282,28 @@ const articleSchema =
         setVariant(menuButton, panel === 'menu')
         setVariant(docsButton, panel === 'docs')
         setVariant(tocButton, panel === 'toc')
+        window.dispatchEvent(new Event('doc-viewport-change'))
     }
 
     menuButton.addEventListener('click', () => setMobileActive('menu'))
     docsButton.addEventListener('click', () => setMobileActive('docs'))
     tocButton?.addEventListener('click', () => setMobileActive('toc'))
-</script>
-
-<script>
-    const progressBar = document.getElementById('scroll-progress')
-
-    const resizer = document.getElementById('sidebar-resizer')
-
-    if (progressBar || resizer) {
-        // Listen at document level (capture) so we catch scroll from whichever
-        // element is the live scroller — #main-content normally, but
-        // #scroll-container in reader view (see getDocScroller in the first
-        // script block). Binding directly to #main-content silently stopped
-        // updating the bar in reader view.
-        const updateProgress = () => {
-            const scroller =
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                (window as any).getDocScroller?.() ??
-                document.getElementById('main-content')
-            if (!scroller) return
-            const scrollHeight = scroller.scrollHeight - scroller.clientHeight
-            const progress =
-                scrollHeight > 0
-                    ? Math.min(
-                          Math.max(scroller.scrollTop / scrollHeight, 0),
-                          1,
-                      )
-                    : 0
-            if (progressBar) progressBar.style.transform = `scaleX(${progress})`
-            // The divider marker reads the same fraction; CSS maps it to
-            // `top: calc(p * (100% - marker-height))`.
-            if (resizer)
-                resizer.style.setProperty('--scroll-progress', String(progress))
-        }
-        document.addEventListener('scroll', updateProgress, {
-            passive: true,
-            capture: true,
-        })
-        updateProgress()
-    }
+    sidebarContainer.addEventListener('click', (event) => {
+        if (
+            event.defaultPrevented ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.shiftKey
+        )
+            return
+        if (
+            !(event.target instanceof Element) ||
+            !event.target.closest('.sidebar-toc a')
+        )
+            return
+        if (!article.getClientRects().length) setMobileActive('docs')
+    })
 </script>
 
 <!-- Code block copy buttons. Shared with SlideLayout — see the component. -->
@@ -2441,37 +2407,69 @@ const articleSchema =
     const clockDateEl = document.getElementById('vsl-clock-date')
     const clockTimeEl = document.getElementById('vsl-clock-time')
 
-    if (posEl) {
-        // Read the live scroller (reader view scrolls #scroll-container) so the
-        // pos % / line indicator keeps updating in both modes; listen at
-        // document level (capture) to catch whichever element fires 'scroll'.
+    const progressBar = document.getElementById('scroll-progress')
+    const main = document.getElementById('main-content')
+    const container = document.getElementById('scroll-container')
+    const article = document.getElementById('doc-article')
+
+    if (posEl && progressBar && main && container && article) {
         const update = () => {
+            // Desktop (including reader view) uses the live internal
+            // scroller. Stacked docs use the page's native scrolling element.
             const scroller =
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                (window as any).getDocScroller?.() ??
-                document.getElementById('main-content')
-            if (!scroller) return
-            const scrollTop = scroller.scrollTop
-            const scrollHeight = scroller.scrollHeight - scroller.clientHeight
-            if (scrollHeight <= 0) {
-                posEl.textContent = 'All'
-            } else {
-                posEl.textContent =
-                    Math.round((scrollTop / scrollHeight) * 100) + '%'
+                getComputedStyle(container).overflowY === 'visible'
+                    ? document.scrollingElement
+                    : ((
+                          window as Window & {
+                              getDocScroller?: () => HTMLElement
+                          }
+                      ).getDocScroller?.() ?? main)
+            if (!scroller || !article.getClientRects().length) {
+                progressBar.hidden = true
+                return
             }
-            // Approximate line number from scroll position
-            const totalLines = Math.ceil(scroller.scrollHeight / 24)
-            const currentLine = Math.max(
-                1,
-                Math.ceil((scrollTop / scroller.scrollHeight) * totalLines),
-            )
-            if (locEl) locEl.textContent = `${currentLine}:1`
+            const range = scroller.scrollHeight - scroller.clientHeight
+            const scrollTop = Math.max(0, scroller.scrollTop)
+            const progress = range > 0 ? Math.min(1, scrollTop / range) : 0
+            progressBar.hidden = range <= 0
+            // Same fraction drives the top bar and the tick that rides the
+            // sidebar divider (CSS maps it to `top: calc(p * (100% - 1lh))`).
+            progressBar.style.transform = `scaleX(${progress})`
+            document
+                .getElementById('sidebar-resizer')
+                ?.style.setProperty('--scroll-progress', String(progress))
+            posEl.textContent =
+                range > 0 ? `${Math.round(progress * 100)}%` : 'All'
+            if (locEl)
+                locEl.textContent = `${Math.max(1, Math.ceil(scrollTop / 24))}:1`
         }
-        document.addEventListener('scroll', update, {
-            passive: true,
-            capture: true,
-        })
-        update()
+        let frame = 0
+        const scheduleUpdate = () => {
+            if (frame) return
+            frame = requestAnimationFrame(() => {
+                frame = 0
+                update()
+            })
+        }
+        document.addEventListener(
+            'scroll',
+            (event) => {
+                if (
+                    event.target === main ||
+                    event.target === container ||
+                    event.target === document
+                ) {
+                    scheduleUpdate()
+                }
+            },
+            { passive: true, capture: true },
+        )
+        main.addEventListener('toggle', scheduleUpdate, true)
+        window.addEventListener('headings-collapsed', scheduleUpdate)
+        window.addEventListener('doc-viewport-change', scheduleUpdate)
+        window.addEventListener('pageshow', scheduleUpdate)
+        new ResizeObserver(scheduleUpdate).observe(container)
+        scheduleUpdate()
     }
 
     // Live clock — date and time live in separate spans so a CSS
@@ -3768,6 +3766,7 @@ const articleSchema =
             readerRoot.removeAttribute('data-reader')
         }
         syncReaderButton()
+        window.dispatchEvent(new Event('doc-viewport-change'))
     }
 
     readerBtn?.addEventListener('click', () => {
