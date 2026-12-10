@@ -14,23 +14,6 @@
     }
 }
 
-#doc-footer #doc-mode {
-    flex: none;
-    background: var(--foreground0);
-    color: var(--background0);
-    font-weight: 600;
-}
-
-#doc-footer #doc-mode[data-mode='command'] {
-    background: var(--accent, var(--magenta));
-    color: var(--background0);
-}
-
-#doc-footer #doc-mode[data-mode='search'] {
-    background: var(--url, var(--blue));
-    color: var(--background0);
-}
-
 #doc-footer .vsl-file {
     min-inline-size: 0;
     overflow: auto hidden;
