@@ -76,7 +76,8 @@ const id = `about-${kind}-pane`
 <style is:global>
     /* Same bounds as the old About scrollers; keep a page-scroll gutter on desktop. */
     .about-table-pane {
-        --pane-border: var(--foreground2);
+        /* Halfway between dim text and the faintest rule: present, not loud. */
+        --pane-border: color-mix(in oklch, var(--foreground2), var(--foreground3));
         --pane-leading: 13ch;
         --pane-min: 34ch;
         --pane-width: 84ch;
