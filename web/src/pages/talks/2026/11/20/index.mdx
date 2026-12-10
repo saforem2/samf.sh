@@ -13,8 +13,8 @@ import SC26Chart from '@/components/slides/SC26Chart.astro'
 import Slide from '@/components/slides/Slide.astro'
 import SpeakerNotes from '@/components/slides/SpeakerNotes.astro'
 
-{/\*
-SC26 · Trillion Parameter Workshop · 2026-11-20 · 13 min
+{/*
+    SC26 · Trillion Parameter Workshop · 2026-11-20 · 13 min
 
     First-cut arc:
       1. Aurora makes portability concrete.
@@ -24,20 +24,15 @@ SC26 · Trillion Parameter Workshop · 2026-11-20 · 13 min
       4. Three failures changed validation, stability monitoring, and recovery.
 
     Timing target: 11:30 of prepared material, leaving 1:30 of margin.
-
-\*/}
+*/}
 
 <Slide id="title-slide">
 
-<a
-    class="title-slide-qr"
-    href="https://samf.sh/talks/2026/11/20/"
-    aria-label="QR code linking to these slides">
-    <img
-        src="/talks/2026/11/20/figures/qr-slides.svg"
-        alt="QR code linking to samf.sh/talks/2026/11/20"
-    />
-    <span>samf.sh/talks/2026/11/20</span>
+<a class="title-slide-qr" href="https://samf.sh/talks/2026/11/20/"
+   aria-label="QR code linking to these slides">
+  <img src="/talks/2026/11/20/figures/qr-slides.svg"
+       alt="QR code linking to samf.sh/talks/2026/11/20" />
+  <span>samf.sh/talks/2026/11/20</span>
 </a>
 
 <img
@@ -55,27 +50,14 @@ SC26 · Trillion Parameter Workshop · 2026-11-20 · 13 min
 <p class="title-thesis">Training, validation, and recovery at scale</p>
 
 <div class="title-authors">
-    <span class="title-lead">
-        <strong>Sam Foreman</strong>
-    </span>
+    <span class="title-lead"><strong>Sam Foreman</strong></span>
     <span>Nathan Nichols · Varuni Sastry · Sam Wheeler · Khalid Hossain</span>
-    <span>
-        Huihuo Zheng · Murali Emani · Filippo Simini · Marieme Ngom · Ethan Wong
-        · Venkatram Vishwanath
-    </span>
+    <span>Huihuo Zheng · Murali Emani · Filippo Simini · Marieme Ngom · Ethan Wong · Venkatram Vishwanath</span>
 </div>
 
-<div class="title-conf-line">
-    4th Annual Trillion Parameter Workshop · November 20, 2026
-</div>
-<div class="title-url">
-    <a href="https://samf.sh/talks/2026/11/20">samf.sh/talks/2026/11/20</a>
-</div>
-<div class="title-paper">
-    <a href="https://www.computer.org/csdl/proceedings-article/sc-w/2026/122100a636/2lkuEi9dZFS">
-        Conference paper ↗
-    </a>
-</div>
+<div class="title-conf-line">4th Annual Trillion Parameter Workshop · November 20, 2026</div>
+<div class="title-url"><a href="https://samf.sh/talks/2026/11/20">samf.sh/talks/2026/11/20</a></div>
+<div class="title-paper"><a href="https://www.computer.org/csdl/proceedings-article/sc-w/2026/122100a636/2lkuEi9dZFS">Conference paper ↗</a></div>
 
 </div>
 
@@ -83,7 +65,6 @@ SC26 · Trillion Parameter Workshop · 2026-11-20 · 13 min
 AuroraGPT pre-trains open foundation models for science on Aurora. This talk is about the software boundary: what changed when we moved production training from a project-specific stack to portable PyTorch on Intel XPUs, and the failures we found only by running it at scale.
 
 20 seconds.
-
 </SpeakerNotes>
 
 </Slide>
@@ -111,7 +92,6 @@ AuroraGPT pre-trains open foundation models for science on Aurora. This talk is 
 Set the machine and software context once. Aurora is one of the largest non-NVIDIA GPU systems in production. The important difference for this talk is the stack: SYCL and oneCCL below PyTorch, not CUDA and NCCL. We also inherit the usual HPC constraints: shared storage, scheduled allocations, and restarts across job boundaries.
 
 55 seconds. Cumulative: 1:15.
-
 </SpeakerNotes>
 
 </Slide>
@@ -176,17 +156,7 @@ flowchart LR
     class MPS mps
 ```
 
-<figcaption>
-    <a href="https://ezpz.cool">
-        <code>ezpz</code>
-    </a>{' '}
-    automatically picks the backend and handles the distributed launch + setup.
-    See{' '}
-    <a href="https://ezpz.cool/cli/launch/">
-        🚀 <code>ezpz launch</code>
-    </a>
-    .
-</figcaption>
+<figcaption><a href="https://ezpz.cool"><code>ezpz</code></a> automatically picks the backend and handles the distributed launch + setup. See <a href="https://ezpz.cool/cli/launch/">🚀 <code>ezpz launch</code></a>.</figcaption>
 
 </figure>
 
@@ -196,7 +166,6 @@ flowchart LR
 The interface is the point. The training program does not branch on the vendor. ezpz discovers the scheduler and builds the distributed environment. TorchTitan supplies FSDP, tensor and pipeline parallelism, and distributed checkpointing. Our work lives in an experiments/ezpz fork while we push reusable pieces upstream.
 
 75 seconds. Cumulative: 2:30.
-
 </SpeakerNotes>
 
 </Slide>
@@ -205,24 +174,14 @@ The interface is the point. The training program does not branch on the vendor. 
 
 ## AuroraGPT production loss
 
-<SC26Chart
-    kind="loss"
-    fallback="/talks/2026-08-03/figures/all-production-loss.svg"
-    label="AuroraGPT training-loss trajectories versus tokens consumed, including 2B stage-2 dolmino continuations"
-/>
+<SC26Chart kind="loss" fallback="/talks/2026-08-03/figures/all-production-loss.svg" label="AuroraGPT training-loss trajectories versus tokens consumed, including 2B stage-2 dolmino continuations" />
 
-<p class="sc-detail">
-    <strong>2B stage 2</strong> continues past 4.67T on the dolmino mix:{' '}
-    <strong>6.08T</strong> (256N) and <strong>6.93T</strong> (512N).{' '}
-    <strong>2B reference:</strong> 7.77T tokens. Optimizer:{' '}
-    <strong>SophiaG</strong> at <strong>50M tokens per batch</strong>.
-</p>
+<p class="sc-detail"><strong>2B stage 2</strong> continues past 4.67T on the dolmino mix: <strong>6.08T</strong> (256N) and <strong>6.93T</strong> (512N). <strong>2B reference:</strong> 7.77T tokens. Optimizer: <strong>SophiaG</strong> at <strong>50M tokens per batch</strong>.</p>
 
 <SpeakerNotes>
 The completed 2B run is our reference: 7.77 trillion tokens. We migrated the production path to TorchTitan and ezpz rather than carrying the old Megatron-DeepSpeed fork forward. The August production snapshot shows the 20B loss trajectories alongside the 2B reference. The 7.77T number is the completed 2B total.
 
 70 seconds. Cumulative: 3:40.
-
 </SpeakerNotes>
 
 </Slide>
@@ -231,9 +190,7 @@ The completed 2B run is our reference: 7.77 trillion tokens. We migrated the pro
 
 ## Living on the bleeding edge
 
-<p class="sc-subtitle">
-    how to keep your sanity when the software keeps moving
-</p>
+<p class="sc-subtitle">how to keep your sanity when the software keeps moving</p>
 
 ```mermaid
 %%{init: {'gitGraph': {'mainBranchName': 'upstream:main', 'showCommitLabel': false}}}%%
@@ -251,17 +208,12 @@ gitGraph LR:
     commit id: "gate2" type: HIGHLIGHT tag: "bit-exact" msg: "re-run: bits match"
 ```
 
-<p class="sc-detail">
-    The run looked healthy. The step outputs disagreed — so every resync from{' '}
-    <code>upstream:main</code> into <code>ezpz</code> passes a bit-exact gate
-    before it ships, not a post-hoc plot comparison.
-</p>
+<p class="sc-detail">The run looked healthy. The step outputs disagreed — so every resync from <code>upstream:main</code> into <code>ezpz</code> passes a bit-exact gate before it ships, not a post-hoc plot comparison.</p>
 
 <SpeakerNotes>
 The dangerous migration failure was not a crash. The reported loss looked plausible and decreased normally. Aggregate curves could not catch it. A controlled, bit-exact comparison on the same checkpoint, batch, RNG state, and step did. Every upstream resync into ezpz now runs that comparison on a 50-step deterministic step; if the loss disagrees, we bisect before anything ships. That changed the acceptance criterion for the migrated stack: exact parity first, long-run similarity second.
 
 85 seconds. Cumulative: 6:50.
-
 </SpeakerNotes>
 
 </Slide>
@@ -273,12 +225,7 @@ The dangerous migration failure was not a crash. The reported loss looked plausi
 <AutoRetryCluster />
 
 <SpeakerNotes>
-    Illustrative replay. The healthy step saves checkpoint 3003. Step 3004
-    starts normally and the batch is redistributed, then one host goes quiet and
-    the collective waits. The replay compresses 30 minutes of silence. The
-    watchdog exits with 124, and the retry rotates in a spare before the trainer
-    restores checkpoint 3003, re-runs the collective, saves checkpoint 3004, and
-    deals the next batch.
+Illustrative replay. The healthy step saves checkpoint 3003. Step 3004 starts normally and the batch is redistributed, then one host goes quiet and the collective waits. The replay compresses 30 minutes of silence. The watchdog exits with 124, and the retry rotates in a spare before the trainer restores checkpoint 3003, re-runs the collective, saves checkpoint 3004, and deals the next batch.
 </SpeakerNotes>
 
 </Slide>
@@ -290,14 +237,8 @@ The dangerous migration failure was not a crash. The reported loss looked plausi
 <div class="thanks-layout">
 <div class="thanks-main">
 
-<p class="thanks-line">
-    <span class="c-cyan">AuroraGPT</span> trains open foundation models for
-    science.
-</p>
-<p class="thanks-line">
-    <span class="c-pink">`ezpz` + `TorchTitan`</span> carry the run across
-    devices, systems, and failures.
-</p>
+<p class="thanks-line"><span class="c-cyan">AuroraGPT</span> trains open foundation models for science.</p>
+<p class="thanks-line"><span class="c-pink">`ezpz` + `TorchTitan`</span> carry the run across devices, systems, and failures.</p>
 
 <details is-="accordion" class="callout callout-note acknowledgement" open>
 <summary>Acknowledgements</summary>
@@ -326,7 +267,6 @@ Aurora was built by HPE and Intel. Thanks to the ALCF operations and user-suppor
 Stop here. Leave the links on screen for questions.
 
 20 seconds. Prepared total: about 11 minutes. The remaining margin covers transitions and one interruption.
-
 </SpeakerNotes>
 
 </Slide>
@@ -336,36 +276,13 @@ Stop here. Leave the links on screen for questions.
 ## Backup: held-out evaluation results
 
 <div class="sc-eval-grid">
-    <SC26Chart
-        compact
-        kind="hellaswag"
-        fallback="/talks/2026/10/30/figures/eval-panel-hellaswag.svg"
-        label="HellaSwag accuracy versus trillion tokens"
-    />
-    <SC26Chart
-        compact
-        kind="arc_easy"
-        fallback="/talks/2026/10/30/figures/eval-panel-arc_easy.svg"
-        label="ARC-Easy accuracy versus trillion tokens"
-    />
-    <SC26Chart
-        compact
-        kind="arc_challenge"
-        fallback="/talks/2026/10/30/figures/eval-panel-arc_challenge.svg"
-        label="ARC-Challenge accuracy versus trillion tokens"
-    />
-    <SC26Chart
-        compact
-        kind="winogrande"
-        fallback="/talks/2026/10/30/figures/eval-panel-winogrande.svg"
-        label="Winogrande accuracy versus trillion tokens"
-    />
+    <SC26Chart compact kind="hellaswag" fallback="/talks/2026/10/30/figures/eval-panel-hellaswag.svg" label="HellaSwag accuracy versus trillion tokens" />
+    <SC26Chart compact kind="arc_easy" fallback="/talks/2026/10/30/figures/eval-panel-arc_easy.svg" label="ARC-Easy accuracy versus trillion tokens" />
+    <SC26Chart compact kind="arc_challenge" fallback="/talks/2026/10/30/figures/eval-panel-arc_challenge.svg" label="ARC-Challenge accuracy versus trillion tokens" />
+    <SC26Chart compact kind="winogrande" fallback="/talks/2026/10/30/figures/eval-panel-winogrande.svg" label="Winogrande accuracy versus trillion tokens" />
 </div>
 
-<p class="sc-backup-legend">
-    Accuracy vs. trillion tokens. Dashed grey = 2B MDS reference · pink = 2B
-    256N · blue dashed = 2B 512N · green = 20B 512N.
-</p>
+<p class="sc-backup-legend">Accuracy vs. trillion tokens. Dashed grey = 2B MDS reference · pink = 2B 256N · blue dashed = 2B 512N · green = 20B 512N.</p>
 
 </Slide>
 
@@ -374,22 +291,11 @@ Stop here. Leave the links on screen for questions.
 ## Backup: SophiaG at 50M tokens per batch
 
 <div class="sc-fill-grid">
-    <SC26Chart
-        kind="optimizer-loss"
-        xAxis="hide"
-        label="Optimizer comparison: training loss versus consumed tokens, W&B filters applied"
-    />
-    <SC26Chart
-        kind="optimizer-grad"
-        label="Optimizer gradient norms versus consumed tokens, W&B filters applied"
-    />
+    <SC26Chart kind="optimizer-loss" xAxis="hide" label="Optimizer comparison: training loss versus consumed tokens, W&B filters applied" />
+    <SC26Chart kind="optimizer-grad" label="Optimizer gradient norms versus consumed tokens, W&B filters applied" />
 </div>
 
-<p class="sc-backup-legend sc-fill-caption">
-    50M-token batches, 3072-rank; median pre-filter + TWEMA; spikes are logging
-    artifacts, not gradient magnitudes. Recipe:{' '}
-    <code class="sc-cli">scripts/fetch-sc26-optimizer.py</code>.
-</p>
+<p class="sc-backup-legend sc-fill-caption">50M-token batches, 3072-rank; median pre-filter + TWEMA; spikes are logging artifacts, not gradient magnitudes. Recipe: <code class="sc-cli">scripts/fetch-sc26-optimizer.py</code>.</p>
 
 </Slide>
 
@@ -398,47 +304,17 @@ Stop here. Leave the links on screen for questions.
 ## Backup: post-training the 2B — SFT
 
 <div class="sc-post-grid">
-    <SC26Chart
-        compact
-        kind="sft-loss"
-        label="SFT training loss versus global step"
-    />
-    <SC26Chart
-        compact
-        kind="sft-grad-norm"
-        label="SFT gradient norm versus global step"
-    />
-    <SC26Chart
-        compact
-        kind="sft-lr"
-        label="SFT learning rate versus global step (×1e-5)"
-    />
-    <SC26Chart
-        compact
-        kind="sft-accuracy"
-        label="SFT mean token accuracy versus global step"
-    />
-    <SC26Chart
-        compact
-        kind="sft-entropy"
-        label="SFT entropy versus global step"
-    />
-    <SC26Chart
-        compact
-        kind="sft-tokens"
-        label="SFT cumulative tokens (billions) versus global step"
-    />
+    <SC26Chart compact kind="sft-loss" label="SFT training loss versus global step" />
+    <SC26Chart compact kind="sft-grad-norm" label="SFT gradient norm versus global step" />
+    <SC26Chart compact kind="sft-lr" label="SFT learning rate versus global step (×1e-5)" />
+    <SC26Chart compact kind="sft-accuracy" label="SFT mean token accuracy versus global step" />
+    <SC26Chart compact kind="sft-entropy" label="SFT entropy versus global step" />
+    <SC26Chart compact kind="sft-tokens" label="SFT cumulative tokens (billions) versus global step" />
 </div>
 
-<p class="sc-backup-legend">
-    SFT (tulu_math_uc_mix): loss / grad-norm / LR / token accuracy / entropy /
-    tokens seen vs. global step. Final loss 0.77 over ~4.5B tokens; loss curve
-    from the failover-chain logs (72 logged steps).
-</p>
+<p class="sc-backup-legend">SFT (tulu_math_uc_mix): loss / grad-norm / LR / token accuracy / entropy / tokens seen vs. global step. Final loss 0.77 over ~4.5B tokens; loss curve from the failover-chain logs (72 logged steps).</p>
 
-<p class="sc-detail">
-    SFT gives the capability; the base model is the ceiling.
-</p>
+<p class="sc-detail">SFT gives the capability; the base model is the ceiling.</p>
 
 </Slide>
 
@@ -447,50 +323,17 @@ Stop here. Leave the links on screen for questions.
 ## Backup: post-training the 2B — GRPO
 
 <div class="sc-post-grid">
-    <SC26Chart
-        compact
-        kind="grpo-reward"
-        label="GRPO total reward versus step, EWMA with raw trace"
-    />
-    <SC26Chart
-        compact
-        kind="grpo-acc-reward"
-        label="GRPO accuracy reward versus step, EWMA with raw trace"
-    />
-    <SC26Chart
-        compact
-        kind="grpo-fmt-reward"
-        label="GRPO format reward versus step, EWMA"
-    />
-    <SC26Chart
-        compact
-        kind="grpo-length"
-        label="GRPO length penalty versus step, EWMA"
-    />
-    <SC26Chart
-        compact
-        kind="grpo-entropy"
-        label="GRPO entropy versus step, EWMA"
-    />
-    <SC26Chart
-        compact
-        kind="grpo-grad-norm"
-        label="GRPO gradient norm versus step, EWMA with raw trace"
-    />
+    <SC26Chart compact kind="grpo-reward" label="GRPO total reward versus step, EWMA with raw trace" />
+    <SC26Chart compact kind="grpo-acc-reward" label="GRPO accuracy reward versus step, EWMA with raw trace" />
+    <SC26Chart compact kind="grpo-fmt-reward" label="GRPO format reward versus step, EWMA" />
+    <SC26Chart compact kind="grpo-length" label="GRPO length penalty versus step, EWMA" />
+    <SC26Chart compact kind="grpo-entropy" label="GRPO entropy versus step, EWMA" />
+    <SC26Chart compact kind="grpo-grad-norm" label="GRPO gradient norm versus step, EWMA with raw trace" />
 </div>
 
-<p class="sc-backup-legend">
-    GRPO on the SFT'd 2B (sum_digits, 1000 steps, 8 nodes): accuracy reward
-    ~0.45 → ~0.77 (raw trace max ~0.95); format reward saturated by ~step 60.
-    Raw trace lightly decimated; trainer state lives on Sunspot.
-</p>
+<p class="sc-backup-legend">GRPO on the SFT'd 2B (sum_digits, 1000 steps, 8 nodes): accuracy reward ~0.45 → ~0.77 (raw trace max ~0.95); format reward saturated by ~step 60. Raw trace lightly decimated; trainer state lives on Sunspot.</p>
 
-<p class="sc-detail">
-    GRPO polishes an already-solved task. Full write-up:{' '}
-    <a href="https://github.com/saforem2/torchtitan/blob/ezpz/torchtitan/experiments/ezpz/docs/production/POST-TRAINING-2B.md">
-        POST-TRAINING-2B.md
-    </a>
-</p>
+<p class="sc-detail">GRPO polishes an already-solved task. Full write-up: <a href="https://github.com/saforem2/torchtitan/blob/ezpz/torchtitan/experiments/ezpz/docs/production/POST-TRAINING-2B.md">POST-TRAINING-2B.md</a></p>
 
 </Slide>
 
@@ -524,42 +367,19 @@ flowchart TB
     class proc procC
 ```
 
-<div
-    class="recovery-scopes-mobile"
-    aria-label="Recovery scopes, nested from job to node to process">
-    <div class="scope-card scope-job">
-        <div class="scope-label">
-            <span class="scope-icon">▦</span> JOB scope{' '}
-            <span class="scope-meta">PBS · hours</span>
-        </div>
-        <div class="scope-detail">
-            <em>crash / walltime</em>
-            <span aria-hidden="true">→</span>
-            <strong>chained resubmit</strong>
-        </div>
-        <div class="scope-card scope-node">
-            <div class="scope-label">
-                <span class="scope-icon">⬡</span> NODE scope{' '}
-                <span class="scope-meta">failover wrapper · minutes</span>
-            </div>
-            <div class="scope-detail">
-                <em>bad host detected</em>
-                <span aria-hidden="true">→</span>
-                <strong>swap from spare pool</strong>
-            </div>
-            <div class="scope-card scope-process">
-                <div class="scope-label">
-                    <span class="scope-icon">◉</span> PROCESS scope{' '}
-                    <span class="scope-meta">ezpz launch · seconds</span>
-                </div>
-                <div class="scope-detail">
-                    <em>stdout idle ≥ N s</em>
-                    <span aria-hidden="true">→</span>
-                    <strong>kill + backoff</strong>
-                </div>
-            </div>
-        </div>
+<div class="recovery-scopes-mobile" aria-label="Recovery scopes, nested from job to node to process">
+  <div class="scope-card scope-job">
+    <div class="scope-label"><span class="scope-icon">▦</span> JOB scope <span class="scope-meta">PBS · hours</span></div>
+    <div class="scope-detail"><em>crash / walltime</em><span aria-hidden="true">→</span><strong>chained resubmit</strong></div>
+    <div class="scope-card scope-node">
+      <div class="scope-label"><span class="scope-icon">⬡</span> NODE scope <span class="scope-meta">failover wrapper · minutes</span></div>
+      <div class="scope-detail"><em>bad host detected</em><span aria-hidden="true">→</span><strong>swap from spare pool</strong></div>
+      <div class="scope-card scope-process">
+        <div class="scope-label"><span class="scope-icon">◉</span> PROCESS scope <span class="scope-meta">ezpz launch · seconds</span></div>
+        <div class="scope-detail"><em>stdout idle ≥ N s</em><span aria-hidden="true">→</span><strong>kill + backoff</strong></div>
+      </div>
     </div>
+  </div>
 </div>
 
 </Slide>

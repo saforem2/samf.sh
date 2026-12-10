@@ -19,17 +19,12 @@ export const allPosts = (await getCollection('docs'))
             !id.endsWith('posts/index.mdx') &&
             !id.match(/^posts\/\d{4}\/index\.mdx$/) &&
             !id.match(/^posts\/\d{4}\/\d{2}\/index\.mdx$/) &&
-            !id.match(
-                /^posts\/(auroragpt|ai-for-physics|jupyter)\/index\.mdx$/,
-            ) &&
+            !id.match(/^posts\/(auroragpt|ai-for-physics|jupyter)\/index\.mdx$/) &&
             doc.data.date &&
             !doc.data.draft
         )
     })
-    .sort(
-        (a, b) =>
-            new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-    )
+    .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
 
 export const postTitleParts = /(\p{RGI_Emoji})/gv // whole emoji graphemes, each boxed to 2ch
 
@@ -67,7 +62,6 @@ export const allTalks = [...collectedTalks, ...legacy].sort(
 )
 
 ## <span class="doc-heading-icon" aria-hidden="true">&#xeb99;</span> About
-
 <div id="flex-container" style="display: flex; gap: 4ch; justify-content: space-between">
 
 <div style="width: min(78ch, round(50%, 1ch));">
@@ -99,19 +93,17 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 
 <LastUpdated path="src/pages/about/index.mdx" />
 
+
 > [!TIP] 🎶 Now Playing
 >
 > > > [!SUCCESS] Spotify
-> > >
-> > > <p>
-> > >     <a href="https://open.spotify.com/user/saforem2" target="_blank">
-> > >         <img
-> > >             src="https://spotify-github-profile.kittinanx.com/api/view?uid=saforem2&cover_image=true&theme=novatorem&show_offline=false&background_color=1CD7607F&interchange=true"
-> > >             alt="Now Playing"
-> > >             style="background-color:rgba(0,0,0,0.025); width:auto; max-width: 100%;"
-> > >         />
-> > >     </a>
-> > > </p>
+> > > <p><a href="https://open.spotify.com/user/saforem2" target="_blank">
+> > >     <img
+> > >         src="https://spotify-github-profile.kittinanx.com/api/view?uid=saforem2&cover_image=true&theme=novatorem&show_offline=false&background_color=1CD7607F&interchange=true"
+> > >         alt="Now Playing"
+> > >         style="background-color:rgba(0,0,0,0.025); width:auto; max-width: 100%;"
+> > >     />
+> > > </a></p>
 > >
 > > > [!NOTE] Last.fm
 > > >
@@ -303,78 +295,32 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 ## <span class="doc-heading-icon" aria-hidden="true">&#xeb26;</span> Posts
 
 <table id="posts-table">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Title</th>
-        </tr>
-    </thead>
-    <tbody>
-        {allPosts.map((post) => (
-            <tr>
-                <td>
-                    {(() => {
-                        const d = new Date(post.data.date)
-                        return `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`
-                    })()}
-                </td>
-                <td>
-                    <a href={`/${post.id.replace(/\/index\.(mdx?|md)$/, '/')}`}>
-                        {post.data.title
-                            .split(postTitleParts)
-                            .map((part, index) =>
-                                index % 2 ? (
-                                    <span class="post-title-emoji">{part}</span>
-                                ) : (
-                                    part
-                                ),
-                            )}
-                    </a>
-                </td>
-            </tr>
-        ))}
-    </tbody>
+<thead><tr><th>Date</th><th>Title</th></tr></thead>
+<tbody>
+{allPosts.map((post) => (
+<tr>
+<td>{(() => { const d = new Date(post.data.date); return `${d.getUTCFullYear()}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${String(d.getUTCDate()).padStart(2,'0')}`; })()}</td>
+<td><a href={`/${post.id.replace(/\/index\.(mdx?|md)$/, '/')}`}>{post.data.title.split(postTitleParts).map((part, index) => index % 2 ? <span class="post-title-emoji">{part}</span> : part)}</a></td>
+</tr>
+))}
+</tbody>
 </table>
 
 ## <span class="doc-heading-icon" aria-hidden="true">&#xeb1e;</span> Talks
 
 <table id="talks-table">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Title</th>
-            <th>Location</th>
-        </tr>
-    </thead>
-    <tbody>
-        {allTalks.map((talk) => (
-            <tr>
-                <td>{`${talk.date.getUTCFullYear()}/${String(talk.date.getUTCMonth() + 1).padStart(2, '0')}/${String(talk.date.getUTCDate()).padStart(2, '0')}`}</td>
-                <td>
-                    <a href={talk.url}>{talk.title}</a>
-                    {talk.videoUrl && (
-                        <>
-                            {' '}
-                            <a href={talk.videoUrl}>[video]</a>
-                        </>
-                    )}
-                </td>
-                <td>
-                    {talk.locationUrl ? (
-                        <a
-                            href={talk.locationUrl}
-                            target="_blank"
-                            rel="noopener">
-                            {talk.location}
-                        </a>
-                    ) : (
-                        talk.location
-                    )}
-                </td>
-            </tr>
-        ))}
-    </tbody>
+<thead><tr><th>Date</th><th>Title</th><th>Location</th></tr></thead>
+<tbody>
+{allTalks.map((talk) => (
+<tr>
+<td>{`${talk.date.getUTCFullYear()}/${String(talk.date.getUTCMonth()+1).padStart(2,'0')}/${String(talk.date.getUTCDate()).padStart(2,'0')}`}</td>
+<td><a href={talk.url}>{talk.title}</a>{talk.videoUrl && <> <a href={talk.videoUrl}>[video]</a></>}</td>
+<td>{talk.locationUrl ? (<a href={talk.locationUrl} target="_blank" rel="noopener">{talk.location}</a>) : talk.location}</td>
+</tr>
+))}
+</tbody>
 </table>
+
 
 <div id="listing-talks">
 
@@ -921,24 +867,19 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 >         src="https://media.slid.es/thumbnails/aec105f157069fcd9dbfa170dcaa7073/thumb.jpg?1723754148"
 >         alt="Deep Learning HMC for Improved Gauge Generation — title slide"
 >         loading="lazy"
->         style="width:100%;max-width:100%;aspect-ratio:1.3671875;object-fit:cover;display:block;"
->     />
+>         style="width:100%;max-width:100%;aspect-ratio:1.3671875;object-fit:cover;display:block;" />
 > </a>
 
 #### <span class="doc-heading-icon" aria-hidden="true">&#xeab0;</span> 2020
 
 > [!TIP] Machine Learning for Lattice QCD @ U. Iowa 2020
 >
-> <a
->     href="https://slides.com/samforeman/l2hmc-qcd"
->     target="_blank"
->     rel="noopener">
+> <a href="https://slides.com/samforeman/l2hmc-qcd" target="_blank" rel="noopener">
 >     <img
 >         src="https://media.slid.es/thumbnails/faa4b59878147903edf834901c898e3f/thumb.jpg?1657402696"
 >         alt="Machine Learning for Lattice QCD — title slide"
 >         loading="lazy"
->         style="width:100%;max-width:100%;aspect-ratio:1.3671875;object-fit:cover;display:block;"
->     />
+>         style="width:100%;max-width:100%;aspect-ratio:1.3671875;object-fit:cover;display:block;" />
 > </a>
 
 ## <span class="doc-heading-icon" aria-hidden="true">&#xeaa4;</span> Work
@@ -948,44 +889,42 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 
 <div id="work-table">
 
-| Year | Title                                                                                                                                                          |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026 | [Pre-Training AuroraGPT on Intel XPUs: A Portable Stack, Silent Failures, and Restart Economics][auroragpt-xpu-paper] (4th TPC Workshop at SC '26)             |
-| 2026 | [GLANCED-IO: Taming I/O Optimization for Deep Learning at Scale][glanced-io]                                                                                   |
-| 2026 | [Extending µP: Spectral Conditions for Feature Learning Across Optimizers][extending-mup]                                                                      |
-| 2026 | [Building an AI-native Research Ecosystem for Experimental Particle Physics: A Community Vision][ai-native-research]                                           |
+| Year | Title |
+| ---- | ----- |
+| 2026 | [Pre-Training AuroraGPT on Intel XPUs: A Portable Stack, Silent Failures, and Restart Economics][auroragpt-xpu-paper] (4th TPC Workshop at SC '26) |
+| 2026 | [GLANCED-IO: Taming I/O Optimization for Deep Learning at Scale][glanced-io] |
+| 2026 | [Extending µP: Spectral Conditions for Feature Learning Across Optimizers][extending-mup] |
+| 2026 | [Building an AI-native Research Ecosystem for Experimental Particle Physics: A Community Vision][ai-native-research] |
 | 2025 | [**AERIS**][Argonne Earth Systems Model for Reliable and Skillful Predictions][^aeris-bell]: Argonne Earth Systems Model for Reliable and Skillful Predictions |
-| 2025 | [Aurora: Architecting Argonne's First Exascale Supercomputer for Accelerated Scientific Discovery][aurora-paper]                                               |
-| 2025 | [HiPerRAG: High-Performance Retrieval Augmented Generation for Scientific Insights]                                                                            |
-| 2025 | [Automated Tuning for HMC Mass Ratios]                                                                                                                         |
-| 2025 | [MOFA: Discovering Materials for Carbon Capture with a GenAI and Simulation-Based Workflow]                                                                    |
-| 2024 | [**MProt-DPO**][mprot-paper][^mprot-bell]: Breaking the ExaFLOPS Barrier for Multimodal Protein Design with DPO                                                |
-| 2024 | [Intro to HPC Bootcamp: Engaging New Communities Through Energy Justice Projects]                                                                              |
-| 2024 | [Thorough Characterization and Analysis of Large Transformer Model Training At-Scale]                                                                          |
-| 2023 | [MLMC: Machine Learning Monte Carlo for Lattice Gauge Theory]                                                                                                  |
-| 2023 | [Protein Generation via Genome-scale Language Models with Bio-physical Scoring]                                                                                |
-| 2023 | [DeepSpeed4Science Initiative: Enabling Large-Scale Scientific Discovery]                                                                                      |
-| 2023 | [Comprehensive Performance Study of LLMs on Novel AI Accelerators]                                                                                             |
-| 2023 | [Exploratory Analysis of Climate Data with `ClimRR`][Foundation models for long term climate forecasting]                                                      |
-| 2023 | [**GenSLMs**][genslms-paper][^genslms-bell]: Genome-scale language models reveal SARS-Cov-2 evolutionary dynamics                                              |
-| 2022 | [Lattice QCD and Particle Physics]                                                                                                                             |
-| 2022 | [Applications of ML to Lattice QFT]                                                                                                                            |
-| 2021 | [LeapFrogLayers: Trainable Framework for Effective Sampling]                                                                                                   |
-| 2021 | [HMC with Normalizing Flows][] [\[slides\]][slides]                                                                                                            |
-| 2021 | [Deep Learning Hamiltonian Monte Carlo][] [\[+ poster\]][+ poster]                                                                                             |
-| 2020 | [Machine Learning and Neural Networks for Field Theory]                                                                                                        |
-| 2018 | [Examples of renormalization group transformations for image sets]                                                                                             |
-| 2018 | [RG inspired Machine Learning for lattice field theory]                                                                                                        |
-| 2018 | [Large Energy Density in Three-Plate Nanocapacitors due to Coulomb Blockade]                                                                                   |
-| 2014 | [Superconductivity of In and Sn Samples]                                                                                                                       |
+| 2025 | [Aurora: Architecting Argonne's First Exascale Supercomputer for Accelerated Scientific Discovery][aurora-paper] |
+| 2025 | [HiPerRAG: High-Performance Retrieval Augmented Generation for Scientific Insights] |
+| 2025 | [Automated Tuning for HMC Mass Ratios] |
+| 2025 | [MOFA: Discovering Materials for Carbon Capture with a GenAI and Simulation-Based Workflow] |
+| 2024 | [**MProt-DPO**][mprot-paper][^mprot-bell]: Breaking the ExaFLOPS Barrier for Multimodal Protein Design with DPO |
+| 2024 | [Intro to HPC Bootcamp: Engaging New Communities Through Energy Justice Projects] |
+| 2024 | [Thorough Characterization and Analysis of Large Transformer Model Training At-Scale] |
+| 2023 | [MLMC: Machine Learning Monte Carlo for Lattice Gauge Theory] |
+| 2023 | [Protein Generation via Genome-scale Language Models with Bio-physical Scoring] |
+| 2023 | [DeepSpeed4Science Initiative: Enabling Large-Scale Scientific Discovery] |
+| 2023 | [Comprehensive Performance Study of LLMs on Novel AI Accelerators] |
+| 2023 | [Exploratory Analysis of Climate Data with `ClimRR`][Foundation models for long term climate forecasting] |
+| 2023 | [**GenSLMs**][genslms-paper][^genslms-bell]: Genome-scale language models reveal SARS-Cov-2 evolutionary dynamics |
+| 2022 | [Lattice QCD and Particle Physics] |
+| 2022 | [Applications of ML to Lattice QFT] |
+| 2021 | [LeapFrogLayers: Trainable Framework for Effective Sampling] |
+| 2021 | [HMC with Normalizing Flows][] [\[slides\]][slides] |
+| 2021 | [Deep Learning Hamiltonian Monte Carlo][] [\[+ poster\]][+ poster] |
+| 2020 | [Machine Learning and Neural Networks for Field Theory] |
+| 2018 | [Examples of renormalization group transformations for image sets] |
+| 2018 | [RG inspired Machine Learning for lattice field theory] |
+| 2018 | [Large Energy Density in Three-Plate Nanocapacitors due to Coulomb Blockade] |
+| 2014 | [Superconductivity of In and Sn Samples] |
 
 </div>
 
 [^aeris-bell]: ✨ [*2025 ACM Gordon Bell Prize for Climate Modeling Finalist*]
-
 [^mprot-bell]: 🌟 [*2024 ACM Gordon Bell Finalist*]
-
-[^genslms-bell]: 🏆 [_ACM Gordon Bell Special Prize for High Performance Computing-Based COVID-19 Research_][ACM Gordon Bell Special Prize]
+[^genslms-bell]: 🏆 [*ACM Gordon Bell Special Prize for High Performance Computing-Based COVID-19 Research*][ACM Gordon Bell Special Prize]
 
 ### Detailed list
 
@@ -1274,12 +1213,9 @@ distributed-training toolkit for PBS and Slurm. It supports Intel, NVIDIA, and
 AMD GPUs, Apple Silicon, and CPU, and has run on Aurora, Polaris, Frontier,
 Perlmutter, LUMI, and Leonardo. Documentation: [ezpz.cool](https://ezpz.cool).
 
-<a href="https://github.com/saforem2/">
-    <code>saforem2</code>
-</a>
-'s 25 most recently pushed-to repositories, including forks and other people's
-projects I've landed merged PRs in. Click any column header to re-sort. See the
-[full project list](/projects).
+<a href="https://github.com/saforem2/"><code>saforem2</code></a>'s 25 most recently
+pushed-to repositories, including forks and other people's projects I've landed
+merged PRs in. Click any column header to re-sort. See the [full project list](/projects).
 
 <style>{`
   #repo-table {
@@ -1351,39 +1287,18 @@ projects I've landed merged PRs in. Click any column header to re-sort. See the
 
 <p id="repo-grid-status">Loading repositories from GitHub…</p>
 <table id="repo-table" hidden>
-    <thead>
-        <tr>
-            <th data-sort="stars">
-                <button type="button" aria-label="Sort by stars">
-                    ⭐ <span class="repo-arrow"></span>
-                </button>
-            </th>
-            <th data-sort="updated" data-sort-dir="desc">
-                <button type="button" aria-label="Sort by last updated">
-                    Updated <span class="repo-arrow"></span>
-                </button>
-            </th>
-            <th data-sort="name">
-                <button type="button" aria-label="Sort by repository name">
-                    Repo <span class="repo-arrow"></span>
-                </button>
-            </th>
-            <th>Description</th>
-            <th data-sort="lang">
-                <button type="button" aria-label="Sort by language">
-                    Lang <span class="repo-arrow"></span>
-                </button>
-            </th>
-        </tr>
-    </thead>
-    <tbody></tbody>
+  <thead>
+    <tr>
+      <th data-sort="stars"><button type="button" aria-label="Sort by stars">⭐ <span class="repo-arrow"></span></button></th>
+      <th data-sort="updated" data-sort-dir="desc"><button type="button" aria-label="Sort by last updated">Updated <span class="repo-arrow"></span></button></th>
+      <th data-sort="name"><button type="button" aria-label="Sort by repository name">Repo <span class="repo-arrow"></span></button></th>
+      <th>Description</th>
+      <th data-sort="lang"><button type="button" aria-label="Sort by language">Lang <span class="repo-arrow"></span></button></th>
+    </tr>
+  </thead>
+  <tbody></tbody>
 </table>
-<div
-    id="repo-grid"
-    data-github-user="saforem2"
-    data-limit="35"
-    data-show-cards="false"
-    hidden></div>
+<div id="repo-grid" data-github-user="saforem2" data-limit="35" data-show-cards="false" hidden></div>
 
 <script>{`
   (async function () {
@@ -1745,7 +1660,8 @@ projects I've landed merged PRs in. Click any column header to re-sort. See the
           asynchronous checkpointing.
         - Technical lead for the ALCF MORPH LDRD.
         - Co-PI on the DOE Genesis Mission Phase II project “Lattice QCD at the
-          Intelligence Frontier,” selected for award negotiation in October 2026.
+          Intelligence Frontier,” selected for award negotiation in October
+          2026.
         - [Argonne staff profile](https://www.alcf.anl.gov/about/people/sam-foreman)
 - **CASE Joint Appointment**
     - _University of Chicago, Consortium for Advanced Science and Engineering_
@@ -1857,30 +1773,14 @@ projects I've landed merged PRs in. Click any column header to re-sort. See the
 
 <div class="flex-container" style="gap: 1ch; text-align: center; flex-wrap: wrap; align-items: stretch;">
 
-<a
-    href="https://github.com/kittinan/spotify-github-profile"
-    style="flex: 1 1 30%;">
-    <img
-        loading="lazy"
-        alt="Spotify profile showing recently played music"
-        style="max-width: 100%; height: auto;"
-        src="https://spotify-github-profile.kittinanx.com/api/view?uid=saforem2&cover_image=true&loading=lazy&theme=default&show_offline=false&background_color=f8f8f8&interchange=false"
-    />
+<a href="https://github.com/kittinan/spotify-github-profile" style="flex: 1 1 30%;">
+    <img loading="lazy" alt="Spotify profile showing recently played music" style="max-width: 100%; height: auto;" src="https://spotify-github-profile.kittinanx.com/api/view?uid=saforem2&cover_image=true&loading=lazy&theme=default&show_offline=false&background_color=f8f8f8&interchange=false" />
 </a>
 
-<iframe
-    loading="lazy"
-    title="Currently playing track"
-    src="https://descent.live/saforem2"
-    style="flex: 1 1 30%; border: none; height: 20lh;"></iframe>
+<iframe loading="lazy" title="Currently playing track" src="https://descent.live/saforem2" style="flex: 1 1 30%; border: none; height: 20lh;"></iframe>
 
 <a href="https://last.fm/user/saforem2" style="flex: 1 1 30%;">
-    <img
-        loading="lazy"
-        alt="Recently played tracks on Last.fm"
-        style="max-width: 100%; height: auto;"
-        src="https://lastfm-recently-played.vercel.app/api?user=saforem2"
-    />
+    <img loading="lazy" alt="Recently played tracks on Last.fm" style="max-width: 100%; height: auto;" src="https://lastfm-recently-played.vercel.app/api?user=saforem2" />
 </a>
 
 </div>
@@ -1891,30 +1791,14 @@ projects I've landed merged PRs in. Click any column header to re-sort. See the
 
 <div class="flex-container" style="gap: 1ch; text-align: center; flex-wrap: wrap; align-items: stretch;">
 
-<a
-    href="https://github.com/kittinan/spotify-github-profile"
-    style="flex: 1 1 30%;">
-    <img
-        loading="lazy"
-        alt="Spotify profile showing recently played music"
-        style="max-width: 100%; height: auto;"
-        src="https://spotify-github-profile.kittinanx.com/api/view?uid=saforem2&cover_image=true&loading=lazy&theme=default&show_offline=false&background_color=1c1c1c&interchange=false"
-    />
+<a href="https://github.com/kittinan/spotify-github-profile" style="flex: 1 1 30%;">
+    <img loading="lazy" alt="Spotify profile showing recently played music" style="max-width: 100%; height: auto;" src="https://spotify-github-profile.kittinanx.com/api/view?uid=saforem2&cover_image=true&loading=lazy&theme=default&show_offline=false&background_color=1c1c1c&interchange=false" />
 </a>
 
-<iframe
-    loading="lazy"
-    title="Currently playing track"
-    src="https://descent.live/saforem2"
-    style="flex: 1 1 30%; border: none; height: 20lh;"></iframe>
+<iframe loading="lazy" title="Currently playing track" src="https://descent.live/saforem2" style="flex: 1 1 30%; border: none; height: 20lh;"></iframe>
 
 <a href="https://last.fm/user/saforem2" style="flex: 1 1 30%;">
-    <img
-        loading="lazy"
-        alt="Recently played tracks on Last.fm"
-        style="max-width: 100%; height: auto;"
-        src="https://lastfm-recently-played.vercel.app/api?user=saforem2"
-    />
+    <img loading="lazy" alt="Recently played tracks on Last.fm" style="max-width: 100%; height: auto;" src="https://lastfm-recently-played.vercel.app/api?user=saforem2" />
 </a>
 
 </div>
@@ -2143,3 +2027,5 @@ projects I've landed merged PRs in. Click any column header to re-sort. See the
 [SC24 Workshop: High Performance Python for Science at Scale (HPPSS)]: https://hppss.github.io/SC24/
 [SC23 Workshop: High Performance Python for Science at Scale (HPPSS)]: https://hppss.github.io/SC23/
 [Machine Learning and Quantum Computing for Earth Sciences]: https://17.usnccm.org/702
+
+
