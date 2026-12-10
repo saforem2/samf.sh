@@ -34,6 +34,121 @@
     padding-inline-start: 0;
 }
 
+/* Empty/aria-hidden: the terminal cell isn't part of the title or a copy
+   target. The word joiner is generated so the cell follows the last word,
+   including when a long title wraps. */
+.doc-title-cursor {
+    user-select: none;
+    white-space: nowrap;
+
+    &::before {
+        content: '\2060\00a0';
+    }
+
+    &::after {
+        content: '';
+        display: inline-block;
+        inline-size: 1ch;
+        block-size: 0.85em;
+        background-color: currentColor;
+        vertical-align: -0.09em;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* Settle to a static cursor within five seconds. */
+        &::after {
+            animation: doc-title-blink 1s step-end 4;
+        }
+
+        &[data-settled]::after {
+            animation: none;
+        }
+    }
+}
+
+@keyframes doc-title-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Reverse video: selection and keyboard focus swap the page's own ink and
+   paper (ANSI 0/15), so they stay legible over every pastel fill. Scoped to
+   the two custom themes and the doc layout; decks and other presets keep
+   their own selection colours. */
+:where(
+        html[data-webtui-theme='custom-light'],
+        html[data-webtui-theme='custom-dark'],
+        html[data-webtui-theme='sam-light'],
+        html[data-webtui-theme='sam-dark']
+    )
+    #doc-layout {
+    --doc-reverse-bg: var(--foreground0);
+    --doc-reverse-fg: var(--background0);
+
+    & ::selection {
+        background-color: var(--doc-reverse-bg);
+        color: var(--doc-reverse-fg);
+    }
+
+    @media (forced-colors: none) {
+        &
+            :is(a:any-link, button, summary):not(.sidebar-action):is(
+                :focus-visible,
+                [data-vim-focused='true']:focus
+            ) {
+            /* The block fill is reserved for the actual control, not a
+               whole focused scroll region, table, figure or code block.
+               The sidebar keycaps keep their own per-key accent focus. */
+            background-color: var(--doc-reverse-bg) !important;
+            color: var(--doc-reverse-fg) !important;
+
+            &
+                :is(
+                    .heading-anchor,
+                    h2,
+                    h3,
+                    h4,
+                    h5,
+                    h6,
+                    .cat-key,
+                    code,
+                    span[pad-]
+                ) {
+                color: inherit !important;
+            }
+
+            &::before,
+            &::after {
+                color: inherit;
+            }
+
+            & [is-~='badge'] {
+                --badge-color: var(--doc-reverse-bg) !important;
+                --badge-text: var(--doc-reverse-fg) !important;
+                color: var(--badge-text) !important;
+            }
+        }
+
+        & :is(:focus-visible, [data-vim-focused='true']:focus) {
+            outline: 2px solid var(--doc-reverse-bg);
+            outline-offset: 1px;
+        }
+    }
+}
+
+@media (forced-colors: active) {
+    #doc-layout :is(:focus-visible, [data-vim-focused='true']:focus) {
+        outline: 2px solid Highlight !important;
+        outline-offset: -2px;
+    }
+
+    .doc-title-cursor::after {
+        border-inline-start: 1ch solid CanvasText;
+        box-sizing: border-box;
+    }
+}
+
 /* Keep WebTUI's `isolation: isolate` on #doc-article — the box
    border's ::before draws at z-index: -1 and needs the article's
    own stacking context to paint against. Without isolation, the

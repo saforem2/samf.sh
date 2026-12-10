@@ -451,7 +451,7 @@ const articleSchema =
             <script type="application/ld+json" set:html={articleSchema} />
         )
     }
-    <column self-="grow">
+    <column self-="grow" id="doc-layout">
         <Filter />
         <row self-="grow" gap-="0" id="doc-columns">
             <div id="sidebar-container" class="mobile-hidden">
@@ -483,7 +483,11 @@ const articleSchema =
                 </div>
                 <header>
                     <div is-="badge" variant-="background0">
-                        <h1>{frontmatter.title}</h1>
+                        <h1
+                            >{frontmatter.title}<span
+                                class="doc-title-cursor"
+                                aria-hidden="true"></span></h1
+                        >
                     </div>
                 </header>
                 <row gap-="1" self-="grow">
@@ -1788,6 +1792,11 @@ const articleSchema =
                         titleEl.style.removeProperty('--h1-prefix')
                         titleEl.style.removeProperty('color')
                         titleEl.innerHTML = titleEl.dataset.originalHtml
+                        // Re-inserting the cursor would replay its blink on
+                        // every scroll near the top; keep it static instead.
+                        titleEl
+                            .querySelector('.doc-title-cursor')
+                            ?.setAttribute('data-settled', '')
                     }
                 }
             }

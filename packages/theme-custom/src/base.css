@@ -1,31 +1,50 @@
 @layer base {
     [data-webtui-theme='custom-light'],
     [data-webtui-theme='sam-light'] {
+        /* ANSI order: black, red, green, yellow, blue, magenta, cyan, white;
+           then the eight bright slots. These are also the source hues for
+           the existing pastel fills. */
+        --ansi-0: #262626;
+        --ansi-1: #e05661;
+        --ansi-2: #05a551;
+        --ansi-3: #fd971f;
+        --ansi-4: #2196f3;
+        --ansi-5: #9373d6;
+        --ansi-6: #00838f;
+        --ansi-7: #b5b5b5;
+        --ansi-8: #767676;
+        --ansi-9: #ff5722;
+        --ansi-10: #72c67e;
+        --ansi-11: #ffc35f;
+        --ansi-12: oklch(56% 0.25 262);
+        --ansi-13: #ff1a8f;
+        --ansi-14: #00b8d4;
+        --ansi-15: #ffffff;
+
         --oklch-scale: 0.85;
         --pre-line-height: 1.3;
-        --text: #666666;
+        --text: var(--foreground1);
         --base: oklch(from #eff1f5 l c h);
         --mantle: oklch(from #e6e9ef l c h);
         --crust: oklch(from #e4e4e4 l c h);
         --pre-background: transparent;
         --pre-linenumber-fg: oklch(from #dddddd l c h);
-        /* Inline <code> sits on the #FFFFFF page next to white code blocks;
-           keep the chip white instead of the cool --background1 gray. */
+        /* Inline <code> sits on the paper surface, not on the panel gray. */
         --code-bg: var(--background0);
         --code-fg: var(--foreground1);
         --bs-body-bg: var(--background1);
         --bs-border-color: var(--background2);
         --callout-color: var(--foreground2);
-        /* Pure gray: dark → light (0 = darkest text) */
-        --foreground0: oklch(from #262626 l c h);
+        /* Gray ramp, dark → light (0 = darkest text). Ends sit on ANSI
+           slots; intermediate neutrals stay literal so panels keep their
+           exact values. #767676 is the lightest gray that still clears
+           WCAG AA (4.54:1 on #fff). */
+        --foreground0: var(--ansi-0);
         --foreground1: oklch(from #666666 l c h);
-        /* #767676 is the lightest gray that still clears WCAG AA (4.54:1 on
-           #fff) — #999 was 2.85:1. Kept as light as AA allows so the dim/
-           normal (fg2 vs fg1 #666) distinction survives. */
-        --foreground2: oklch(from #767676 l c h);
-        --foreground3: oklch(from #b5b5b5 l c h);
+        --foreground2: var(--ansi-8);
+        --foreground3: var(--ansi-7);
         /* Pure gray: light → dark (0 = lightest base) */
-        --background0: oklch(from #ffffff l c h);
+        --background0: var(--ansi-15);
         --background1: oklch(from #f2f2f2 l c h);
         --background2: oklch(from #ebebeb l c h);
         --background3: oklch(from #e0e0e0 l c h);
@@ -56,10 +75,8 @@
         /*--url: oklch(from #039BE5 l c h);*/
         /* --h3: oklch(from #2196f3 l c h);*/
         /* --url: oklch(from #5c7cfa l c h); */
-        /* Bright blue links: oklch(56% 0.25 262) (~#0a62ff) — a vivid,
-           slightly more saturated blue at 5.01:1 on #fff (passes WCAG AA).
-           (Was #1273e0 at 4.61:1.) */
-        --url: oklch(56% 0.25 262);
+        /* Bright blue links (~#0a62ff). */
+        --url: var(--ansi-12);
         /* --h1: oklch(from #F44336 l c h); */
         --h1: var(--accent);
         --h2: var(--blue);
@@ -73,22 +90,20 @@
         --flamingo: oklch(from #f0c6c6 l c h);
         /* Red/orange taken from the lushify-light editor theme
            (ErrorMsg / lualine_a_visual hues). */
-        --red: oklch(from #e05661 l c h);
-        --orange: oklch(from #ff5722 l c h);
+        --red: var(--ansi-1);
+        --orange: var(--ansi-9);
         --peach: oklch(from #ff794e l c h);
-        --yellow: oklch(from #fd971f l c h);
-        --green: oklch(from #05a551 l c h);
-        --teal: oklch(from #8bd5ca l c h);
+        --yellow: var(--ansi-3);
+        --green: var(--ansi-2);
         --sky: oklch(from #91d7e3 l c h);
-        --aqua: oklch(#84d6eb l c h);
+        --aqua: var(--ansi-14);
         --sapphire: oklch(from #7dc4e4 l c h);
-        --blue: oklch(from #2196f3 l c h);
-        --purple: oklch(from #9373d6 l c h);
-        --aqua: oklch(from #00b8d4 l c h);
-        --teal: oklch(from #00838f l c h);
+        --blue: var(--ansi-4);
+        --purple: var(--ansi-5);
+        --teal: var(--ansi-6);
         --pink: #ef6292;
         /* --accent: oklch(from #f92672 l c h); */
-        --accent: oklch(from #ff1a8f l c h);
+        --accent: var(--ansi-13);
         --mauve: oklch(from #c6a0f6 l c h);
         --lavender: oklch(from #b7bdf8 l c h);
         --maroon: oklch(from #ee99a0 l c h);
@@ -104,6 +119,23 @@
 
     [data-webtui-theme='custom-dark'],
     [data-webtui-theme='sam-dark'] {
+        --ansi-0: #1c1c1c;
+        --ansi-1: #ff6b6b;
+        --ansi-2: #40c057;
+        --ansi-3: #ffe14d;
+        --ansi-4: #29b6f6;
+        --ansi-5: #ae81ff;
+        --ansi-6: #38d9a9;
+        --ansi-7: #b5b5b5;
+        --ansi-8: #8c8c8c;
+        --ansi-9: #ff8f2b;
+        --ansi-10: #82c91e;
+        --ansi-11: #ffff00;
+        --ansi-12: #82b1ff;
+        --ansi-13: #f26eb4;
+        --ansi-14: #00b8d4;
+        --ansi-15: #ffffff;
+
         --oklch-scale: 1.15;
         --pre-background: transparent;
         --pre-line-height: 1.3;
@@ -125,28 +157,27 @@
         /* --h6: oklch(from #fff59d calc(l * 1.05) calc(c * 1.35) h); */
         /* --accent: oklch(from #e599f7 l c h); */
         /* --accent: oklch(from #fc1a70 l c h); */
-        --accent: oklch(from #ffff00 l c h);
+        --accent: var(--ansi-11);
         /* --accent: oklch(from #f92672 l c h); */
         /* --url: var(--foreground2); */
         /* --url: oklch(from #67C8F2 l c h); */
 
-        --url: oklch(from #82b1ff l c h);
+        --url: var(--ansi-12);
         --code-bg: oklch(from #282828 l c h);
-        --code-fg: oklch(from var(--foreground1) l c h);
+        --code-fg: var(--foreground1);
         --bs-body-bg: var(--background1);
         --bs-border-color: var(--background2);
-        --base: oklch(from #1c1c1c l c h);
+        --base: var(--background0);
         --mantle: oklch(from #111111 l c h);
         --crust: oklch(from #101010 l c h);
 
-        /* Pure gray: light → dark (0 = brightest text) */
-        --foreground0: oklch(from #ffffff l c h);
-        --foreground1: oklch(from #b5b5b5 l c h);
-        --foreground2: oklch(from #8c8c8c l c h);
+        --foreground0: var(--ansi-15);
+        --foreground1: var(--ansi-7);
+        --foreground2: var(--ansi-8);
         --foreground3: oklch(from #525252 l c h);
-
-        /* Pure gray: dark → light (0 = darkest base) */
-        --background0: oklch(from #1c1c1c l c h);
+        /* Pure gray: dark → light (0 = darkest base). Intermediate neutrals
+           stay literal. */
+        --background0: var(--ansi-0);
         --background1: oklch(from #222222 l c h);
         --background2: oklch(from #3a3a3a l c h);
         --background3: oklch(from #525252 l c h);
@@ -171,24 +202,24 @@
              - --aqua had two declarations (#84d6eb then #00b8d4 won); de-duped
                to the single #00b8d4.
            Other accents already sit in the band, so their hues are unchanged. */
-        --red: oklch(from #ff6b6b l c h);
+        --red: var(--ansi-1);
         --peach: oklch(from #ff9d66 l c h);
-        --orange: oklch(from #ff8f2b l c h);
-        --yellow: oklch(from #ffe14d l c h);
-        --lime: oklch(from #82c91e l c h);
-        --green: oklch(from #40c057 l c h);
-        --teal: oklch(from #38d9a9 l c h);
+        --orange: var(--ansi-9);
+        --yellow: var(--ansi-3);
+        --lime: var(--ansi-10);
+        --green: var(--ansi-2);
+        --teal: var(--ansi-6);
         --sky: oklch(from #91d7e3 l c h);
         --sapphire: oklch(from #7dc4e4 l c h);
-        --blue: oklch(from #29b6f6 l c h);
-        --purple: oklch(from #ae81ff l c h);
-        --aqua: oklch(from #00b8d4 l c h);
+        --blue: var(--ansi-4);
+        --purple: var(--ansi-5);
+        --aqua: var(--ansi-14);
         /* --pink sat at 0.272 chroma (near max for its hue) and read as the
            loudest accent in the row; everything else sits at 0.14-0.18.
            #f26eb4 (L 0.74 / C 0.18 / H ~347) keeps the same lightness and
            roughly the same contrast (6.7:1 on #1c1c1c) at a chroma that sits
            with the rest of the palette. */
-        --pink: oklch(from #f26eb4 l c h);
+        --pink: var(--ansi-13);
         --mauve: oklch(from #c6a0f6 l c h);
         --lavender: oklch(from #b7bdf8 l c h);
         --maroon: oklch(from #ee99a0 l c h);
@@ -207,23 +238,7 @@
         /* --teal: oklch(from #00838f l c h); */
         /* --pink: oklch(from #E64980 l c h); */
 
-        --ansi0: oklch(#777777 l c h);
-        --ansi1: oklch(#ff006f l c h);
-        --ansi2: oklch(#00ff33 l c h);
-        --ansi3: oklch(#fffe00 l c h);
-        --ansi4: oklch(#bb85ff l c h);
-        --ansi5: oklch(#ff77ff l c h);
-        --ansi6: oklch(#65d9ee l c h);
-        --ansi7: oklch(#838383 l c h);
-        --ansi8: oklch(#888888 l c h);
-        --ansi9: oklch(#ff3d49 l c h);
-        --ansi10: oklch(#98ff28 l c h);
-        --ansi11: oklch(#ffa725 l c h);
-        --ansi12: oklch(#00b6e8 l c h);
-        --ansi13: oklch(#ff00ff l c h);
-        --ansi14: oklch(#00dda6 l c h);
-        --ansi15: oklch(#999999 l c h);
-        --ansi-fg: oklch(#cccccc l c h);
+        --ansi-fg: oklch(from #cccccc l c h);
 
         --navbar-bg: oklch(from rgba(28, 28, 28, 0.95) l c h);
         --navbar-fg: oklch(from #838383 l c h);
@@ -345,47 +360,47 @@
         /* --h6-fg-color: var(--red-fg); */
         /* --h6-bg-color: var(--red-bg); */
 
-        --ansi-white-fg: var(--ansi7);
-        --ansi-white-bg: var(--ansi0);
-        --ansi-bright-white-fg: var(--ansi15);
-        --ansi-bright-white-bg: var(--ansi0);
+        --ansi-white-fg: var(--ansi-7);
+        --ansi-white-bg: var(--ansi-0);
+        --ansi-bright-white-fg: var(--ansi-15);
+        --ansi-bright-white-bg: var(--ansi-0);
 
-        --ansi-black: var(--ansi0);
-        --ansi-bright-black: var(--ansi8);
-        --ansi-black-fg: var(--ansi7);
-        --ansi-black-bg: var(--ansi0);
-        --ansi-bright-black-fg: var(--ansi8);
-        --ansi-bright-black-bg: var(--ansi0);
+        --ansi-black: var(--ansi-0);
+        --ansi-bright-black: var(--ansi-8);
+        --ansi-black-fg: var(--ansi-7);
+        --ansi-black-bg: var(--ansi-0);
+        --ansi-bright-black-fg: var(--ansi-8);
+        --ansi-bright-black-bg: var(--ansi-0);
 
-        --ansi-red-fg: var(--ansi1);
-        --ansi-bright-red-fg: var(--ansi9);
-        --ansi-red-bg: var(--ansi0);
-        --ansi-bright-red-bg: var(--ansi0);
+        --ansi-red-fg: var(--ansi-1);
+        --ansi-bright-red-fg: var(--ansi-9);
+        --ansi-red-bg: var(--ansi-0);
+        --ansi-bright-red-bg: var(--ansi-0);
 
-        --ansi-green-fg: var(--ansi2);
-        --ansi-bright-green-fg: var(--ansi10);
-        --ansi-green-bg: var(--ansi0);
-        --ansi-bright-green-bg: var(--ansi0);
+        --ansi-green-fg: var(--ansi-2);
+        --ansi-bright-green-fg: var(--ansi-10);
+        --ansi-green-bg: var(--ansi-0);
+        --ansi-bright-green-bg: var(--ansi-0);
 
-        --ansi-yellow-fg: var(--ansi3);
-        --ansi-bright-yellow-fg: var(--ansi11);
-        --ansi-yellow-bg: var(--ansi0);
-        --ansi-bright-yellow-bg: var(--ansi0);
+        --ansi-yellow-fg: var(--ansi-3);
+        --ansi-bright-yellow-fg: var(--ansi-11);
+        --ansi-yellow-bg: var(--ansi-0);
+        --ansi-bright-yellow-bg: var(--ansi-0);
 
-        --ansi-blue-fg: var(--ansi4);
-        --ansi-bright-blue-fg: var(--ansi12);
-        --ansi-blue-bg: var(--ansi0);
-        --ansi-bright-blue-bg: var(--ansi0);
+        --ansi-blue-fg: var(--ansi-4);
+        --ansi-bright-blue-fg: var(--ansi-12);
+        --ansi-blue-bg: var(--ansi-0);
+        --ansi-bright-blue-bg: var(--ansi-0);
 
-        --ansi-magenta-fg: var(--ansi5);
-        --ansi-bright-magenta-fg: var(--ansi13);
-        --ansi-magenta-bg: var(--ansi0);
-        --ansi-bright-magenta-bg: var(--ansi0);
+        --ansi-magenta-fg: var(--ansi-5);
+        --ansi-bright-magenta-fg: var(--ansi-13);
+        --ansi-magenta-bg: var(--ansi-0);
+        --ansi-bright-magenta-bg: var(--ansi-0);
 
-        --ansi-cyan-fg: var(--ansi6);
-        --ansi-bright-cyan-fg: var(--ansi14);
-        --ansi-cyan-bg: var(--ansi0);
-        --ansi-bright-cyan-bg: var(--ansi0);
+        --ansi-cyan-fg: var(--ansi-6);
+        --ansi-bright-cyan-fg: var(--ansi-14);
+        --ansi-cyan-bg: var(--ansi-0);
+        --ansi-bright-cyan-bg: var(--ansi-0);
     }
 
     /* Scrollbars: intentionally LEFT UNSTYLED at the theme root.
