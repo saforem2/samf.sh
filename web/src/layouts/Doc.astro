@@ -2647,7 +2647,7 @@ const articleSchema =
             count.className = 'fold-count'
             heading.append(count)
             if (inTalks && total > 0) {
-                count.textContent = `+${total} ${noun}`
+                count.textContent = `${total} ${noun}`
                 heading.parentElement?.setAttribute(
                     'aria-label',
                     `${name}, ${total} ${noun}`,
@@ -2675,7 +2675,7 @@ const articleSchema =
             for (const [fold, count, name] of lineCounts) {
                 const n = hiddenLines(fold)
                 const unit = n === 1 ? 'line' : 'lines'
-                count.textContent = `+${n} ${unit}`
+                count.textContent = `${n} ${unit}`
                 fold.querySelector(':scope > summary')?.setAttribute(
                     'aria-label',
                     `${name}, ${n} ${unit}`,

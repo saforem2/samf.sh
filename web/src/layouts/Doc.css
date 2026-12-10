@@ -954,22 +954,6 @@ h6::before {
     border-radius: 0;
 }
 
-#main-content .terminal-fold > summary {
-    font-style: normal;
-}
-
-#main-content .terminal-fold > summary::before {
-    content: '▸' / '' !important;
-    order: 0;
-    margin-inline: 0 1ch;
-    padding: 0;
-    color: var(--callout-color, var(--foreground2));
-}
-
-#main-content .terminal-fold[open] > summary::before {
-    content: '▾' / '' !important;
-}
-
 #main-content .terminal-fold > summary::after {
     content: none;
 }
@@ -983,23 +967,25 @@ h6::before {
     column-gap: 1ch;
 }
 
-/* Callouts fold the same way as headings: ▸/▾ on the left, title, then
-   the same fading dot leader, instead of a +/x pinned to the right. */
+/* Collapsed folds keep main's cues (italic label, `+` on the right) and
+   add a dot leader + count between the label and the `+`. The callout's
+   `+`/`x` glyph is ::before reordered to the end; push it past the count. */
 #main-content
     details.callout[is-~='accordion']:not(.callout-inline)
     > summary::before {
-    content: '▸' / '';
-    order: -1;
-    margin-inline: 0;
-    padding: 0;
-    color: var(--callout-color, var(--foreground2));
-    font-weight: var(--font-weight-normal);
+    order: 2;
 }
 
 #main-content
-    details.callout[is-~='accordion']:not(.callout-inline)[open]
+    details.callout[is-~='accordion']:not(.callout-inline):not([open])
+    > summary {
+    font-style: italic;
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)
     > summary::before {
-    content: '▾' / '';
+    font-style: normal;
 }
 
 #main-content
