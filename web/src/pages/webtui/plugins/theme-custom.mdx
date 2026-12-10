@@ -389,81 +389,39 @@ Adds variants to buttons matching all custom accent colors, plus `dim` and `brig
 
 ## CSS Variables
 
-### Custom Light
+Both variants define `--ansi-0` through `--ansi-15` in ANSI order. The
+slots carry the theme's existing hex values, so the accent hues, pastel
+fills and their transitions are unchanged.
 
-```css
-[data-webtui-theme='custom-light'] {
-    --oklch-scale: 0.85;
-    --text: oklch(from #333333 l c h);
-    --base: oklch(from #eff1f5 l c h);
-    --mantle: oklch(from #e6e9ef l c h);
-    --crust: oklch(from #e4e4e4 l c h);
+| Slot | Role           | Custom Light          | Custom Dark |
+| ---: | -------------- | --------------------- | ----------- |
+|    0 | Black          | `#262626`             | `#1c1c1c`   |
+|    1 | Red            | `#e05661`             | `#ff6b6b`   |
+|    2 | Green          | `#05a551`             | `#40c057`   |
+|    3 | Yellow         | `#fd971f`             | `#ffe14d`   |
+|    4 | Blue           | `#2196f3`             | `#29b6f6`   |
+|    5 | Magenta        | `#9373d6`             | `#ae81ff`   |
+|    6 | Cyan           | `#00838f`             | `#38d9a9`   |
+|    7 | White          | `#b5b5b5`             | `#b5b5b5`   |
+|    8 | Bright black   | `#767676`             | `#8c8c8c`   |
+|    9 | Bright red     | `#ff5722`             | `#ff8f2b`   |
+|   10 | Bright green   | `#72c67e`             | `#82c91e`   |
+|   11 | Bright yellow  | `#ffc35f`             | `#ffff00`   |
+|   12 | Bright blue    | `oklch(56% 0.25 262)` | `#82b1ff`   |
+|   13 | Bright magenta | `#ff1a8f`             | `#f26eb4`   |
+|   14 | Bright cyan    | `#00b8d4`             | `#00b8d4`   |
+|   15 | Bright white   | `#ffffff`             | `#ffffff`   |
 
-    /* Foreground / Background */
-    --foreground0: oklch(from #000000 l c h);
-    --foreground1: oklch(from #333333 l c h);
-    --foreground2: oklch(from #888888 l c h);
-    --foreground3: oklch(from #aaaaaa l c h);
-    --background0: oklch(from #ffffff l c h);
-    --background1: oklch(from #f8f8f8 l c h);
-    --background2: oklch(from #cccccc l c h);
-    --background3: oklch(from #999999 l c h);
-
-    /* Accent Colors */
-    --red: oklch(from #e05661 l c h);
-    --green: oklch(from #05a551 l c h);
-    --yellow: oklch(from #fd971f l c h);
-    --blue: oklch(from #2196f3 l c h);
-    --purple: oklch(from #9373d6 l c h);
-    --aqua: oklch(from #00b8d4 l c h);
-    --orange: oklch(from #ff5722 l c h);
-    --pink: #ef6292;
-    --teal: oklch(from #00838f l c h);
-}
-```
-
-### Custom Dark
-
-```css
-[data-webtui-theme='custom-dark'] {
-    --oklch-scale: 1.15;
-    --text: #eeeeee;
-    --base: oklch(from #1c1c1c l c h);
-    --mantle: oklch(from #111111 l c h);
-    --crust: oklch(from #101010 l c h);
-
-    /* Foreground / Background */
-    --foreground0: oklch(from #eeeeee l c h);
-    --foreground1: oklch(from #cccccc l c h);
-    --foreground2: oklch(from #888888 l c h);
-    --foreground3: #999999;
-    --background0: oklch(from #1c1c1c l c h);
-    --background1: oklch(from #242424 l c h);
-    --background2: oklch(from #333333 l c h);
-    --background3: oklch(from #777777 l c h);
-
-    /* Catppuccin Macchiato Accent Colors */
-    --rosewater: #f4dbd6;
-    --flamingo: #f0c6c6;
-    --pink: oklch(from #f26eb4 l c h);
-    --mauve: #c6a0f6;
-    --red: #ed8796;
-    --maroon: #ee99a0;
-    --peach: #ff9d66;
-    --yellow: oklch(from #FFE14D l c h);
-    --green: #a6da95;
-    --teal: #8bd5ca;
-    --sky: #91d7e3;
-    --sapphire: #7dc4e4;
-    --blue: #8aadf4;
-    --lavender: #b7bdf8;
-
-    /* Additional Colors */
-    --orange: oklch(from #FF8F2B l c h);
-    --aqua: #84d6eb;
-    --purple: #ef7fff;
-}
-```
+- `--background0` and `--foreground0` use slots 15 and 0 in light mode,
+  switched in dark mode. `--foreground2` (dim text, comments) uses slot 8
+  in both; `--foreground3` uses slot 7 in light mode. Dark `--dim-text`
+  stays the literal `#999999`. The intermediate panel
+  grays (`--background1`–`3`, `--foreground1`) stay literal.
+- `--url` uses slot 12.
+- `--h1` follows `--accent` (slot 13 in light, slot 11 in dark);
+  `--h2` through `--h6` use slots 4, 2, 5, 9, and 1.
+- In doc pages, `::selection` and keyboard focus are reverse video:
+  `--foreground0` on `--background0`, swapped.
 
 ## Theme Colors
 
