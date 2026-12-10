@@ -1474,7 +1474,12 @@ const ICON_GUESTBOOK = '\u{f15b}'
         background-color: var(--focus-hover-bg, var(--background1));
         color: var(--foreground0);
         font-weight: 600;
-        box-shadow: inset -2px 0 var(--foreground1);
+    }
+    /* Keep the connector and icon at the tree's resting weight so only the
+       label stands out on the current row. */
+    .tree-entry:is([aria-current='page'], :has(> [aria-current='page']))
+        > :is(.tree-line, .tree-icon) {
+        opacity: 0.62;
     }
 
     .tree-entry.external {

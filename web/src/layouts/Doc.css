@@ -14,48 +14,6 @@
     }
 }
 
-#doc-tabline {
-    display: flex;
-    flex: none;
-    /* One row like a vim tabline; overflow scrolls instead of wrapping. */
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: 2ch;
-    border-block-end: 1px solid var(--background3);
-    line-height: 1.3;
-}
-
-#doc-tabline a,
-#doc-commandline button {
-    flex: none;
-    padding: 0.2lh 1ch;
-    color: var(--foreground0);
-    background: var(--background0);
-    text-decoration: none;
-    transition:
-        color 100ms linear,
-        background-color 100ms linear;
-}
-
-#doc-tabline a:hover,
-#doc-commandline button:hover {
-    background: var(--focus-hover-bg, var(--background1));
-}
-
-#doc-tabline a[aria-current] {
-    background: var(--foreground0);
-    color: var(--background0);
-    font-weight: 600;
-}
-
-#doc-tabline a:focus-visible,
-#doc-tabline a[data-vim-focused='true'],
-#doc-commandline button:focus-visible {
-    outline: 1px solid var(--focus-fg, var(--accent));
-    outline-offset: -2px;
-}
-
 #doc-footer #doc-mode {
     flex: none;
     background: var(--foreground0);
@@ -94,37 +52,53 @@
     flex: none;
 }
 
-#doc-commandline {
+/* `: cmd  / search  ? help` hints, inline in the statusline. Each opens
+   the existing dialog for its key (wired in Filter.astro). */
+#doc-footer .vsl-hints {
     display: flex;
-    border-block-start: 1px solid var(--background3);
-    background: var(--background0);
-    font-size: 0.9em;
-    line-height: 1.3;
+    flex: none;
+    gap: 0;
 }
 
-#doc-commandline button {
+#doc-footer .vsl-hints button {
+    display: inline-flex;
+    align-items: center;
+    height: 1lh;
+    padding: 0 1ch;
     border: 0;
+    background: none;
+    color: var(--foreground2);
     font: inherit;
     white-space: nowrap;
     cursor: pointer;
+    transition: color 100ms linear;
 }
 
-#doc-commandline button {
-    padding-inline: 1ch 2ch;
-    color: var(--foreground2);
+#doc-footer .vsl-hints button:hover {
+    color: var(--foreground0);
 }
 
-#doc-commandline kbd {
-    margin-inline-end: 1ch;
+#doc-footer .vsl-hints button:focus-visible {
+    outline: 1px solid var(--focus-fg, var(--accent));
+    outline-offset: -1px;
+}
+
+#doc-footer .vsl-hints kbd {
+    margin-inline-end: 0.5ch;
     color: var(--url, var(--blue));
     font: inherit;
     font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #doc-tabline a,
-    #doc-commandline button {
+    #doc-footer .vsl-hints button {
         transition: none;
+    }
+}
+
+@media (max-width: 768px) {
+    #doc-footer .vsl-hints {
+        display: none;
     }
 }
 
@@ -1754,11 +1728,6 @@ article {
         display: none;
     }
 
-    /* Key hints are noise on touch; Menu/Docs already sit below. */
-    #doc-commandline {
-        display: none;
-    }
-
     /* Clear the fixed footer at the end of the mobile reading surface. */
     #doc-pagination {
         margin-block-end: 6lh;
@@ -1894,7 +1863,6 @@ html[data-reader] #sidebar-container,
 html[data-reader] #sidebar-resizer,
 html[data-reader] #toc-container,
 html[data-reader] #toc-resizer,
-html[data-reader] #doc-tabline,
 html[data-reader] #doc-footer,
 html[data-reader] #doc-pagination,
 html[data-reader] #main-content aside {

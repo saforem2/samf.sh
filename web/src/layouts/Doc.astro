@@ -177,21 +177,6 @@ const showActions = !isAbout
 
 // Derive category from URL path (e.g. /posts/auroragpt/foo → "auroragpt")
 const pathSegments = currentPath.split('/').filter(Boolean)
-const docTabs = [
-    { label: 'Home', href: '/' },
-    { label: 'About', href: '/about/' },
-    { label: 'Posts', href: '/posts/' },
-    { label: 'Talks', href: '/talks/' },
-    { label: 'Projects', href: '/projects/' },
-    { label: 'More', href: '/more/' },
-    { label: 'Style', href: '/webtui/' },
-    { label: 'Guestbook', href: '/guestbook/' },
-]
-const activeTabPath = ['ideas', 'now'].includes(pathSegments[0])
-    ? '/more/'
-    : pathSegments[0]
-      ? `/${pathSegments[0]}/`
-      : '/'
 const category =
     pathSegments.length >= 3 && isNaN(Number(pathSegments[1]))
         ? pathSegments[1]
@@ -468,23 +453,6 @@ const articleSchema =
     }
     <column self-="grow">
         <Filter />
-        <nav id="doc-tabline" aria-label="Site sections">
-            {
-                docTabs.map(({ label, href }) => (
-                    <a
-                        href={href}
-                        aria-current={
-                            currentPath === href
-                                ? 'page'
-                                : activeTabPath === href
-                                  ? 'true'
-                                  : undefined
-                        }>
-                        {label}
-                    </a>
-                ))
-            }
-        </nav>
         <row self-="grow" gap-="0" id="doc-columns">
             <div id="sidebar-container" class="mobile-hidden">
                 <Sidebar {tocLines} />
@@ -859,6 +827,26 @@ const articleSchema =
                     <a id="vsl-heading-link" class="vsl-crumb"></a>
                 </span>
                 <span class="vsl-spacer"></span>
+                <span class="vsl-hints" role="group" aria-label="Command line">
+                    <button
+                        type="button"
+                        data-cmdline="command"
+                        aria-haspopup="dialog"
+                        aria-keyshortcuts=":"><kbd>:</kbd>cmd</button
+                    >
+                    <button
+                        type="button"
+                        data-cmdline="search"
+                        aria-haspopup="dialog"
+                        aria-keyshortcuts="/"><kbd>/</kbd>search</button
+                    >
+                    <button
+                        type="button"
+                        data-cmdline="help"
+                        aria-haspopup="dialog"
+                        aria-keyshortcuts="?"><kbd>?</kbd>help</button
+                    >
+                </span>
                 <span class="vsl-keys">
                     <span id="vsl-last-key"></span>
                 </span>
@@ -869,26 +857,6 @@ const articleSchema =
                 </span>
                 <span class="vsl-pos">Top</span>
                 <span class="vsl-loc">1:1</span>
-            </div>
-            <div id="doc-commandline" role="group" aria-label="Command line">
-                <button
-                    type="button"
-                    data-cmdline="command"
-                    aria-haspopup="dialog"
-                    aria-keyshortcuts=":"><kbd>:</kbd>cmd</button
-                >
-                <button
-                    type="button"
-                    data-cmdline="search"
-                    aria-haspopup="dialog"
-                    aria-keyshortcuts="/"><kbd>/</kbd>search</button
-                >
-                <button
-                    type="button"
-                    data-cmdline="help"
-                    aria-haspopup="dialog"
-                    aria-keyshortcuts="?"><kbd>?</kbd>help</button
-                >
             </div>
             <div id="mobile-nav">
                 <button size-="small" variant-="background1" id="menu-button">
@@ -987,7 +955,7 @@ const articleSchema =
         else focusScroller()
     }
 
-    const navbar = document.getElementById('doc-tabline')
+    const navbar = document.getElementById('top-navbar') as HTMLElement | null
     const sidebar = document.getElementById('sidebar') as HTMLElement | null
     const tocSidebar = document.getElementById(
         'toc-sidebar',
@@ -995,7 +963,7 @@ const articleSchema =
     const getNavbarTarget = () =>
         Array.from(
             document.querySelectorAll<HTMLElement>(
-                '#sidebar-actions button, #sidebar-actions a, #doc-tabline a',
+                '#sidebar-actions button, #sidebar-actions a',
             ),
         ).find(isVimVisible)
     const getSidebarTarget = () =>
@@ -1951,7 +1919,7 @@ const articleSchema =
     const getNavbarFocusTarget = () => {
         return Array.from(
             document.querySelectorAll<HTMLElement>(
-                '#sidebar-actions button, #sidebar-actions a, #doc-tabline a',
+                '#sidebar-actions button, #sidebar-actions a',
             ),
         ).find(isElementVisible)
     }
