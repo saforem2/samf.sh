@@ -999,7 +999,11 @@ h6::before {
     flex: 1 0 1ch;
     block-size: 1lh;
     align-self: center;
-    background: radial-gradient(circle, var(--foreground2) 1px, transparent 1px)
+    background: radial-gradient(
+            circle,
+            var(--callout-color, var(--foreground2)) 1px,
+            transparent 1px
+        )
         left center / 1ch 100%;
     mask-image: linear-gradient(to right, #000, transparent);
 }
@@ -1008,7 +1012,11 @@ h6::before {
     flex: 1 0 1ch;
     block-size: 1lh;
     align-self: center;
-    background: radial-gradient(circle, var(--foreground2) 1px, transparent 1px)
+    background: radial-gradient(
+            circle,
+            var(--callout-color, var(--foreground2)) 1px,
+            transparent 1px
+        )
         left center / 1ch 100%;
     mask-image: linear-gradient(to right, #000, transparent);
 }
