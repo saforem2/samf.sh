@@ -1,0 +1,167 @@
+/* samf.sh — giscus theme (light). Applies inside the giscus iframe only.
+ * Values mirror packages/theme-custom/src/base.css (custom-light) so the
+ * comment box reads as part of the page instead of a GitHub embed. */
+
+@font-face {
+    font-family: 'mIosevka-QP Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('https://samf.sh/fonts/miosevka-qp/MIosevkaQp-Regular.woff2')
+        format('woff2');
+}
+@font-face {
+    font-family: 'mIosevka-QP Web';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('https://samf.sh/fonts/miosevka-qp/MIosevkaQp-Bold.woff2')
+        format('woff2');
+}
+@font-face {
+    font-family: 'mIosevka-Term Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('https://samf.sh/fonts/miosevka-term/MIosevkaTerm-Regular.woff2')
+        format('woff2');
+}
+
+main {
+    color-scheme: light;
+
+    /* canvas + text (site custom-light) */
+    --color-canvas-default: #ffffff;
+    --color-canvas-overlay: #ffffff;
+    --color-canvas-inset: #f2f2f2;
+    --color-canvas-subtle: #f2f2f2;
+    --color-fg-default: #262626;
+    --color-fg-muted: #666666;
+    --color-fg-subtle: #767676;
+    --color-border-default: #ebebeb;
+    --color-border-muted: #e0e0e0;
+    --color-neutral-muted: #ebebeb66;
+
+    /* accent = site --accent (#ff1a8f) */
+    --color-accent-fg: #c81e76;
+    --color-accent-emphasis: #ff1a8f;
+    --color-accent-muted: #ff1a8f55;
+    --color-accent-subtle: #ff1a8f14;
+
+    /* primary button = site accent, white ink */
+    --color-btn-primary-text: #ffffff;
+    --color-btn-primary-bg: #ff1a8f;
+    --color-btn-primary-border: #e0107f;
+    --color-btn-primary-shadow: 0 0 0 #0000;
+    --color-btn-primary-inset-shadow: inset 0 1px 0 #ffffff30;
+    --color-btn-primary-hover-bg: #f00f83;
+    --color-btn-primary-hover-border: #c90f71;
+    --color-btn-primary-selected-bg: #d90f76;
+    --color-btn-primary-selected-shadow: inset 0 1px 0 #00000022;
+    --color-btn-primary-disabled-text: #ffffffb3;
+    --color-btn-primary-disabled-bg: #ff8fbf;
+    --color-btn-primary-disabled-border: #e0107f;
+
+    /* secondary button — quiet page surface */
+    --color-btn-text: #262626;
+    --color-btn-bg: #f2f2f2;
+    --color-btn-border: #e0e0e0;
+    --color-btn-shadow: 0 0 0 #0000;
+    --color-btn-inset-shadow: inset 0 1px 0 #ffffff80;
+    --color-btn-hover-bg: #ebebeb;
+    --color-btn-hover-border: #d4d4d4;
+    --color-btn-active-bg: #e0e0e0;
+    --color-btn-active-border: #cfcfcf;
+    --color-btn-selected-bg: #e0e0e0;
+
+    /* tab control (Write | Preview) */
+    --color-segmented-control-bg: #f2f2f2;
+    --color-segmented-control-button-bg: #ffffff;
+    --color-segmented-control-button-selected-border: #767676;
+    --color-action-list-item-default-hover-bg: #f2f2f2;
+
+    /* reactions */
+    --color-social-reaction-bg-hover: #f2f2f2;
+    --color-scale-gray-1: #f2f2f2;
+    --color-scale-blue-1: #ffd6ea;
+
+    /* status colors — site green/yellow/red, AA-safe on white */
+    --color-success-fg: #05a551;
+    --color-attention-fg: #9a5b00;
+    --color-attention-muted: #fd971f66;
+    --color-attention-subtle: #fff4d6;
+    --color-danger-fg: #e05661;
+    --color-danger-muted: #e0566166;
+    --color-danger-subtle: #fde8e9;
+    --color-primer-shadow-inset: inset 0 1px 0 #ebebeb33;
+
+    /* syntax highlighting = site shiki custom-light */
+    --color-prettylights-syntax-comment: #9b9fa6;
+    --color-prettylights-syntax-constant: #0550ae;
+    --color-prettylights-syntax-entity: #9a77cf;
+    --color-prettylights-syntax-storage-modifier-import: #444444;
+    --color-prettylights-syntax-entity-tag: #116329;
+    --color-prettylights-syntax-keyword: #9a77cf;
+    --color-prettylights-syntax-string: #05a551;
+    --color-prettylights-syntax-variable: #444444;
+    --color-prettylights-syntax-brackethighlighter-unmatched: #b62324;
+    --color-prettylights-syntax-invalid-illegal-text: #ffffff;
+    --color-prettylights-syntax-invalid-illegal-bg: #b62324;
+    --color-prettylights-syntax-carriage-return-text: #ffffff;
+    --color-prettylights-syntax-carriage-return-bg: #b62324;
+    --color-prettylights-syntax-string-regexp: #05a551;
+    --color-prettylights-syntax-markup-list: #3b2300;
+    --color-prettylights-syntax-markup-heading: #0550ae;
+    --color-prettylights-syntax-markup-italic: #24292f;
+    --color-prettylights-syntax-markup-bold: #24292f;
+    --color-prettylights-syntax-markup-deleted-text: #82071e;
+    --color-prettylights-syntax-markup-deleted-bg: #ffebe9;
+    --color-prettylights-syntax-markup-inserted-text: #116329;
+    --color-prettylights-syntax-markup-inserted-bg: #dafbe1;
+    --color-prettylights-syntax-markup-changed-text: #953800;
+    --color-prettylights-syntax-markup-changed-bg: #ffd8b5;
+    --color-prettylights-syntax-markup-ignored-text: #eaeef2;
+    --color-prettylights-syntax-markup-ignored-bg: #0550ae;
+    --color-prettylights-syntax-meta-diff-range: #8250df;
+    --color-prettylights-syntax-brackethighlighter-angle: #57606a;
+    --color-prettylights-syntax-sublimelinter-gutter-mark: #8c959f;
+    --color-prettylights-syntax-constant-other-reference-link: #0a3069;
+
+    font-family:
+        'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, ui-monospace,
+        monospace;
+    font-size: 14px;
+}
+
+.gsc-comment-box,
+.gsc-comment,
+.gsc-reply {
+    border-radius: 0 !important;
+    border-color: var(--color-border-default) !important;
+    box-shadow: none !important;
+}
+.gsc-comment-box-textarea,
+.gsc-reply-textarea {
+    font-family:
+        'mIosevka-Term Web', 'mIosevka-QP Web', Menlo, monospace !important;
+}
+.gsc-reply-textarea::placeholder,
+.gsc-comment-box-textarea::placeholder {
+    color: var(--color-fg-subtle) !important;
+}
+.gsc-comment-content a,
+.gsc-reply-content a {
+    color: #0a62ff !important; /* --url */
+}
+.gsc-comment-content code,
+.gsc-reply-content code,
+.gsc-comment-content pre,
+.gsc-reply-content pre {
+    font-family:
+        'mIosevka-Term Web', 'JetBrains Mono', Menlo, monospace !important;
+}
+.gsc-comment-box-tabs button,
+button.gsc-comment-button {
+    border-radius: 0 !important;
+    font-family: inherit !important;
+}

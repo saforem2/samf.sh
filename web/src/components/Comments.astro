@@ -7,48 +7,137 @@
 
 <aside class="giscus-comments" aria-labelledby="comments-heading">
     <h2 id="comments-heading">Comments</h2>
-    <p class="comments-intro">
-        Sign in with GitHub. Comments live in the repo's{' '}
+    {
+        /* The iframe is served from https://giscus.app, so a relative path
+        would 404 there. Point the theme at this site's own origin (localhost
+        in dev, the preview host on PRs, samf.sh in production). */
+    }
+    <script is:inline>
+        ;(() => {
+            const base = `${location.origin}/themes`
+            const dark = /dark|mocha|alcf/i.test(
+                document.documentElement.getAttribute('data-webtui-theme') ??
+                    '',
+            )
+            const s = document.createElement('script')
+            s.src = 'https://giscus.app/client.js'
+            for (const [k, v] of Object.entries({
+                'data-repo': 'saforem2/samf.sh',
+                'data-repo-id': 'R_kgDOOVbwOg',
+                'data-category': 'General',
+                'data-category-id': 'DIC_kwDOOVbwOs4DNEZe',
+                'data-mapping': 'pathname',
+                'data-strict': '0',
+                'data-reactions-enabled': '1',
+                'data-emit-metadata': '0',
+                'data-input-position': 'bottom',
+                'data-theme': `${base}/giscus-${dark ? 'dark' : 'light'}.css`,
+                'data-lang': 'en',
+                'data-loading': 'lazy',
+            }))
+                s.setAttribute(k, v)
+            s.crossOrigin = 'anonymous'
+            s.async = true
+            document.currentScript.replaceWith(s)
+        })()
+    </script>
+    <noscript>
+        Comments need JavaScript.{' '}
         <a
             href="https://github.com/saforem2/samf.sh/discussions/categories/general"
             target="_blank"
-            rel="noopener noreferrer">Discussions</a
+            rel="noopener noreferrer">Discussions on GitHub</a
         >.
-    </p>
-    <script
-        is:inline
-        src="https://giscus.app/client.js"
-        data-repo="saforem2/samf.sh"
-        data-repo-id="R_kgDOOVbwOg"
-        data-category="General"
-        data-category-id="DIC_kwDOOVbwOs4DNEZe"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="preferred_color_scheme"
-        data-lang="en"
-        data-loading="lazy"
-        crossorigin="anonymous"
-        async></script>
+    </noscript>
 </aside>
+
+<script>
+    // The giscus iframe is a separate document: it can't see the site's CSS,
+    // and data-theme stays whatever it was baked to at build time. Keep it in
+    // step with the site's theme (the [data-webtui-theme] attribute the theme
+    // picker and the OS-preference resolver both write) by asking giscus to
+    // reload its stylesheet whenever that attribute changes.
+    //
+    // Only the custom-light / custom-dark themes have bespoke stylesheets in
+    // /themes; every other site theme (catppuccin, doe, alcf, …) maps to the
+    // closest of the two.
+    const base = `${window.location.origin}/themes`
+    const THEME_URLS: Record<string, string> = {
+        'custom-light': `${base}/giscus-light.css`,
+        'custom-dark': `${base}/giscus-dark.css`,
+    }
+    const themeFor = (name: string | null): string =>
+        THEME_URLS[name ?? ''] ??
+        (/dark|mocha|alcf/i.test(name ?? '')
+            ? THEME_URLS['custom-dark']
+            : THEME_URLS['custom-light'])
+
+    const frame = (): HTMLIFrameElement | null =>
+        document.querySelector<HTMLIFrameElement>(
+            '.giscus-comments iframe.giscus-frame',
+        )
+
+    const applyTheme = (name: string | null) => {
+        const iframe = frame()
+        if (!iframe?.contentWindow) return
+        iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: themeFor(name) } } },
+            'https://giscus.app',
+        )
+    }
+
+    const current = () =>
+        document.documentElement.getAttribute('data-webtui-theme')
+
+    // data-loading="lazy" means the iframe may not exist yet when the user
+    // flips the theme; a theme sent to a missing frame is dropped. Re-apply
+    // to any giscus iframe we see appear too.
+    let lastTheme = current()
+    const sync = () => {
+        const next = current()
+        if (next === lastTheme) return
+        lastTheme = next
+        applyTheme(next)
+    }
+    new MutationObserver(sync).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-webtui-theme'],
+    })
+    const host = document.querySelector('.giscus-comments')
+    if (host) {
+        new MutationObserver(() => {
+            if (frame()) applyTheme(current())
+        }).observe(host, { childList: true, subtree: true })
+    }
+</script>
 
 <style>
     .giscus-comments {
         margin-top: 2lh;
-        border-top: 1px solid var(--foreground2);
+        border-top: 1px solid var(--foreground3);
         padding-top: 1lh;
         max-width: var(--structured-measure);
     }
     .giscus-comments h2 {
-        font-size: 1.25em;
-        margin: 0 0 0.25lh;
-        color: var(--foreground1);
-    }
-    .comments-intro {
-        color: var(--foreground2);
+        /* Match the site's section-heading look: the `##` prefix comes from
+           Doc.css's h2::before and is tinted with --h2. The Comments h2 is a
+           plain heading, not an MDX one, so give it the same marker + color
+           here so it doesn't read as foreign. */
         margin: 0 0 1lh;
-        font-size: 0.95em;
+        color: var(--h2);
+        font-size: inherit;
+        font-weight: 700;
+        font-family: inherit;
+    }
+    .giscus-comments h2::before {
+        content: '##';
+        color: var(--h2);
+        margin-inline-end: 1ch;
+    }
+    /* giscus reserves a fixed height before the iframe loads and after it
+       errors; trim the inline padding it injects around the host. */
+    .giscus-comments :global(.giscus),
+    .giscus-comments :global(.giscus-frame) {
+        width: 100%;
     }
 </style>
