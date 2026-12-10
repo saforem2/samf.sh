@@ -709,7 +709,9 @@ h6::before {
     content: '';
     position: absolute;
     top: calc(var(--scroll-progress, 0) * (100% - 1lh));
-    right: -0.25ch;
+    /* `right` is measured from the padding edge, i.e. the LEFT side of the
+       2px border, so shift by half the border too to centre on the line. */
+    right: calc(-0.25ch - 1px);
     width: 0.5ch;
     height: 1lh;
     border-radius: 0;
