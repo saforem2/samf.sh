@@ -126,18 +126,36 @@ import { DARK_EDITOR_THEME_IDS, EDITOR_THEMES } from '@/utils/theme-registry'
             '.giscus-comments iframe.giscus-frame',
         )
 
-    const applyTheme = (url: string) => {
-        const iframe = frame()
-        if (!iframe?.contentWindow) return
-        iframe.contentWindow.postMessage(
+    // The iframe is created by giscus.js as an empty element that is
+    // navigated to giscus.app afterwards. A postMessage sent before that
+    // navigation commits is refused (target origin mismatch, since
+    // about:blank inherits this origin), so track readiness explicitly:
+    // send on load, and replay the pending theme once loaded.
+    const sendToFrame = (iframe: HTMLIFrameElement, url: string) =>
+        iframe.contentWindow?.postMessage(
             { giscus: { setConfig: { theme: url } } },
             'https://giscus.app',
         )
+
+    // data-loading="lazy" means the iframe may not exist until the reader
+    // scrolls to the comment box; wire one listener per element.
+    const wire = (iframe: HTMLIFrameElement) => {
+        if (iframe.dataset.themeSyncWired) return
+        iframe.dataset.themeSyncWired = '1'
+        iframe.addEventListener('load', () => {
+            iframe.dataset.themeSyncReady = '1'
+            sendToFrame(iframe, themeUrl())
+        })
     }
 
-    // data-loading="lazy" means the iframe may not exist yet when the user
-    // changes theme or font; a message sent to a missing frame is dropped.
-    // Re-apply to any giscus iframe we see appear too.
+    const applyTheme = (url: string) => {
+        const iframe = frame()
+        if (!iframe) return
+        wire(iframe)
+        // A frame whose load already ran is giscus.app; send immediately.
+        if (iframe.dataset.themeSyncReady) sendToFrame(iframe, url)
+    }
+
     let lastUrl = themeUrl()
     new MutationObserver(() => {
         const next = themeUrl()
@@ -149,8 +167,11 @@ import { DARK_EDITOR_THEME_IDS, EDITOR_THEMES } from '@/utils/theme-registry'
         attributeFilter: ['data-webtui-theme', 'data-mono-font'],
     })
     if (host) {
+        const existing = frame()
+        if (existing) wire(existing)
         new MutationObserver(() => {
-            if (frame()) applyTheme(themeUrl())
+            const iframe = frame()
+            if (iframe) wire(iframe)
         }).observe(host, { childList: true, subtree: true })
     }
 </script>
