@@ -9,11 +9,13 @@
     <h2 id="comments-heading">Comments</h2>
     {
         /* The iframe is served from https://giscus.app, so a relative path
-        would 404 there. Point the theme at this site's own origin (localhost
-        in dev, the preview host on PRs, samf.sh in production). */
+        would 404 there. Point the theme at this site's own origin over https
+        (preview host on PRs, samf.sh in production). Off https the iframe
+        refuses the stylesheet, so fall back to giscus's built-in light/dark. */
     }
     <script is:inline>
         ;(() => {
+            const onHttps = location.protocol === 'https:'
             const base = `${location.origin}/themes`
             const dark = /dark|mocha|alcf/i.test(
                 document.documentElement.getAttribute('data-webtui-theme') ??
@@ -31,7 +33,11 @@
                 'data-reactions-enabled': '1',
                 'data-emit-metadata': '0',
                 'data-input-position': 'bottom',
-                'data-theme': `${base}/giscus-${dark ? 'dark' : 'light'}.css`,
+                'data-theme': onHttps
+                    ? `${base}/giscus-${dark ? 'dark' : 'light'}.css`
+                    : dark
+                      ? 'dark'
+                      : 'light',
                 'data-lang': 'en',
                 'data-loading': 'lazy',
             }))
@@ -61,16 +67,22 @@
     // Only the custom-light / custom-dark themes have bespoke stylesheets in
     // /themes; every other site theme (catppuccin, doe, alcf, …) maps to the
     // closest of the two.
+    // The iframe refuses http:// stylesheets (mixed content), so off https
+    // fall back to giscus's built-in light/dark themes; the postMessage API
+    // accepts the same keywords.
     const base = `${window.location.origin}/themes`
-    const THEME_URLS: Record<string, string> = {
-        'custom-light': `${base}/giscus-light.css`,
-        'custom-dark': `${base}/giscus-dark.css`,
+    const onHttps = window.location.protocol === 'https:'
+    const pick = (light: string, dark: string, isDark: boolean) =>
+        isDark ? dark : light
+    const themeFor = (name: string | null): string => {
+        const isDark = /dark|mocha|alcf/i.test(name ?? '')
+        if (!onHttps) return pick('light', 'dark', isDark)
+        return pick(
+            `${base}/giscus-light.css`,
+            `${base}/giscus-dark.css`,
+            isDark,
+        )
     }
-    const themeFor = (name: string | null): string =>
-        THEME_URLS[name ?? ''] ??
-        (/dark|mocha|alcf/i.test(name ?? '')
-            ? THEME_URLS['custom-dark']
-            : THEME_URLS['custom-light'])
 
     const frame = (): HTMLIFrameElement | null =>
         document.querySelector<HTMLIFrameElement>(
