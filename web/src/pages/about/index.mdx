@@ -5,6 +5,7 @@ order: 0
 ---
 
 import { getCollection } from 'astro:content'
+import AboutTablePane from '@/components/AboutTablePane.astro'
 import LastUpdated from '@/components/LastUpdated.astro'
 import LetterbirdContact from '@/components/LetterbirdContact.astro'
 import { legacyTalks } from '@/legacy-talks'
@@ -213,113 +214,40 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 
 </div>
 
-<style>{`
-  /* The posts / talks / work lists run 37, 23 and 27 rows. Shown in full they
-     bury everything below them, so each is capped at 20 lines and scrolls.
-     The height goes on .table-scroll-wrapper (Doc.astro wraps every table in
-     one at runtime) rather than the table itself: max-height on a <table> is
-     only a hint and gets ignored once the rows exceed it. */
-  .table-scroll-wrapper:has(> #posts-table),
-  .table-scroll-wrapper:has(> #talks-table),
-  .table-scroll-wrapper:has(> #repo-table),
-  #work-table .table-scroll-wrapper {
-    max-height: 20lh;
-    overflow-y: auto;
-    /* The base .table-scroll-wrapper rule sets width: 100%, which left the
-       posts box 835px wide around a 626px table: 208px of dead space with the
-       scrollbar stranded at the far edge. fit-content shrinks the box to the
-       table while max-width still clamps it to the available column and the
-       shared 145ch structured-content measure. */
-    width: fit-content;
-    /* Reserve the scrollbar track so the table does not shift sideways when
-       the list is short enough not to need one. */
-    scrollbar-gutter: stable;
-    /* Leave a gutter that belongs to the PAGE, not the table, so there is
-       somewhere to put the pointer that scrolls the page normally. Measured
-       without it: a wheel over a capped table fed all 720px into the inner
-       list and advanced the page 0, so scrolling past the posts list took ~8
-       ticks before the page moved at all. overscroll-behavior only governs
-       the inner boundary, so it cannot solve the pass-through on its own.
-       End side only: a leading margin indented the tables out of line with
-       the body text. */
-    margin-inline-end: 8ch;
-    max-width: min(calc(100% - 8ch), var(--structured-measure));
-  }
-  /* The [ ←→ ] hint sits under the wrapper; match its right edge. */
-  .table-scroll-wrapper:has(> #posts-table, > #talks-table, > #repo-table) + .table-scroll-hint,
-  #work-table .table-scroll-hint {
-    max-width: min(calc(100% - 8ch), var(--structured-measure));
-  }
-  /* No gutter on narrow screens: 8ch costs a third of a 358px column there,
-     and touch scrolling does not have the pointer-capture problem the gutter
-     exists to solve. */
-  @media (max-width: 80ch) {
-    .table-scroll-wrapper:has(> #posts-table),
-    .table-scroll-wrapper:has(> #talks-table),
-    .table-scroll-wrapper:has(> #repo-table),
-    #work-table .table-scroll-wrapper {
-      margin-inline-end: 0;
-      max-width: min(100%, var(--structured-measure));
-    }
-    .table-scroll-wrapper:has(> #posts-table, > #talks-table, > #repo-table) + .table-scroll-hint,
-    #work-table .table-scroll-hint {
-      max-width: min(100%, var(--structured-measure));
-    }
-  }
-  /* Keep the column headers visible while scrolling. WebTUI sets
-     position: relative on every td, and a positioned element paints above a
-     non-positioned one, so the pinned header needs an explicit z-index on the
-     th itself (that is where the position lives) to stay on top of the rows
-     passing under it. */
-  #posts-table thead th,
-  #talks-table thead th,
-  #repo-table thead th,
-  #work-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    /* Opaque fill so the rows passing underneath don't bleed through. */
-    background-color: var(--background1);
-  }
-  /* The first header cell is sticky on both axes. Keep it above the other
-     sticky header cells, which otherwise paint over its label when the table
-     is scrolled horizontally. */
-  #posts-table thead th:first-child,
-  #talks-table thead th:first-child,
-  #repo-table thead th:first-child,
-  #work-table thead th:first-child {
-    z-index: 4;
-  }
-`}</style>
-
 ## <span class="doc-heading-icon" aria-hidden="true">&#xeb26;</span> Posts
 
-<table id="posts-table">
-<thead><tr><th>Date</th><th>Title</th></tr></thead>
+<AboutTablePane kind="posts" title="Posts" rows={allPosts.length}>
+
+<table id="posts-table" aria-labelledby="about-posts-pane-title">
+<thead><tr><th scope="col">Date</th><th scope="col">Title</th></tr></thead>
 <tbody>
 {allPosts.map((post) => (
 <tr>
 <td>{(() => { const d = new Date(post.data.date); return `${d.getUTCFullYear()}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${String(d.getUTCDate()).padStart(2,'0')}`; })()}</td>
-<td><a href={`/${post.id.replace(/\/index\.(mdx?|md)$/, '/')}`}>{post.data.title.split(postTitleParts).map((part, index) => index % 2 ? <span class="post-title-emoji">{part}</span> : part)}</a></td>
+<td><a href={`/${post.id.replace(/\/index\.(mdx?|md)$/, '/')}`} data-pane-primary="">{post.data.title.split(postTitleParts).map((part, index) => index % 2 ? <span class="post-title-emoji">{part}</span> : part)}</a></td>
 </tr>
 ))}
 </tbody>
 </table>
+</AboutTablePane>
 
 ## <span class="doc-heading-icon" aria-hidden="true">&#xeb1e;</span> Talks
 
-<table id="talks-table">
-<thead><tr><th>Date</th><th>Title</th><th>Location</th></tr></thead>
+<AboutTablePane kind="talks" title="Talks" rows={allTalks.length}>
+
+<table id="talks-table" aria-labelledby="about-talks-pane-title">
+<thead><tr><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Location</th></tr></thead>
 <tbody>
 {allTalks.map((talk) => (
 <tr>
 <td>{`${talk.date.getUTCFullYear()}/${String(talk.date.getUTCMonth()+1).padStart(2,'0')}/${String(talk.date.getUTCDate()).padStart(2,'0')}`}</td>
-<td><a href={talk.url}>{talk.title}</a>{talk.videoUrl && <> <a href={talk.videoUrl}>[video]</a></>}</td>
+<td>{talk.url ? <a href={talk.url} data-pane-primary="">{talk.title}</a> : talk.title}{talk.videoUrl && <> <a href={talk.videoUrl} aria-label={`Video: ${talk.title}`}>[video]</a></>}</td>
 <td>{talk.locationUrl ? (<a href={talk.locationUrl} target="_blank" rel="noopener">{talk.location}</a>) : talk.location}</td>
 </tr>
 ))}
 </tbody>
 </table>
+</AboutTablePane>
 
 
 <div id="listing-talks">
@@ -887,7 +815,7 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 > [!TIP|inline]
 > For a full list of my publications, see my [Google Scholar](https://scholar.google.com/citations?user=vV_1zDwAAAAJ&hl=en)
 
-<div id="work-table">
+<AboutTablePane kind="work" title="Work">
 
 | Year | Title |
 | ---- | ----- |
@@ -920,7 +848,7 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 | 2018 | [Large Energy Density in Three-Plate Nanocapacitors due to Coulomb Blockade] |
 | 2014 | [Superconductivity of In and Sn Samples] |
 
-</div>
+</AboutTablePane>
 
 [^aeris-bell]: ✨ [*2025 ACM Gordon Bell Prize for Climate Modeling Finalist*]
 [^mprot-bell]: 🌟 [*2024 ACM Gordon Bell Finalist*]
@@ -1218,9 +1146,6 @@ pushed-to repositories, including forks and other people's projects I've landed
 merged PRs in. Click any column header to re-sort. See the [full project list](/projects).
 
 <style>{`
-  #repo-table {
-    margin-block: 1lh;
-  }
   /* WebTUI styles any bare <button> as a control: height 3lh and
      margin-inline 1ch. Both have to be unset here or the header row grows to
      ~2.3x the body-row height and the labels sit inset from their cells. */
@@ -1247,21 +1172,6 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
   }
   #repo-table th[data-sort-dir="asc"] .repo-arrow::before { content: "↑"; }
   #repo-table th[data-sort-dir="desc"] .repo-arrow::before { content: "↓"; }
-  #repo-table td { vertical-align: top; }
-  /* Keep column labels on one line — the long description column already
-     provides the table's flexible width. */
-  #repo-table th { white-space: nowrap; }
-  #repo-table td.col-stars,
-  #repo-table td.col-updated { white-space: nowrap; }
-  /* Cap the description at ~46ch and keep ellipsis truncation on one line.
-     The full text stays available via the title attribute. */
-  #repo-table td.col-desc {
-    color: var(--foreground2);
-    max-width: 46ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   /* Marks a row that is not a project of my own: a fork, or a repo I only
      landed a merged PR in. Nerd Font has to be named explicitly here; the
      table otherwise renders in the body font, which has no codicons. */
@@ -1269,7 +1179,6 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
      label, and nowrap so a slashed branch does not fold mid-name. */
   .repo-branch {
     color: var(--foreground2);
-    white-space: nowrap;
   }
   .repo-branch a { color: inherit; }
   .repo-kind {
@@ -1285,19 +1194,21 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
   }
 `}</style>
 
-<p id="repo-grid-status">Loading repositories from GitHub…</p>
-<table id="repo-table" hidden>
+<p id="repo-grid-status" hidden>Loading repositories from GitHub…</p>
+<AboutTablePane kind="projects" title="Projects" hidden>
+<table id="repo-table" aria-labelledby="about-projects-pane-title">
   <thead>
     <tr>
-      <th data-sort="stars"><button type="button" aria-label="Sort by stars">⭐ <span class="repo-arrow"></span></button></th>
-      <th data-sort="updated" data-sort-dir="desc"><button type="button" aria-label="Sort by last updated">Updated <span class="repo-arrow"></span></button></th>
-      <th data-sort="name"><button type="button" aria-label="Sort by repository name">Repo <span class="repo-arrow"></span></button></th>
-      <th>Description</th>
-      <th data-sort="lang"><button type="button" aria-label="Sort by language">Lang <span class="repo-arrow"></span></button></th>
+      <th scope="col" data-sort="stars"><button type="button" aria-label="Sort by stars">★ <span class="repo-arrow" aria-hidden="true"></span></button></th>
+      <th scope="col" data-sort="updated" data-sort-dir="desc" aria-sort="descending"><button type="button" aria-label="Sort by last updated">Updated <span class="repo-arrow" aria-hidden="true"></span></button></th>
+      <th scope="col" data-sort="name"><button type="button">Repo <span class="repo-arrow" aria-hidden="true"></span></button></th>
+      <th scope="col">Description</th>
+      <th scope="col" data-sort="lang"><button type="button">Lang <span class="repo-arrow" aria-hidden="true"></span></button></th>
     </tr>
   </thead>
   <tbody></tbody>
 </table>
+</AboutTablePane>
 <div id="repo-grid" data-github-user="saforem2" data-limit="35" data-show-cards="false" hidden></div>
 
 <script>{`
@@ -1305,8 +1216,10 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
     const grid = document.getElementById("repo-grid");
     const status = document.getElementById("repo-grid-status");
     const table = document.getElementById("repo-table");
-    const tbody = table ? table.querySelector("tbody") : null;
-    if (!grid || !table || !tbody) return;
+    const pane = table?.closest("[data-about-table-pane]");
+    const tbody = table?.querySelector("tbody");
+    if (!grid || !table || !pane || !tbody) return;
+    if (status) status.hidden = false;
     const limit = grid.getAttribute("data-limit");
     const cap = limit ? parseInt(limit, 10) : Infinity;
     const showCards = grid.getAttribute("data-show-cards") !== "false";
@@ -1384,12 +1297,6 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
       if (cls) td.className = cls;
       return td;
     }
-    function descCell(text) {
-      const td = makeCell(text, "col-desc");
-      // Truncated by CSS, so keep the full text reachable on hover.
-      if (text) td.setAttribute("title", text);
-      return td;
-    }
     function makeRepoCell(row) {
       const td = document.createElement("td");
       // Leading glyph, so the eye can pick out kind before reading the name.
@@ -1408,6 +1315,7 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
       tag.setAttribute("aria-label", LABEL[row.kind] || LABEL.own);
       tag.setAttribute("role", "img");
       const a = document.createElement("a");
+      a.setAttribute("data-pane-primary", "");
       a.href = row.url;
       a.textContent = row.name;
       a.target = "_blank";
@@ -1444,14 +1352,19 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
           makeCell(row.stars === null ? "" : formatNumber(row.stars), "col-stars"),
           makeCell(fmtDate(row.date), "col-updated"),
           makeRepoCell(row),
-          descCell(row.description || ""),
+          makeCell(row.description || "", "col-desc"),
           makeCell(row.language || "")
         );
         tbody.appendChild(tr);
       });
       table.querySelectorAll("th[data-sort]").forEach((th) => {
-        if (th.getAttribute("data-sort") === sortKey) th.setAttribute("data-sort-dir", sortDir);
-        else th.removeAttribute("data-sort-dir");
+        if (th.getAttribute("data-sort") === sortKey) {
+          th.setAttribute("data-sort-dir", sortDir);
+          th.setAttribute("aria-sort", sortDir === "asc" ? "ascending" : "descending");
+        } else {
+          th.removeAttribute("data-sort-dir");
+          th.removeAttribute("aria-sort");
+        }
       });
     }
     table.querySelectorAll("th[data-sort]").forEach((th) => {
@@ -1625,7 +1538,7 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
         return;
       }
       if (status) status.remove();
-      table.hidden = false;
+      pane.hidden = false;
       render();
     } catch (err) {
       console.error(err);
