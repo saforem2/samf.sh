@@ -2408,7 +2408,12 @@ const articleSchema =
             const scrollTop = Math.max(0, scroller.scrollTop)
             const progress = range > 0 ? Math.min(1, scrollTop / range) : 0
             progressBar.hidden = range <= 0
-            progressBar.style.setProperty('--scroll-progress', String(progress))
+            // Same fraction drives the top bar and the tick that rides the
+            // sidebar divider (CSS maps it to `top: calc(p * (100% - 1lh))`).
+            progressBar.style.transform = `scaleX(${progress})`
+            document
+                .getElementById('sidebar-resizer')
+                ?.style.setProperty('--scroll-progress', String(progress))
             posEl.textContent =
                 range > 0 ? `${Math.round(progress * 100)}%` : 'All'
             if (locEl)

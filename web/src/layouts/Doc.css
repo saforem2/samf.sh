@@ -765,6 +765,23 @@ h6::before {
     border-right-color: var(--accent);
 }
 
+/* Reading-position marker on the divider: a short accent tick that rides the
+   dashed line as you scroll the article. The scroll handler in Doc.astro sets
+   --scroll-progress (0..1) on #sidebar-resizer. display:none on the resizer
+   (stacked mobile / reader view) hides it too. */
+#sidebar-resizer::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--scroll-progress, 0) * (100% - 1lh));
+    /* `right` is measured from the padding edge, i.e. the LEFT side of the
+       2px border, so shift by half the border too to centre on the line. */
+    right: calc(-0.25ch - 1px);
+    width: 0.5ch;
+    height: 1lh;
+    border-radius: 0;
+    background: var(--accent);
+    pointer-events: none;
+}
 #toc-container {
     display: flex;
     width: var(--toc-width, 34ch);
@@ -1757,35 +1774,17 @@ article {
     }
 }
 
-#doc-scroll-body {
-    position: relative;
-    padding-inline-end: 0.75ch;
-}
-
 #scroll-progress {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    inline-size: 3px;
-    background: var(--background2);
-    pointer-events: none;
-    z-index: 2;
-}
-
-#scroll-progress::after {
-    content: '';
-    position: absolute;
-    inset-block-start: calc(var(--scroll-progress, 0) * (100% - 1lh));
-    inline-size: 100%;
-    block-size: 1lh;
-    background: var(--accent, var(--foreground1));
-}
-
-@media (max-width: 768px) {
-    #scroll-progress {
-        position: fixed;
-        inset: 2.5lh 0.5ch 4lh auto;
-    }
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent, var(--red));
+    transform-origin: left;
+    transform: scaleX(0);
+    z-index: 50;
+    transition: transform 50ms linear;
 }
 
 p:has(> img) {
