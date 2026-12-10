@@ -1,0 +1,166 @@
+/* samf.sh — giscus theme (dark). Applies inside the giscus iframe only.
+ * Values mirror packages/theme-custom/src/base.css (custom-dark). */
+
+@font-face {
+    font-family: 'mIosevka-QP Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('https://samf.sh/fonts/miosevka-qp/MIosevkaQp-Regular.woff2')
+        format('woff2');
+}
+@font-face {
+    font-family: 'mIosevka-QP Web';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('https://samf.sh/fonts/miosevka-qp/MIosevkaQp-Bold.woff2')
+        format('woff2');
+}
+@font-face {
+    font-family: 'mIosevka-Term Web';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('https://samf.sh/fonts/miosevka-term/MIosevkaTerm-Regular.woff2')
+        format('woff2');
+}
+
+main {
+    color-scheme: dark;
+
+    /* canvas + text (site custom-dark) */
+    --color-canvas-default: #1c1c1c;
+    --color-canvas-overlay: #222222;
+    --color-canvas-inset: #222222;
+    --color-canvas-subtle: #222222;
+    --color-fg-default: #ffffff;
+    --color-fg-muted: #b5b5b5;
+    --color-fg-subtle: #8c8c8c;
+    --color-border-default: #3a3a3a;
+    --color-border-muted: #2c2c2c;
+    --color-neutral-muted: #3a3a3a66;
+
+    /* accent = site --accent (#ffff00) */
+    --color-accent-fg: #ffff00;
+    --color-accent-emphasis: #ffff00;
+    --color-accent-muted: #ffff0055;
+    --color-accent-subtle: #ffff0014;
+
+    /* primary button = site accent, near-black ink */
+    --color-btn-primary-text: #1c1c1c;
+    --color-btn-primary-bg: #ffff00;
+    --color-btn-primary-border: #e6e600;
+    --color-btn-primary-shadow: 0 0 0 #0000;
+    --color-btn-primary-inset-shadow: inset 0 1px 0 #ffffff66;
+    --color-btn-primary-hover-bg: #ffff33;
+    --color-btn-primary-hover-border: #d4d400;
+    --color-btn-primary-selected-bg: #e6e600;
+    --color-btn-primary-selected-shadow: inset 0 1px 0 #00000033;
+    --color-btn-primary-disabled-text: #1c1c1c99;
+    --color-btn-primary-disabled-bg: #808000;
+    --color-btn-primary-disabled-border: #e6e600;
+
+    /* secondary button — quiet raised surface */
+    --color-btn-text: #b5b5b5;
+    --color-btn-bg: #222222;
+    --color-btn-border: #3a3a3a;
+    --color-btn-shadow: 0 0 0 #0000;
+    --color-btn-inset-shadow: inset 0 1px 0 #ffffff0d;
+    --color-btn-hover-bg: #2e2e2e;
+    --color-btn-hover-border: #4a4a4a;
+    --color-btn-active-bg: #333333;
+    --color-btn-active-border: #555555;
+    --color-btn-selected-bg: #2a2a2a;
+
+    /* tab control (Write | Preview) */
+    --color-segmented-control-bg: #222222;
+    --color-segmented-control-button-bg: #1c1c1c;
+    --color-segmented-control-button-selected-border: #8c8c8c;
+    --color-action-list-item-default-hover-bg: #2a2a2a;
+
+    /* reactions */
+    --color-social-reaction-bg-hover: #2a2a2a;
+    --color-scale-gray-7: #2a2a2a;
+    --color-scale-blue-8: #3a3412;
+
+    /* status colors — site green/yellow/red, AA-safe on #1c1c1c */
+    --color-success-fg: #40c057;
+    --color-attention-fg: #ffe14d;
+    --color-attention-muted: #ffe14d66;
+    --color-attention-subtle: #ffe14d1a;
+    --color-danger-fg: #ff6b6b;
+    --color-danger-muted: #ff6b6b66;
+    --color-danger-subtle: #ff6b6b1a;
+    --color-primer-shadow-inset: inset 0 1px 0 #3a3a3a33;
+
+    /* syntax highlighting = site shiki custom-dark */
+    --color-prettylights-syntax-comment: #9b9fa6;
+    --color-prettylights-syntax-constant: #79c0ff;
+    --color-prettylights-syntax-entity: #b99ae0;
+    --color-prettylights-syntax-storage-modifier-import: #e4e4e4;
+    --color-prettylights-syntax-entity-tag: #7ee787;
+    --color-prettylights-syntax-keyword: #b99ae0;
+    --color-prettylights-syntax-string: #40c057;
+    --color-prettylights-syntax-variable: #e4e4e4;
+    --color-prettylights-syntax-brackethighlighter-unmatched: #ff6b6b;
+    --color-prettylights-syntax-invalid-illegal-text: #1c1c1c;
+    --color-prettylights-syntax-invalid-illegal-bg: #ff6b6b;
+    --color-prettylights-syntax-carriage-return-text: #1c1c1c;
+    --color-prettylights-syntax-carriage-return-bg: #ff6b6b;
+    --color-prettylights-syntax-string-regexp: #40c057;
+    --color-prettylights-syntax-markup-list: #ffe14d;
+    --color-prettylights-syntax-markup-heading: #29b6f6;
+    --color-prettylights-syntax-markup-italic: #e4e4e4;
+    --color-prettylights-syntax-markup-bold: #e4e4e4;
+    --color-prettylights-syntax-markup-deleted-text: #ffd8d8;
+    --color-prettylights-syntax-markup-deleted-bg: #5c1a1a;
+    --color-prettylights-syntax-markup-inserted-text: #b7f5c9;
+    --color-prettylights-syntax-markup-inserted-bg: #10361c;
+    --color-prettylights-syntax-markup-changed-text: #ffe0b3;
+    --color-prettylights-syntax-markup-changed-bg: #4a2c00;
+    --color-prettylights-syntax-markup-ignored-text: #e4e4e4;
+    --color-prettylights-syntax-markup-ignored-bg: #1f3a5f;
+    --color-prettylights-syntax-meta-diff-range: #b99ae0;
+    --color-prettylights-syntax-brackethighlighter-angle: #8b949e;
+    --color-prettylights-syntax-sublimelinter-gutter-mark: #484f58;
+    --color-prettylights-syntax-constant-other-reference-link: #a5d6ff;
+
+    font-family:
+        'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, ui-monospace,
+        monospace;
+    font-size: 14px;
+}
+
+.gsc-comment-box,
+.gsc-comment,
+.gsc-reply {
+    border-radius: 0 !important;
+    border-color: var(--color-border-default) !important;
+    box-shadow: none !important;
+}
+.gsc-comment-box-textarea,
+.gsc-reply-textarea {
+    font-family:
+        'mIosevka-Term Web', 'mIosevka-QP Web', Menlo, monospace !important;
+}
+.gsc-reply-textarea::placeholder,
+.gsc-comment-box-textarea::placeholder {
+    color: var(--color-fg-subtle) !important;
+}
+.gsc-comment-content a,
+.gsc-reply-content a {
+    color: #82b1ff !important; /* --url */
+}
+.gsc-comment-content code,
+.gsc-reply-content code,
+.gsc-comment-content pre,
+.gsc-reply-content pre {
+    font-family:
+        'mIosevka-Term Web', 'JetBrains Mono', Menlo, monospace !important;
+}
+.gsc-comment-box-tabs button,
+button.gsc-comment-button {
+    border-radius: 0 !important;
+    font-family: inherit !important;
+}
