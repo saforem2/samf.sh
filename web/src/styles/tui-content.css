@@ -25,7 +25,7 @@
     display: grid;
     grid-template-columns: minmax(min-content, 14ch) minmax(0, 1fr);
     column-gap: 2ch;
-    row-gap: 0.5lh;
+    row-gap: 1lh;
     margin-block: 1lh;
     min-width: 0;
 }
@@ -52,7 +52,7 @@
     }
 
     #main-content dd {
-        margin-block-end: 0.75lh;
+        margin-block-end: 1lh;
         margin-inline-start: 1ch;
         padding-inline-start: 1ch;
     }

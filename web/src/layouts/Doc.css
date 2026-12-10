@@ -1,3 +1,123 @@
+/* Doc.css is loaded only by the editorial layout. Resolve a shared row
+   length at the baseline font size so descendants inherit the same line box,
+   even where a caption or icon uses a smaller glyph. */
+:root {
+    --line-height: calc(1.5 * var(--font-size));
+    --doc-measure: 100ch;
+}
+
+/* Preserve the proportional and quasi-proportional body picks, including
+   theme defaults. Only true-mono picks need fixed-width shaping here. */
+:root:is(
+        [data-mono-font='iosevka'],
+        [data-mono-font^='iosevka25'],
+        [data-mono-font='miosevka-term'],
+        [data-mono-font='victor-mono'],
+        [data-mono-font^='openmono']
+    )
+    body {
+    font-kerning: none;
+    font-variant-ligatures: none;
+    letter-spacing: normal;
+}
+
+/* OpenMono explicitly enables calt in global.css; turn it off for the body
+   grid without changing the independent code picker or its glyph variants. */
+:root[data-mono-font^='openmono'] body {
+    --openmono-calt: 0;
+}
+
+:root[data-code-font^='openmono'] :is(pre, code, kbd, samp, var, .astro-code) {
+    --openmono-calt: 1;
+}
+
+#main-content #flex-container {
+    max-inline-size: var(--doc-measure);
+}
+
+#main-content .table-scroll-wrapper[data-scroll-rows] {
+    --table-row-height: 2lh;
+    /* Ten line-grid rows including the sticky header. Classic horizontal
+       scrollbars consume block space; the wrapper supplies their thickness. */
+    max-block-size: calc(
+        10 * var(--table-row-height) + var(--table-scrollbar, 0px)
+    );
+    width: fit-content;
+    max-width: min(var(--doc-measure), 100% - var(--table-page-gutter));
+    min-height: 0;
+    flex-shrink: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scroll-padding-block-start: var(--table-row-height);
+    /* Leave room to wheel-scroll past the pane on desktop. */
+    --table-page-gutter: 8ch;
+    margin-inline-end: var(--table-page-gutter);
+}
+
+@media (max-width: 80ch) {
+    #main-content .table-scroll-wrapper[data-scroll-rows] {
+        --table-page-gutter: 0ch;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #main-content .table-scroll-wrapper[data-scroll-rows] {
+        scroll-snap-type: y proximity;
+    }
+
+    .table-scroll-wrapper[data-scroll-rows] > table > tbody > tr {
+        scroll-snap-align: start;
+    }
+}
+
+#main-content .table-scroll-wrapper[data-scroll-rows] > table {
+    /* Separate zero-spacing borders keep row heights exact and sticky
+       cells keep painting their own borders while scrolling. */
+    width: max-content;
+    max-width: none;
+    border-collapse: separate;
+}
+
+#main-content .table-scroll-wrapper[data-scroll-rows] > table tr > :is(th, td) {
+    height: var(--table-row-height);
+    padding: 0 1ch;
+    border-width: 0;
+    border-block-end-width: 1px;
+    border-inline-end-width: 1px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+#main-content
+    .table-scroll-wrapper[data-scroll-rows]
+    > table
+    tr
+    > :first-child {
+    border-inline-start-width: 1px;
+}
+
+#main-content .table-scroll-wrapper[data-scroll-rows] > table > thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    border-block-start-width: 1px;
+    background-color: var(--background1);
+}
+
+#main-content
+    .table-scroll-wrapper[data-scroll-rows]
+    > table
+    > thead
+    th:first-child {
+    /* The corner pins on both axes and must paint above the rest of the header. */
+    z-index: 4;
+}
+
+#main-content .table-scroll-wrapper[data-scroll-rows]:focus-visible {
+    outline: 0.125ch solid var(--url);
+    outline-offset: 0.125ch;
+}
+
 #mobile-nav {
     display: none;
     gap: 1ch;
@@ -51,7 +171,7 @@
 #doc-columns {
     /* Breathing room around the whole sidebar + article layout so it isn't
        flush against the viewport edges. */
-    margin-block: 0.5lh;
+    margin-block: 1lh;
     margin-inline: 2ch;
 }
 
@@ -310,9 +430,9 @@
     gap: 1ch;
     color: var(--foreground2);
     padding: 0;
-    line-height: 1lh;
+    line-height: inherit;
     flex-shrink: 0;
-    margin-block-start: 2ch;
+    margin-block-start: 1lh;
     margin-block-end: 0;
     /* Cap to the prose measure so space-between doesn't fling the actions
        group out to the full #main-content width (~429px past where the
@@ -567,19 +687,15 @@ h6::before {
 
 #sidebar-container {
     display: flex;
-    /* Default to auto (fit the tree's natural width) instead of a fixed 32ch;
-       the resizer sets an explicit px value on --sidebar-width when dragged.
-       min-width: 23ch — wide enough to contain the natural content (file tree
-       + nested TOC headings). The container is overflow:visible, so a
-       narrower floor lets the rows spill past the right edge and overlap the
-       article text, which reads as a stray dark vertical seam at the boundary.
-       Keeping the floor at/above content width prevents that collision. */
-    width: var(--sidebar-width, auto);
+    /* The default is measured in cells; the resizer's saved pixel width
+       takes precedence. Keep the 23ch floor so tree rows can truncate cleanly. */
+    --sidebar-default-width: 26ch;
+    width: var(--sidebar-width, var(--sidebar-default-width));
     /* Cap at 90vw (not 100vw) so a wide drag / long tree row always leaves
        a viewport-edge gutter and can't push the article fully offscreen. */
     max-width: 90vw;
     min-width: 23ch;
-    flex: 0 0 var(--sidebar-width, auto);
+    flex: 0 0 var(--sidebar-width, var(--sidebar-default-width));
     /* No extra left inset: #doc-columns already sits ~2ch in from the
        viewport edge (outer wrapper gutter), so the file tree lines up with
        the page's natural left margin without an additional 1ch here. */
@@ -834,21 +950,15 @@ h6::before {
 #main-content li > details:not(.footnote-popover) {
     margin-left: 0 !important;
     width: 100%;
-    /* The `*` reset zeroes every margin, and nothing else targets a
-       <details> nested in a list item — so a collapsed disclosure (the
-       "+ Output" toggles) sat flush against the code block above it and
-       the next list item below. Half a line on each side, matching the
-       code block's own margin-block, so the three stack on one rhythm. */
-    margin-block: 0.5lh !important;
+    /* Separate a list disclosure from the code block above it by one row. */
+    margin-block: 1lh 0 !important;
 }
 
 #main-content details[is-~='accordion'] + details[is-~='accordion'] {
-    margin-top: 0.5lh;
+    margin-top: 1lh;
 }
 
-/* Sibling spacing override: when a heading-section accordion follows a
-   callout-note (or any details), enforce the heading-section's own top
-   margin instead of the generic adjacent-sibling 0.5lh. */
+/* Heading-section accordions own their spacing after any other details. */
 #main-content
     details[is-~='accordion']
     + .heading-collapse[data-heading-level='2'] {
@@ -1601,20 +1711,10 @@ article {
 /* Removed auto-collapse at medium widths (80-120ch) — sidebars now show
    their content unless explicitly collapsed via the toggle button */
 
-/* Intermediate widths (just above the mobile stack, up to comfortable
-   desktop): tighten the sidebar floor from 25ch to 23ch so the article
-   isn't squeezed, while still fitting most post-title label chars. The
-   tree's post-title rows (.tree-label) truncate cleanly with ellipsis, so
-   a narrower floor just shows fewer label chars — no overflow into the
-   article. Above ~110ch there's room for the roomy 25ch default again.
-   Only applies when NOT collapsed and only to the width *fallback*: if the
-   user dragged the resizer, --sidebar-width is set and their choice still
-   wins (down to the 23ch min-width floor). */
+/* Use a narrower default at intermediate widths; the resizer still wins. */
 @media (min-width: 80ch) and (max-width: 110ch) {
-    #sidebar-container:not(.collapsed) {
-        min-width: 23ch;
-        width: var(--sidebar-width, 23ch);
-        flex-basis: var(--sidebar-width, 23ch);
+    #sidebar-container {
+        --sidebar-default-width: 23ch;
     }
 }
 
@@ -1905,7 +2005,7 @@ html[data-reader] #doc-article > header {
 }
 .post-meta-empty {
     justify-content: flex-end;
-    margin-block-start: 2ch;
+    margin-block-start: 1lh;
 }
 
 /* Reader-toggle: sized + styled to match the share buttons (see

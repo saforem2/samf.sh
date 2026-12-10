@@ -509,7 +509,7 @@ const articleSchema =
                                     // Skip the whole block when it would hold
                                     // nothing (no meta row AND no action row,
                                     // e.g. /about) — otherwise the empty div
-                                    // still claims its 2ch top margin as a
+                                    // still claims its 1lh top margin as a
                                     // phantom gap. Meta-less docs that DO show
                                     // actions (webtui) keep the block.
                                     if (!hasMeta && !showActions) return null
@@ -2573,7 +2573,7 @@ const articleSchema =
             background-color: transparent !important;
             list-style: none;
             cursor: pointer;
-            line-height: 1lh !important;
+            line-height: inherit !important;
             min-height: 1lh;
             display: flex;
             align-items: center;
@@ -2586,14 +2586,9 @@ const articleSchema =
                target now that the band + hover make the affordance obvious.) */
             width: auto;
             max-width: var(--prose-measure);
-            /* Band chrome, shared by both states: same padding as a collapsed
-               callout. At rest the heading reads as plain text (no border, no
-               left-bar); the full border is TRANSPARENT here and only colours
-               in to the per-level accent on hover via the rule below.
-               Declaring it transparent at rest (rather than only on :hover)
-               reserves the 1px so the hover border adds no width and the row
-               never jitters. */
-            padding-block: 0.15lh !important;
+            /* Paint the hover frame without adding a fractional row of
+               padding or borders to the heading line. */
+            padding-block: 0 !important;
             /* Hang the band 1ch to the LEFT of the prose column into
                #main-content's new 2ch gutter: margin-left:-1ch pulls the box
                out, padding-inline-start:1ch pushes the heading text back in,
@@ -2606,19 +2601,12 @@ const articleSchema =
                the prose measure flush to #main-content's right edge, which is
                overflow-x: hidden. */
             margin-right: 4px;
-            border: 1px solid transparent;
-            /* Animate the hover border-color + shadow. WebTUI's accordion sets
-               `transition: background-color, color, outline-color` via an
-               UNLAYERED rule (:is([tabindex="0"],a[href],summary)) that beats
-               this layered one regardless of specificity; !important is the
-               only thing that wins across the layer boundary. Restate WebTUI's
-               three properties alongside ours so its focus-outline fade still
-               works for keyboard users. */
+            border: none;
+            /* Animate the painted frame and preserve the keyboard focus fade. */
             transition:
                 background-color 100ms linear,
                 color 100ms linear,
                 outline-color 100ms linear,
-                border-color 120ms ease-out,
                 box-shadow 120ms ease-out !important;
 
             /* (previous rule killed all ::before content here so the
@@ -2633,7 +2621,7 @@ const articleSchema =
             > :is(h2, h3, h4, h5, h6) {
                 display: inline;
                 border: none;
-                line-height: 1lh;
+                line-height: inherit;
                 margin: 0 !important;
                 padding: 0 !important;
             }
@@ -2642,8 +2630,9 @@ const articleSchema =
            callouts use (theme-invariant; --foreground0 would flip to white in
            dark mode). Applies to both open and collapsed bands. */
         & > summary:hover {
-            border-color: var(--callout-color, var(--foreground3));
-            box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.55);
+            box-shadow:
+                inset 0 0 0 1px var(--callout-color, var(--foreground3)),
+                2px 2px 0 0 rgba(0, 0, 0, 0.55);
         }
 
         /* When collapsed, add the collapsed-callout cues on top of the
@@ -3522,9 +3511,9 @@ const articleSchema =
         setupImageZoom()
     }
 
-    /* Wrap every <table> in #main-content with a horizontal-scroll container
-       so wide tables (e.g. ones with monospaced code in cells) get a
-       scrollbar instead of overflowing the column. */
+    /* Keep wide tables within the article. A listing can also opt into a
+       row-aligned vertical scrollport by naming itself (or its Markdown
+       table's parent) with data-scroll-rows. */
     function setupTableScroll() {
         const main = document.getElementById('main-content')
         if (!main) return
@@ -3534,6 +3523,10 @@ const articleSchema =
                 continue
             const wrap = document.createElement('div')
             wrap.className = 'table-scroll-wrapper'
+            const rowLabel =
+                table.dataset.scrollRows ??
+                table.parentElement?.dataset.scrollRows
+            if (rowLabel) wrap.dataset.scrollRows = ''
             const scrollHint = document.createElement('span')
             scrollHint.className = 'table-scroll-hint'
             scrollHint.setAttribute('aria-hidden', 'true')
@@ -3542,32 +3535,49 @@ const articleSchema =
             wrap.appendChild(table)
             wrap.appendChild(scrollHint)
 
-            const updateScrollState = () => {
-                const overflows = wrap.scrollWidth > wrap.clientWidth + 1
-                wrap.classList.toggle('has-horizontal-overflow', overflows)
-                if (overflows) {
-                    wrap.setAttribute('role', 'region')
-                    wrap.setAttribute('tabindex', '0')
-                    wrap.setAttribute(
-                        'aria-label',
-                        'Horizontally scrollable table',
-                    )
+            const updateScrollEnd = () => {
+                if (wrap.classList.contains('has-horizontal-overflow')) {
                     wrap.dataset.scrollEnd = String(
                         wrap.scrollLeft + wrap.clientWidth >=
                             wrap.scrollWidth - 1,
+                    )
+                }
+            }
+
+            const updateScrollState = () => {
+                const horizontal = wrap.scrollWidth > wrap.clientWidth + 1
+                wrap.classList.toggle('has-horizontal-overflow', horizontal)
+                if (rowLabel) {
+                    wrap.style.setProperty(
+                        '--table-scrollbar',
+                        `${wrap.offsetHeight - wrap.clientHeight}px`,
+                    )
+                }
+                if (
+                    horizontal ||
+                    (rowLabel && wrap.scrollHeight > wrap.clientHeight + 1)
+                ) {
+                    wrap.setAttribute('role', 'region')
+                    wrap.tabIndex = 0
+                    wrap.setAttribute(
+                        'aria-label',
+                        rowLabel ?? 'Horizontally scrollable table',
                     )
                 } else {
                     wrap.removeAttribute('role')
                     wrap.removeAttribute('tabindex')
                     wrap.removeAttribute('aria-label')
+                }
+                if (horizontal) {
+                    updateScrollEnd()
+                } else {
                     delete wrap.dataset.scrollEnd
                 }
             }
-            wrap.addEventListener('scroll', updateScrollState, {
-                passive: true,
-            })
-            new ResizeObserver(updateScrollState).observe(wrap)
-            new ResizeObserver(updateScrollState).observe(table)
+            wrap.addEventListener('scroll', updateScrollEnd, { passive: true })
+            const resizeObserver = new ResizeObserver(updateScrollState)
+            resizeObserver.observe(wrap)
+            resizeObserver.observe(table)
             updateScrollState()
         }
     }

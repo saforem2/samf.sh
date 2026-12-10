@@ -520,7 +520,7 @@
     :root[data-code-font^='openmono']
         :is(pre, code, kbd, samp, var, .astro-code) {
         font-feature-settings:
-            'calt' 1,
+            'calt' var(--openmono-calt, 1),
             'liga' 0,
             'dlig' 0,
             'cv03' 1,
@@ -3090,6 +3090,8 @@ html[data-webtui-theme='catppuccin-latte'] {
        overflow-x: auto still acts as a fallback when a cell
        truly can't wrap further. */
     #main-content table {
+        font-size: inherit;
+        line-height: inherit;
         /* width: auto so tables size to their content rather than always
            stretching edge-to-edge. max-width: 100% + the cell-wrap rules
            below still keep wide tables inside the scroll wrapper on mobile. */
@@ -3102,8 +3104,8 @@ html[data-webtui-theme='catppuccin-latte'] {
         word-break: break-word;
     }
     #main-content table:not(:has(.line-code)) :is(th, td) {
-        padding: 0.15lh 0.8ch;
-        line-height: 1.4;
+        padding: 0.15lh 1ch;
+        line-height: inherit;
     }
     /* <code> tokens inherit white-space: nowrap from the inline-code
        rule elsewhere; override it inside table cells so the column

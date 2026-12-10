@@ -76,7 +76,7 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 
 <div style="width: max(round(calc(100% - 80ch), 1ch), 48%);">
 
-<div class="flex-container icon-flex" style="flex-direction: row; gap: 1ch; margin-block-end: 0.5lh; justify-content: flex-start;margin-inline-end: 4px; line-height: 1.33;">
+<div class="flex-container icon-flex" style="flex-direction: row; gap: 1ch; margin-block-end: 1lh; justify-content: flex-start;margin-inline-end: 4px;">
 <a href="https://samf.sh" size="default">&#xef85;</a>
 <a href="https://github.com/saforem2" target="_blank" size="default">&#xe65b;</a>
 <a href="https://twitter.com/saforem2" target="_blank" size="default">&#xeb72;</a>
@@ -211,79 +211,9 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 
 </div>
 
-<style>{`
-  /* The posts / talks / work lists run 37, 23 and 27 rows. Shown in full they
-     bury everything below them, so each is capped at 20 lines and scrolls.
-     The height goes on .table-scroll-wrapper (Doc.astro wraps every table in
-     one at runtime) rather than the table itself: max-height on a <table> is
-     only a hint and gets ignored once the rows exceed it. */
-  .table-scroll-wrapper:has(> #posts-table),
-  .table-scroll-wrapper:has(> #talks-table),
-  .table-scroll-wrapper:has(> #repo-table),
-  #work-table .table-scroll-wrapper {
-    max-height: 20lh;
-    overflow-y: auto;
-    /* The base .table-scroll-wrapper rule sets width: 100%, which left the
-       posts box 835px wide around a 626px table: 208px of dead space with the
-       scrollbar stranded at the far edge. fit-content shrinks the box to the
-       table while max-width still clamps it to the available column and the
-       shared 145ch structured-content measure. */
-    width: fit-content;
-    /* Reserve the scrollbar track so the table does not shift sideways when
-       the list is short enough not to need one. */
-    scrollbar-gutter: stable;
-    /* Leave a gutter that belongs to the PAGE, not the table, so there is
-       somewhere to put the pointer that scrolls the page normally. Measured
-       without it: a wheel over a capped table fed all 720px into the inner
-       list and advanced the page 0, so scrolling past the posts list took ~8
-       ticks before the page moved at all. overscroll-behavior only governs
-       the inner boundary, so it cannot solve the pass-through on its own.
-       End side only: a leading margin indented the tables out of line with
-       the body text. */
-    margin-inline-end: 8ch;
-    max-width: min(calc(100% - 8ch), var(--structured-measure));
-  }
-  /* No gutter on narrow screens: 8ch costs a third of a 358px column there,
-     and touch scrolling does not have the pointer-capture problem the gutter
-     exists to solve. */
-  @media (max-width: 80ch) {
-    .table-scroll-wrapper:has(> #posts-table),
-    .table-scroll-wrapper:has(> #talks-table),
-    .table-scroll-wrapper:has(> #repo-table),
-    #work-table .table-scroll-wrapper {
-      margin-inline-end: 0;
-      max-width: min(100%, var(--structured-measure));
-    }
-  }
-  /* Keep the column headers visible while scrolling. WebTUI sets
-     position: relative on every td, and a positioned element paints above a
-     non-positioned one, so the pinned header needs an explicit z-index on the
-     th itself (that is where the position lives) to stay on top of the rows
-     passing under it. */
-  #posts-table thead th,
-  #talks-table thead th,
-  #repo-table thead th,
-  #work-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    /* Opaque fill so the rows passing underneath don't bleed through. */
-    background-color: var(--background1);
-  }
-  /* The first header cell is sticky on both axes. Keep it above the other
-     sticky header cells, which otherwise paint over its label when the table
-     is scrolled horizontally. */
-  #posts-table thead th:first-child,
-  #talks-table thead th:first-child,
-  #repo-table thead th:first-child,
-  #work-table thead th:first-child {
-    z-index: 4;
-  }
-`}</style>
-
 ## 📬 Posts
 
-<table id="posts-table">
+<table id="posts-table" data-scroll-rows="Posts">
 <thead><tr><th>Date</th><th>Title</th></tr></thead>
 <tbody>
 {allPosts.map((post) => (
@@ -297,7 +227,7 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 
 ## 📊 Talks
 
-<table id="talks-table">
+<table id="talks-table" data-scroll-rows="Talks">
 <thead><tr><th>Date</th><th>Title</th><th>Location</th></tr></thead>
 <tbody>
 {allTalks.map((talk) => (
@@ -876,7 +806,7 @@ and machine-learning methods for lattice QCD. See my [CV / resume](/posts/resume
 > [!TIP|inline]
 > For a full list of my publications, see my [Google Scholar](https://scholar.google.com/citations?user=vV_1zDwAAAAJ&hl=en)
 
-<div id="work-table">
+<div id="work-table" data-scroll-rows="Work">
 
 | Year | Title |
 | ---- | ----- |
@@ -1207,9 +1137,6 @@ pushed-to repositories, including forks and other people's projects I've landed
 merged PRs in. Click any column header to re-sort. See the [full project list](/projects).
 
 <style>{`
-  #repo-table {
-    margin-block: 1lh;
-  }
   /* WebTUI styles any bare <button> as a control: height 3lh and
      margin-inline 1ch. Both have to be unset here or the header row grows to
      ~2.3x the body-row height and the labels sit inset from their cells. */
@@ -1236,12 +1163,6 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
   }
   #repo-table th[data-sort-dir="asc"] .repo-arrow::before { content: "↑"; }
   #repo-table th[data-sort-dir="desc"] .repo-arrow::before { content: "↓"; }
-  #repo-table td { vertical-align: top; }
-  /* Keep column labels on one line — the long description column already
-     provides the table's flexible width. */
-  #repo-table th { white-space: nowrap; }
-  #repo-table td.col-stars,
-  #repo-table td.col-updated { white-space: nowrap; }
   /* Cap the description at ~46ch and keep ellipsis truncation on one line.
      The full text stays available via the title attribute. */
   #repo-table td.col-desc {
@@ -1275,7 +1196,7 @@ merged PRs in. Click any column header to re-sort. See the [full project list](/
 `}</style>
 
 <p id="repo-grid-status">Loading repositories from GitHub…</p>
-<table id="repo-table" hidden>
+<table id="repo-table" data-scroll-rows="Repositories" hidden>
   <thead>
     <tr>
       <th data-sort="stars"><button type="button" aria-label="Sort by stars">⭐ <span class="repo-arrow"></span></button></th>
