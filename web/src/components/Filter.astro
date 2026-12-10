@@ -792,9 +792,9 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
     // `?` = the same command dialog as `:`, scrolled to the keybinds
     // section so it reads as help.
-    // Doc pages only (#doc-mode lives in Doc.astro's statusline); on Home
+    // Doc pages only (#doc-footer is Doc.astro's statusline); on Home
     // `?` stays exactly the plain command dialog.
-    const keybindsSection = document.getElementById('doc-mode')
+    const keybindsSection = document.getElementById('doc-footer')
         ? document.getElementById('command-keybinds')
         : null
     const openHelp = () => {
@@ -817,28 +817,6 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
                 } else if (!commandDialog.open) commandDialog.showModal()
             })
         })
-
-    // Statusline mode segment (doc pages only): mirrors which dialog is open.
-    const modeEl = document.getElementById('doc-mode')
-    if (modeEl) {
-        const syncMode = () => {
-            const mode = searchDialog.open
-                ? 'search'
-                : commandDialog.open
-                  ? 'command'
-                  : 'normal'
-            modeEl.textContent = mode.toUpperCase()
-            modeEl.dataset.mode = mode
-        }
-        const modeObserver = new MutationObserver(syncMode)
-        for (const dialog of [searchDialog, commandDialog]) {
-            modeObserver.observe(dialog, {
-                attributes: true,
-                attributeFilter: ['open'],
-            })
-        }
-        syncMode()
-    }
 
     const updateThemeCurrentValue = () => {
         if (!themeCurrentValue) return
