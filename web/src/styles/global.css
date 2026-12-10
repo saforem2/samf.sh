@@ -1253,22 +1253,22 @@
     details[is-~='accordion'] {
         &[variant-='directory'] {
             > summary::before {
-                content: '>  ';
+                content: '>  ';
             }
 
             &[open] > summary::before {
-                content: 'v  ';
+                content: 'v  ';
             }
         }
     }
     details[is-~='accordion'] {
         &[variant-='sidebar-year'] {
             > summary::before {
-                content: '>  ';
+                content: '>  ';
             }
 
             &[open] > summary::before {
-                content: 'v  ';
+                content: 'v  ';
             }
         }
 
@@ -2244,7 +2244,7 @@ pre.astro-code[data-language='shell'],
 pre.astro-code[data-language='zsh'],
 pre.astro-code[data-language='console'] {
     --lang-badge: var(--material-green);
-    --lang-icon: '\f489';
+    --lang-icon: '\ea85';
 }
 pre.astro-code[data-language='js'],
 pre.astro-code[data-language='javascript'],
@@ -2286,7 +2286,7 @@ pre.astro-code[data-language='markdown'],
 pre.astro-code[data-language='md'],
 pre.astro-code[data-language='mdx'] {
     --lang-badge: var(--material-blue-grey);
-    --lang-icon: '\f15b';
+    --lang-icon: '\ea7b';
 }
 pre.astro-code[data-language='diff'],
 pre.astro-code[data-language='patch'] {

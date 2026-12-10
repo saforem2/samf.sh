@@ -339,38 +339,38 @@ const stripEmoji = (text: string) =>
     )
 
 /* Nerd Font codepoints (folder/chevron glyphs are drawn via CSS pseudos) */
-const ICON_FOLDER_OPEN = '\u{f0dcf}'
-const ICON_FILE = '\u{f0224}'
-const ICON_ABOUT = '\u{f1028}'
-const ICON_GUESTBOOK = '\u{f15b}'
+const ICON_FOLDER_OPEN = '\u{eaf7}'
+const ICON_FILE = '\u{ea7b}'
+const ICON_ABOUT = '\u{eb99}'
+const ICON_GUESTBOOK = '\u{ea7b}'
 ---
 
 <nav box-="square" shear-="top" id="sidebar">
     <div id="sidebar-actions">
-        <a href="/" class="sidebar-action" title="Home">&#xef85;</a>
+        <a href="/" class="sidebar-action" title="Home">&#xeb06;</a>
         <button
             id="command-button-sidebar"
             class="sidebar-action"
             title="Open command menu (?)"
-            aria-label="Open command menu">&#xf120;</button
+            aria-label="Open command menu">&#xea85;</button
         >
         <a
             href="https://github.com/saforem2/samf.sh"
             target="_blank"
             class="sidebar-action"
-            title="GitHub">&#xe65b;</a
+            title="GitHub">&#xea84;</a
         >
         <a href="/rss.xml" target="_blank" class="sidebar-action" title="RSS"
-            >&#xf09e;</a
+            >&#xeb47;</a
         >
         <a
             href="/guestbook"
             class="sidebar-action"
             title="Guestbook"
-            aria-label="Guestbook">&#xf15b;</a
+            aria-label="Guestbook">&#xea7b;</a
         >
         <button id="search-button-sidebar" class="sidebar-action" title="Search"
-            >&#xf002;</button
+            >&#xea6d;</button
         >
         <button
             id="sidebar-toggle"
@@ -379,7 +379,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
             aria-expanded="true"
             aria-controls="sidebar-container"
             title="Collapse sidebar (zh)"
-            aria-label="Collapse left sidebar (zh)">&#xf09d9;</button
+            aria-label="Collapse left sidebar (zh)">&#xeab5;</button
         >
     </div>
     <div id="category-container">
@@ -1653,9 +1653,10 @@ const ICON_GUESTBOOK = '\u{f15b}'
 
     /* ── Folder / file icons ── */
 
+    /* 2ch: codicons are a full em wide and overlap the label in 1.5ch. */
     .tree-icon {
         display: inline-block;
-        width: 1.5ch;
+        width: 2ch;
         flex-shrink: 0;
         text-align: center;
         user-select: none;
@@ -1663,12 +1664,12 @@ const ICON_GUESTBOOK = '\u{f15b}'
     }
 
     .folder-icon::before {
-        content: '󰉖'; /* closed folder */
+        content: ''; /* closed folder */
         color: var(--foreground2);
     }
 
     details[open] > summary > .folder-icon::before {
-        content: '󰷏'; /* open folder */
+        content: ''; /* open folder */
         color: var(--accent, var(--foreground2));
     }
 

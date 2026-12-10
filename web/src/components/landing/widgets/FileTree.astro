@@ -165,16 +165,16 @@ const rootEntries: EntryNode[] = rootNames
 
 <column box-="square" class="widget" pad-="2 1" id="filetree-widget">
     <span class="tree-title"
-        ><span class="folder-icon">&#xf07b;</span> ~/samf.sh/web/src/pages</span
+        ><span class="folder-icon">&#xea83;</span> ~/samf.sh/web/src/pages</span
     >
     <ul marker-="open tree">
         {
             rootEntries.map((entry) => (
                 <li class={entry.className}>
                     {entry.isDirectory ? (
-                        <span class="folder-icon">&#xf07b;</span>
+                        <span class="folder-icon">&#xea83;</span>
                     ) : (
-                        <span class="file-icon">&#xe60d;</span>
+                        <span class="file-icon">&#xeaea;</span>
                     )}{' '}
                     {entry.name}
                     {entry.children.length > 0 && (
@@ -183,10 +183,10 @@ const rootEntries: EntryNode[] = rootNames
                                 <li class={child.className}>
                                     {child.isDirectory ? (
                                         <span class="folder-icon">
-                                            &#xf07b;
+                                            &#xea83;
                                         </span>
                                     ) : (
-                                        <span class="file-icon">&#xe60d;</span>
+                                        <span class="file-icon">&#xeaea;</span>
                                     )}{' '}
                                     {child.name}
                                 </li>

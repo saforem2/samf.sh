@@ -15,17 +15,21 @@ import Col from '@/components/slides/Col.astro'
 
 export const ASSETS = 'https://samforeman.me/assets'
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 1 — Title
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="title-slide">
 
-<a class="title-slide-qr" href="https://samf.sh/talks/2026/06/03"
-   aria-label="QR code linking to these slides">
-  <img src="/talks/2026-06-03/figures/qr-slides.svg"
-       alt="QR code linking to samf.sh/talks/2026/06/03" />
-  <span>samf.sh/talks/2026/06/03</span>
+<a
+    class="title-slide-qr"
+    href="https://samf.sh/talks/2026/06/03"
+    aria-label="QR code linking to these slides">
+    <img
+        src="/talks/2026-06-03/figures/qr-slides.svg"
+        alt="QR code linking to samf.sh/talks/2026/06/03"
+    />
+    <span>samf.sh/talks/2026/06/03</span>
 </a>
 
 # <span style="color:var(--foreground0);">Production Pre-Training at Scale:</span>
@@ -38,7 +42,10 @@ export const ASSETS = 'https://samforeman.me/assets'
 &nbsp;
 
 <p class="author-list">
-<strong>Sam&nbsp;Foreman</strong>[^anl], Nathan&nbsp;Nichols, Varuni&nbsp;Sastry, Samuel&nbsp;Wheeler, Khalid&nbsp;Hossain, Huihuo&nbsp;Zheng, Murali&nbsp;Emani, Filippo&nbsp;Simini, Marieme&nbsp;Ngom, Ethan&nbsp;Wong, Venkat&nbsp;Vishwanath
+    <strong>Sam&nbsp;Foreman</strong>[^anl], Nathan&nbsp;Nichols,
+    Varuni&nbsp;Sastry, Samuel&nbsp;Wheeler, Khalid&nbsp;Hossain,
+    Huihuo&nbsp;Zheng, Murali&nbsp;Emani, Filippo&nbsp;Simini,
+    Marieme&nbsp;Ngom, Ethan&nbsp;Wong, Venkat&nbsp;Vishwanath
 </p>
 
 _{new Date(frontmatter.date).toISOString().slice(0, 10)}_
@@ -112,9 +119,9 @@ _{new Date(frontmatter.date).toISOString().slice(0, 10)}_
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 2 — Outline / TOC
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="outline">
 
@@ -126,16 +133,16 @@ _{new Date(frontmatter.date).toISOString().slice(0, 10)}_
 
 1. **The Good**:
     - AuroraGPT-2B:
-      - Training on 7.8T tokens
+        - Training on 7.8T tokens
     - Software stack:
-      - Using [ `ezpz`](https://github.com/saforem2/ezpz)
-      - Moving to [ `torchtitan`](https://github.com/saforem2/torchtitan/blob/ezpz)[^mds]
-      - **CODING AGENTS** !!
+        - Using [ `ezpz`](https://github.com/saforem2/ezpz)
+        - Moving to [ `torchtitan`](https://github.com/saforem2/torchtitan/blob/ezpz)[^mds]
+        - **CODING AGENTS** !!
 
 2. **The Bad**:
     - Rapidly evolving software (_and hardware_!)
-      - Fork tax (fast-moving upstream!)
-    - At scale, *failure is the default*
+        - Fork tax (fast-moving upstream!)
+    - At scale, _failure is the default_
 
 </div>
 
@@ -144,13 +151,13 @@ _{new Date(frontmatter.date).toISOString().slice(0, 10)}_
 3. **The Restarts**:
     - Towards resilient training
     - 3 layers of recovery:
-      - Job → Node → Process
+        - Job → Node → Process
 
 </div>
 
 </div>
 
-[^mds]: And *away* from [argonne-lcf/Megatron-DeepSpeed](https://github.com/argonne-lcf/Megatron-DeepSpeed)!
+[^mds]: And _away_ from [argonne-lcf/Megatron-DeepSpeed](https://github.com/argonne-lcf/Megatron-DeepSpeed)!
 
 <style>{`
   /* Tighten heading -> content spacing for this slide only. */
@@ -183,24 +190,26 @@ _{new Date(frontmatter.date).toISOString().slice(0, 10)}_
   stack?
     - across \{Intel, NVIDIA, AMD, ...\} hardware?
     - **while also mitigating failures** ?
-      - \{hardware, system, network, lustre, ...\} 
+        - \{hardware, system, network, lustre, ...\}
 
 - Tension between:
     - long running pre-training jobs
     - typical facility scheduling policies
-      - INCITE (>= 20% of machine, 2k nodes on Aurora)  
-        -\> _very_ large batches  
-        -\> bad model, unstable training[^openai18][^zhang25][^zhou25]
+        - INCITE (>= 20% of machine, 2k nodes on Aurora)  
+          -\> _very_ large batches  
+          -\> bad model, unstable training[^openai18][^zhang25][^zhou25]
 
-  [^openai18]: [An Empirical Model of Large-Batch Training](https://arxiv.org/abs/1812.06162)
-  [^zhang25]: [How Does Critical Batch Size Scale in Pre-training?](https://arxiv.org/abs/2410.21676v4)
-  [^zhou25]: [How to Set the Batch Size for Large-Scale Pre-training?](https://arxiv.org/abs/2601.05034v1)
+    [^openai18]: [An Empirical Model of Large-Batch Training](https://arxiv.org/abs/1812.06162)
+
+    [^zhang25]: [How Does Critical Batch Size Scale in Pre-training?](https://arxiv.org/abs/2410.21676v4)
+
+    [^zhou25]: [How to Set the Batch Size for Large-Scale Pre-training?](https://arxiv.org/abs/2601.05034v1)
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 3 — Stack diagram
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="stack">
 
@@ -217,8 +226,8 @@ _{new Date(frontmatter.date).toISOString().slice(0, 10)}_
 **Old stack (reference):**
 
 - 🪦 [argonne-lcf/`Megatron-DeepSpeed`](https://github.com/argonne-lcf/Megatron-DeepSpeed):
-  - AuroraGPT-2B reference (~7.77T tokens)
-  - **pre**-`torchtitan`
+    - AuroraGPT-2B reference (~7.77T tokens)
+    - **pre**-`torchtitan`
 
 <div class="repo-card repo-card-tip">
     <div class="repo-card-title">Hardware agnostic</div>
@@ -353,9 +362,9 @@ flowchart LR
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 AuroraGPT-2B (Megatron-DeepSpeed reference baseline)
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="agpt-2b">
 
@@ -384,9 +393,9 @@ broke when we cut over.
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Why MDS in the first place — the pre-torchtitan landscape
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="mds-context">
 
@@ -402,7 +411,7 @@ that ran at scale and supported:
 Supporting context:
 
 - PyTorch FSDP1 had Intel XPU gaps (collectives, AC patterns, optimizer-state sharding)
-- `torchtitan` existed as a research project (not tested)  
+- `torchtitan` existed as a research project (not tested)
 - MDS was the pragmatic choice
 
 By early 2026, the calculus changed: `torchtitan` + DTensor + FSDP2 closed the gap
@@ -417,9 +426,9 @@ patched for Intel XPU.
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Why SophiaG — large-batch optimizer comparison
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="optimizer-comparison">
 
@@ -428,8 +437,6 @@ Why SophiaG — large-batch optimizer comparison
 [W\&B Report: AuroraGPT-2B Pre-Training](https://api.wandb.ai/links/aurora_gpt/giy3swff)[^all-runs]
 
 [^all-runs]: See the 📊 All Runs section.
-
-
 
 <figure>
     <picture>
@@ -443,8 +450,8 @@ Why SophiaG — large-batch optimizer comparison
         />
     </picture>
     <figcaption>
-        **SophiaG** is the only one that stays in the low-loss band with
-        bounded grad norms. 
+        **SophiaG** is the only one that stays in the low-loss band with bounded
+        grad norms.
     </figcaption>
 </figure>
 
@@ -461,12 +468,12 @@ re-tune at the target node count before the actual production run.
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 How we picked the LR for SophiaG (and every other optimizer): the
 LR-finder sweep. Lives between "we picked the optimizer" and
 "here's the loss curve" so the audience sees both halves of the
 hyperparameter decision before the production-run plots.
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="lr-finder">
 
@@ -486,10 +493,14 @@ See also our recent work on cross-optimizer LR scaling[^gupta-2026].
 
 <figure>
     <picture>
-        <source media="(max-width: 768px)"
-                srcset="/talks/2026-06-03/figures/lr-finder-aurora-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/lr-finder-aurora.svg"
-             alt="LR-vs-loss sweeps for AdamW, Muon, SophiaG across 2B and 20B configs on Aurora" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/lr-finder-aurora-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/lr-finder-aurora.svg"
+            alt="LR-vs-loss sweeps for AdamW, Muon, SophiaG across 2B and 20B configs on Aurora"
+        />
     </picture>
     <figcaption>
         Cross-optimizer sweep on Aurora. Full report:
@@ -522,9 +533,9 @@ See also our recent work on cross-optimizer LR scaling[^gupta-2026].
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Why move off MDS — and what broke
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="why-titan">
 
@@ -539,7 +550,7 @@ Why move off MDS — and what broke
 | Easy to extend, debug, maintain          | ❌️  | ✅  |
 
 **The trade-off we accepted:** living on a fast-moving upstream
-  [pytorch/torchtitan@main](https://github.com/pytorch/torchtitan); the "fork tax"
+ [pytorch/torchtitan@main](https://github.com/pytorch/torchtitan); the "fork tax"
 
 <style>{`
   #why-titan table { table-layout: fixed; width: 100%; max-width: 70ch; }
@@ -552,10 +563,9 @@ Why move off MDS — and what broke
 
 </Slide>
 
-
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 2B reference + TT overlay — MDS 3-stage chart with TT v2 256N drawn on top
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="agpt-2b-loss-with-tt">
 
@@ -579,9 +589,9 @@ Why move off MDS — and what broke
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 2B training loss comparison — MDS full trajectory vs TT v2
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="agpt-2b-loss-compare">
 
@@ -606,9 +616,9 @@ Why move off MDS — and what broke
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 2B eval comparison — MDS vs TT v2
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="agpt-2b-eval">
 
@@ -616,28 +626,50 @@ Why move off MDS — and what broke
 
 <figure class="eval-grid eval-grid-2b">
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-2b-hellaswag-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-2b-hellaswag.svg"
-            alt="HellaSwag accuracy vs tokens — MDS vs TT 256N vs TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-2b-hellaswag-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-2b-hellaswag.svg"
+            alt="HellaSwag accuracy vs tokens — MDS vs TT 256N vs TT 512N"
+        />
     </picture>
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-2b-arc-easy-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-2b-arc-easy.svg"
-            alt="ARC-Easy accuracy vs tokens — MDS vs TT 256N vs TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-2b-arc-easy-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-2b-arc-easy.svg"
+            alt="ARC-Easy accuracy vs tokens — MDS vs TT 256N vs TT 512N"
+        />
     </picture>
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-2b-arc-challenge-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-2b-arc-challenge.svg"
-            alt="ARC-Challenge accuracy vs tokens — MDS vs TT 256N vs TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-2b-arc-challenge-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-2b-arc-challenge.svg"
+            alt="ARC-Challenge accuracy vs tokens — MDS vs TT 256N vs TT 512N"
+        />
     </picture>
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-2b-winogrande-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-2b-winogrande.svg"
-            alt="Winogrande accuracy vs tokens — MDS vs TT 256N vs TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-2b-winogrande-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-2b-winogrande.svg"
+            alt="Winogrande accuracy vs tokens — MDS vs TT 256N vs TT 512N"
+        />
     </picture>
-    <img class="eval-legend"
+    <img
+        class="eval-legend"
         src="/talks/2026-06-03/figures/eval-2b-legend.svg"
-        alt="Legend: random baseline, MDS, TT 256N, TT 512N" />
+        alt="Legend: random baseline, MDS, TT 256N, TT 512N"
+    />
     <figcaption>
         Data:
         [`docs/evals/agpt/2b`](https://github.com/saforem2/torchtitan/tree/ezpz/torchtitan/experiments/ezpz/docs/evals/agpt/2b),
@@ -661,9 +693,9 @@ throughput experiment.
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 20B eval comparison — v1 (broken) vs v2 256N / 512N
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="agpt-20b-eval">
 
@@ -671,28 +703,50 @@ throughput experiment.
 
 <figure class="eval-grid eval-grid-20b">
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-20b-hellaswag-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-20b-hellaswag.svg"
-            alt="HellaSwag accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-20b-hellaswag-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-20b-hellaswag.svg"
+            alt="HellaSwag accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N"
+        />
     </picture>
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-20b-arc-easy-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-20b-arc-easy.svg"
-            alt="ARC-Easy accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-20b-arc-easy-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-20b-arc-easy.svg"
+            alt="ARC-Easy accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N"
+        />
     </picture>
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-20b-arc-challenge-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-20b-arc-challenge.svg"
-            alt="ARC-Challenge accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-20b-arc-challenge-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-20b-arc-challenge.svg"
+            alt="ARC-Challenge accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N"
+        />
     </picture>
     <picture class="eval-panel">
-        <source media="(max-width: 768px)" srcset="/talks/2026-06-03/figures/eval-20b-winogrande-mobile.svg" />
-        <img src="/talks/2026-06-03/figures/eval-20b-winogrande.svg"
-            alt="Winogrande accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N" />
+        <source
+            media="(max-width: 768px)"
+            srcset="/talks/2026-06-03/figures/eval-20b-winogrande-mobile.svg"
+        />
+        <img
+            src="/talks/2026-06-03/figures/eval-20b-winogrande.svg"
+            alt="Winogrande accuracy vs tokens — 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N"
+        />
     </picture>
-    <img class="eval-legend"
+    <img
+        class="eval-legend"
         src="/talks/2026-06-03/figures/eval-20b-legend.svg"
-        alt="Legend: random baseline, 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N" />
+        alt="Legend: random baseline, 2B MDS, 2B TT 256N, 2B TT 512N, 20B TT 512N"
+    />
     <figcaption>
         Data:
         [`docs/evals/agpt/20b`](https://github.com/saforem2/torchtitan/tree/ezpz/torchtitan/experiments/ezpz/docs/evals/agpt/20b),
@@ -703,9 +757,9 @@ throughput experiment.
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 The fork tax
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="fork-tax">
 
@@ -717,7 +771,7 @@ The fork tax
 
 - [46 Upstream Syncs in 7 Weeks](https://github.com/saforem2/torchtitan/blob/ezpz/torchtitan/experiments/ezpz/docs/upstream-sync.md)
 - Smoke test: bit-exact loss + grad-norm + peak memory
-  - Verify changes from upstream haven't broken anything
+    - Verify changes from upstream haven't broken anything
 
 </div>
 
@@ -878,9 +932,9 @@ flowchart TB
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 "The Restarts" — motivation: at scale, failure is the default
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="restarts-motivation">
 
@@ -901,9 +955,9 @@ flowchart TB
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 "The Restarts" — three layers of recovery at different scopes
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="restart-cascade">
 
@@ -1104,9 +1158,9 @@ flowchart TB
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 What generalizes / open questions / fin
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="generalizes">
 
@@ -1130,11 +1184,15 @@ What generalizes / open questions / fin
 
 <Slide id="thanks">
 
-<a class="thanks-qr" href="https://samf.sh/talks/2026/06/03"
-   aria-label="QR code linking to these slides">
-  <img src="/talks/2026-06-03/figures/qr-slides.svg"
-       alt="QR code linking to samf.sh/talks/2026/06/03" />
-  <span>samf.sh/talks/2026/06/03</span>
+<a
+    class="thanks-qr"
+    href="https://samf.sh/talks/2026/06/03"
+    aria-label="QR code linking to these slides">
+    <img
+        src="/talks/2026-06-03/figures/qr-slides.svg"
+        alt="QR code linking to samf.sh/talks/2026/06/03"
+    />
+    <span>samf.sh/talks/2026/06/03</span>
 </a>
 
 ## Thanks
@@ -1209,9 +1267,9 @@ Questions?
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 APPENDIX — silent-correctness bugs (deep-dive backup slides)
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="appendix">
 
@@ -1227,14 +1285,13 @@ Material that didn't make the main path but is here for Q&A.
 
 </Slide>
 
-
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Appendix: Operational reality — failover wrapper
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="ask">
 
-  ### Open questions: the ask
+### Open questions: the ask
 
 - A **portable bit-exact regression suite** across vendors — does
   anyone have one?
@@ -1249,8 +1306,6 @@ Appendix: Operational reality — failover wrapper
   rely on an stdout-idle watchdog as the hang-detection ground truth
 
 </Slide>
-
-
 
 <Slide id="restarts">
 
@@ -1295,10 +1350,10 @@ those still need a heartbeat watchdog.
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Appendix: failover engineering deep-dive
 (watchdog → state machine → auto-retry → in-production catch)
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="watchdog">
 
@@ -1434,11 +1489,11 @@ Full writeup: [`docs/experiments/agpt/aurora/20260523-failover-silent-hang-recov
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Appendix: LR-finder 2B detail + optimal-LR bars
 (lr-finder methodology slide moved to main path after
 optimizer-comparison)
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="lr-finder-results">
 
@@ -1489,9 +1544,9 @@ Hessian estimate on 9216-dim matrices).
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Appendix: Silent killer #1 — bf16 RMSNorm freeze
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="bf16-freeze">
 
@@ -1533,9 +1588,9 @@ fp32; forward/backward stay bf16. Extra ~1 GB master at 2B, ~10 GB at
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Appendix: Silent killer #2 — TP loss reporting
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="tp-loss">
 
@@ -1561,9 +1616,9 @@ Appendix: Silent killer #2 — TP loss reporting
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Appendix: ezpz yeet — env broadcast scaling at 8–4096 nodes
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="yeet-env" size="sm">
 
@@ -1634,12 +1689,12 @@ Full write-up: [samf.sh/posts/2026/05/01](https://samf.sh/posts/2026/05/01/#scal
 
 </Slide>
 
-{/*───────────────────────────────────────────────────────────────
+{/_───────────────────────────────────────────────────────────────
 Footnotes — a dedicated slide that mirrors all footnote definitions
 in the deck. Populated at runtime from the GFM-generated <section
 data-footnotes> (see Presentation.astro). Refs in slides jump here;
 backrefs here jump back to the referencing slide.
-───────────────────────────────────────────────────────────────*/}
+───────────────────────────────────────────────────────────────_/}
 
 <Slide id="footnotes">
 
