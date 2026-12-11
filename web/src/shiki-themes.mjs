@@ -6,8 +6,34 @@ import nvimLightRole from './shiki/nvim-light-role.json' with { type: 'json' }
 // the two never drift apart in scope coverage; the dark theme keeps the same
 // role→hue assignments with lightness lifted for the #1c1c1c canvas. The
 // optional nvim-dark-role.json Cyberdream export is no longer referenced.
+// remap swaps base-theme hexes (case-insensitive) in this theme only, so a
+// palette change reaches the base role map's rules too, not just ours.
 const withOverrides = (
     base,
+    { name, displayName, foreground, background, rules, remap = {} },
+) => {
+    const swap = Object.fromEntries(
+        Object.entries(remap).map(([from, to]) => [from.toUpperCase(), to]),
+    )
+    const recolor = (entry) => {
+        const color = entry.settings?.foreground
+        const to = color && swap[color.toUpperCase()]
+        return to
+            ? { ...entry, settings: { ...entry.settings, foreground: to } }
+            : entry
+    }
+    return buildTheme(base, recolor, {
+        name,
+        displayName,
+        foreground,
+        background,
+        rules,
+    })
+}
+
+const buildTheme = (
+    base,
+    recolor,
     { name, displayName, foreground, background, rules },
 ) => ({
     ...base,
@@ -28,7 +54,7 @@ const withOverrides = (
                 foreground,
             },
         },
-        ...base.tokenColors.slice(1),
+        ...base.tokenColors.slice(1).map(recolor),
         ...rules.map(([scope, color, fontStyle]) => ({
             scope,
             settings: {
@@ -47,6 +73,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     // so the web theme tracks the editor instead of inventing its own roles.
     foreground: '#444444',
     background: '#FFFFFF',
+    // New kitty light palette (kitty-config themes/theme-light.conf):
+    // color4 blue #0068FE, color5 purple #651FFF.
+    remap: { '#9A77CF': '#651FFF', '#118DC3': '#0068FE' },
     rules: [
         // comments / punctuation — Comment / Delimiter
         // comment body is italic; the delimiter ('#', '//') is not
@@ -93,7 +122,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'storage.type.function.python',
                 'storage.type.class.python',
             ],
-            '#9A77CF',
+            '#651FFF',
         ],
         // @variable.builtin (self/this) — now theme orange
         [['variable.language'], '#FF5722'],
@@ -104,15 +133,15 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'constant.character',
                 'constant.character.escape',
             ],
-            '#118DC3',
+            '#0068FE',
         ],
         [
             ['constant.numeric.shell', 'constant.numeric.integer.shell'],
-            '#118DC3',
+            '#0068FE',
         ],
         // @constant.builtin / True, False, None — Lush purple @constant.builtin
-        [['constant.language', 'constant.language.python'], '#9A77CF'],
-        [['constant.language.boolean', 'constant.language.null'], '#9A77CF'],
+        [['constant.language', 'constant.language.python'], '#651FFF'],
+        [['constant.language.boolean', 'constant.language.null'], '#651FFF'],
         // strings — theme --green (#05a551) for the literal body; the
         // quote/backtick delimiters stay theme orange via the
         // punctuation.definition.string.* override above.
@@ -145,7 +174,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'keyword.control.flow',
                 'keyword.control.repeat',
             ],
-            '#9A77CF',
+            '#651FFF',
         ],
         // storage/types-as-keywords — Type; theme orange instead of amber
         [['storage.type', 'storage.modifier', 'keyword.type'], '#FF5722'],
@@ -160,7 +189,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#FF5722',
         ],
-        // @module — oklch(from #118dc3 l c h) ≡ #118dc3. Shiki's TextMate
+        // @module — #0068fe, kitty light color4. Shiki's TextMate
         // pipeline rejects non-hex foregrounds, so the hex is used here;
         // the oklch() spelling only survives in CSS.
         [
@@ -169,9 +198,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.module',
                 'entity.name.namespace.python',
             ],
-            '#118DC3',
+            '#0068FE',
         ],
-        // @function / defs — Function #118dc3
+        // @function / defs — Function #0068fe (kitty light color4)
         [
             [
                 'entity.name.function',
@@ -180,7 +209,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'entity.name.function.method.python',
                 'support.function',
             ],
-            '#118DC3',
+            '#0068FE',
         ],
         // @function.call / @function.method.call — @function.call #ec407a
         [
@@ -201,13 +230,13 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ['support.function.builtin', 'support.function.builtin.python'],
             '#FF4081',
         ],
-        // @attribute / decorators — Attribute #9a77cf
-        [['entity.other.attribute-name', 'meta.function.decorator'], '#9A77CF'],
+        // @attribute / decorators — Attribute #651fff (kitty light color5)
+        [['entity.other.attribute-name', 'meta.function.decorator'], '#651FFF'],
         // shell / flags
-        [['entity.name.function.call.shell'], '#118DC3'],
+        [['entity.name.function.call.shell'], '#0068FE'],
         [
             ['constant.other.option', 'constant.other.option.dash.shell'],
-            '#9A77CF',
+            '#651FFF',
         ],
         // --- base-role overrides (moved out of nvim-light-role.json so
         // that file stays byte-identical to the upstream Lush export) ---
