@@ -394,9 +394,10 @@
 }
 
 /* Put related scaling plots together when the article has room. The inner
-   grid stacks them when its container is narrower than 130ch, keeping labels
-   readable beside the site sidebar. Capped at the structured measure so the
-   pair lines up with code blocks and tables instead of bleeding across the
+   grid stacks them when its container is narrower than 110ch: at the usual
+   ~120ch article column each chart gets ~60ch, which still fits its axes
+   and legend; any narrower and category labels start dropping out. Capped
+   at the structured measure so the pair lines up with code blocks and tables instead of bleeding across the
    full article column. */
 .mermaid-chart-pair {
     container-type: inline-size;
@@ -419,7 +420,7 @@
     --pele-border: var(--foreground3);
 }
 
-@container (max-width: 130ch) {
+@container (max-width: 110ch) {
     .mermaid-chart-grid {
         grid-template-columns: minmax(0, 1fr);
     }
