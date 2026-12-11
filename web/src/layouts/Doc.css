@@ -221,22 +221,6 @@
             }
         }
 
-        /* Prose links on hover keep their own colour and just gain the
-           underline; the accent wash is for focus and selection. */
-        &
-            #main-content
-            a:any-link:not(
-                .heading-anchor,
-                .icon-flex a,
-                [is-~='badge'],
-                :focus-visible,
-                [data-vim-focused='true']:focus
-            ):hover {
-            color: var(--url, var(--blue)) !important;
-            background-color: transparent !important;
-            text-decoration-line: underline;
-        }
-
         /* Controls: the accent fill is the whole signal, no ring around it. */
         &
             :is(a:any-link, button, summary):not(.sidebar-action):is(
