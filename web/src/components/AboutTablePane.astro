@@ -283,9 +283,10 @@ const id = `about-${kind}-pane`
         outline-offset: -2px;
     }
 
-    /* Scrollable on narrow screens rather than squashing dates or changing table roles. */
+    /* Columns size to their content, as on plain tables. Cells don't wrap,
+       so on narrow screens the pane scrolls rather than squashing dates. */
     .about-pane-scroll > table {
-        table-layout: fixed;
+        table-layout: auto;
         inline-size: 100%;
         min-inline-size: var(--pane-min);
         max-inline-size: none;
@@ -303,46 +304,31 @@ const id = `about-${kind}-pane`
 
     .about-pane-scroll thead th:first-child {
         z-index: 4;
-        inline-size: var(--pane-leading);
     }
 
-    .about-pane-scroll :is(th, td):first-child,
+    .about-pane-scroll :is(th, td):first-child {
+        font-variant-numeric: tabular-nums;
+    }
+
     [data-about-table-pane='projects'] :is(th, td):nth-child(2) {
         text-align: end;
         font-variant-numeric: tabular-nums;
     }
 
-    [data-about-table-pane='talks'] thead th:nth-child(3) {
-        inline-size: 28%;
-    }
-
-    [data-about-table-pane='projects'] thead th:nth-child(2) {
-        inline-size: 13ch;
-    }
-
-    [data-about-table-pane='projects'] thead th:nth-child(3) {
-        inline-size: 30%;
-    }
-
-    [data-about-table-pane='projects'] thead th:nth-child(5) {
-        inline-size: 14ch;
-    }
-
-    .about-pane-scroll tbody tr > td:not(:first-child) {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    /* Reveal in place on keyboard focus. Unlike a tooltip, the full text and
-       every inline link stay in the original cell, including on narrow screens. */
-    .about-pane-scroll
-        tbody
-        tr:is(:focus-visible, :has(:focus-visible), :has(details[open]))
-        > td:not(:first-child) {
-        overflow: visible;
+    /* global.css keeps every table cell on one line; in a pane, text
+       columns wrap instead so the pane width holds without scrolling. */
+    .about-pane-scroll.table-scroll-wrapper > table tbody td {
         white-space: normal;
-        overflow-wrap: anywhere;
+    }
+
+    /* Dates and numbers stay on one line and take only the width they need
+       (1% is the shrink-to-fit idiom for auto-layout tables); text columns
+       share the rest and wrap. */
+    .about-pane-scroll :is(th, td):first-child,
+    [data-about-table-pane='projects']
+        :is(th, td):is(:nth-child(2), :nth-child(5)) {
+        inline-size: 1%;
+        white-space: nowrap !important;
     }
 
     .about-pane-scroll .col-desc {
