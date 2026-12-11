@@ -86,11 +86,10 @@
         html[data-webtui-theme='sam-dark']
     )
     #doc-layout {
-    /* Ink on the fill is a near-black shade of the accent itself: white on
-       the light theme's pink is ~3.6:1, this is ~5:1 there and ~15:1 on the
-       dark theme's yellow. */
+    /* Ink on the accent fill is the page background, so a focused control
+       reads as a cut-out of the page. */
     --doc-focus-bg: var(--accent);
-    --doc-focus-fg: oklch(from var(--accent) 0.2 0.03 h);
+    --doc-focus-fg: var(--background0);
     --focus-marker: var(--doc-focus-bg);
     /* Hover is the quietest state: grey, never the accent. */
     --focus-hover-bg: var(--background1);
