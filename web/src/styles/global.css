@@ -3593,8 +3593,9 @@ html[data-webtui-theme='catppuccin-latte'] {
             --inline-code-bg,
             var(--code-bg, var(--background1))
         );
-        border: 0.125ch solid
-            color-mix(in srgb, var(--foreground3) 70%, transparent);
+        /* Fill only, no outline: the tinted text on the chip background is
+           enough to set code apart. */
+        border: 0;
         border-radius: 0;
         padding-inline: 0.25ch;
     }
