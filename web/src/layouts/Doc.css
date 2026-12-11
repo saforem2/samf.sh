@@ -3,14 +3,56 @@
     min-inline-size: 0;
 }
 
+/* Mobile panel switcher, drawn as a tmux-style tab line under the
+   statusline: numbered lowercase tabs, the active one tinted with the
+   accent and edged on top. State is [aria-pressed] (set in Doc.astro). */
 #mobile-nav {
     display: none;
-    gap: 1ch;
-    padding: 0.5lh 1ch;
+    gap: 1px;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--background2);
 
     button {
         flex: 1 1 0;
         min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1ch;
+        height: auto;
+        min-block-size: 44px;
+        margin: 0;
+        padding: 0 1ch;
+        border: 0;
+        border-radius: 0;
+        box-shadow: inset 0 2px 0 transparent;
+        background: var(--background1);
+        color: var(--foreground2);
+        font: inherit;
+        line-height: inherit;
+        text-transform: none;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    button::before,
+    button::after {
+        content: none;
+    }
+    .mnav-key {
+        color: var(--foreground2);
+        opacity: 0.6;
+    }
+    button[aria-pressed='true'] {
+        background: oklch(from var(--accent) l c h / 0.14);
+        color: var(--accent);
+        box-shadow: inset 0 2px 0 var(--accent);
+        font-weight: bold;
+    }
+    button[aria-pressed='true'] .mnav-key {
+        color: var(--accent);
+    }
+    button:active {
+        background: var(--background2);
     }
 }
 
@@ -1666,7 +1708,7 @@ article {
 
     #doc-footer {
         position: fixed;
-        inset: auto 0.5ch 0;
+        inset: auto 0 0;
         z-index: 100;
         background: var(--background0);
         border-block-start: 1px solid var(--background3);
@@ -1692,7 +1734,10 @@ article {
         isolation: auto;
     }
 
-    .mobile-hidden {
+    /* #doc-article is forced to display:block !important above (an id rule,
+       which outranks this class), so hide it here by id too. */
+    .mobile-hidden,
+    #doc-article.mobile-hidden {
         display: none !important;
     }
 
