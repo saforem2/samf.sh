@@ -1164,7 +1164,8 @@ const ICON_GUESTBOOK = '\u{f15b}'
                             href={`#${h.slug}`}
                             class:list={['toc-heading', `depth-${h.depth}`]}
                             data-heading-slug={h.slug}
-                            data-depth={h.depth}>
+                            data-depth={h.depth}
+                            title={h.text}>
                             <span
                                 class="toc-branch"
                                 aria-hidden="true"
@@ -1712,23 +1713,6 @@ const ICON_GUESTBOOK = '\u{f15b}'
         white-space: nowrap;
         color: inherit;
         text-decoration: none;
-    }
-
-    :is(.tree-entry, .toc-heading):is(
-            :hover,
-            :focus-within,
-            [data-vim-focused='true']
-        )
-        > :is(.tree-label, .toc-text) {
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    @media (any-pointer: coarse) {
-        :is(.tree-label, .toc-text) {
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
     }
 
     a.tree-label {
