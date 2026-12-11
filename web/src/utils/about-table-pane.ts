@@ -1,5 +1,34 @@
+import { vimFocusElement } from '@/utils/vim'
+
 const rowLinkSelector =
     'a[href]:not([href=""], [data-footnote-ref], .footnote-popover a)'
+
+// The page-level j/k walk's stops (Doc.astro's mainItemQuery).
+const pageWalkSelector = '#main-content :is([tabindex="0"], a[href], summary)'
+
+const isWalkable = (el: HTMLElement) => {
+    if (el.hidden || !el.getClientRects().length) return false
+    const closed = el.closest('details:not([open])')
+    return !closed || el.closest('summary')?.parentElement === closed
+}
+
+// j past the last row / k before the first: hand focus to the page walk's
+// next stop outside the pane, so the pane is not a trap.
+const leavePane = (pane: HTMLElement, direction: 1 | -1) => {
+    const outside = Array.from(
+        document.querySelectorAll<HTMLElement>(pageWalkSelector),
+    ).filter((el) => !pane.contains(el) && isWalkable(el))
+    const after = (el: HTMLElement) =>
+        Boolean(
+            pane.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+        )
+    const next =
+        direction === 1
+            ? outside.find(after)
+            : outside.filter((el) => !after(el)).at(-1)
+    if (next) vimFocusElement(next)
+    return Boolean(next)
+}
 
 const normalize = (text: string) =>
     text.trim().replace(/\s+/g, ' ').toLowerCase()
@@ -330,14 +359,26 @@ function setupAboutTablePane(pane: HTMLElement) {
 
         if (isStep) {
             consume()
+            const step = key === 'j' ? 1 : -1
+            if (!visible.length) {
+                leavePane(pane, step)
+                return
+            }
             const index = currentIndex()
             if (index === -1) return
-            const step = key === 'j' ? 1 : -1
-            focusRow(
-                visible[
-                    Math.max(0, Math.min(index + step, visible.length - 1))
-                ],
-            )
+            // From the pane itself (just arrived via the page walk), j/k
+            // enter it on the top row in view.
+            if (target === scroll) {
+                focusRow(visible[index])
+                return
+            }
+            // On a row at the edge, step out of the pane.
+            const nextIndex = index + step
+            if (nextIndex < 0 || nextIndex >= visible.length) {
+                leavePane(pane, step)
+                return
+            }
+            focusRow(visible[nextIndex])
         } else if (key === 'Enter' && !rowLink) {
             consume()
             const current = row ?? visible[currentIndex()]
