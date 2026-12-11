@@ -50,15 +50,19 @@
 .flex-container.icon-flex a {
     text-decoration: none;
     box-sizing: border-box;
-    padding: 0 1.25ch;
-    /* Slightly larger glyph, still one text line tall. */
-    font-size: 1.1em;
-    line-height: 1lh;
-    height: 1lh;
+    /* Same keycap size as the sidebar action buttons (SidebarFileTree
+       .sidebar-action): their 1.1em is of a 0.95rem sidebar, so 1.045em
+       here gives the same glyph; padding, line box and min-width match. */
+    padding: 0.15em 1ch;
+    font-size: 1.045em;
+    line-height: 1;
+    height: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.5ch;
+    /* em, not ch: these use the icon font, whose ch is narrower than the
+       sidebar's text font. 2.15em is the sidebar keycaps' 36px. */
+    min-width: 2.15em;
     /* Keycap chip — same language as the sidebar action row. Opaque
        fill + 1px hairline border so each icon reads as a discrete
        button at rest, not a flat decal. The per-platform hover rules
