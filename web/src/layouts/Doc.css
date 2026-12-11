@@ -72,10 +72,13 @@
     }
 }
 
-/* Reverse video: selection and keyboard focus swap the page's own ink and
-   paper (ANSI 0/15), so they stay legible over every pastel fill. Scoped to
-   the two custom themes and the doc layout; decks and other presets keep
-   their own selection colours. */
+/* Focus, hover, selection and the title cursor, for the custom themes in
+   the doc layout (decks and other presets keep their own):
+   - hover: a neutral grey row, links keep their colour (pointer, not choice)
+   - focus: the focused control fills with the theme accent; regions get a
+     thin accent pane border
+   - selection: an accent tint, text keeps its colour
+   - cursors (title and vim): the accent block */
 :where(
         html[data-webtui-theme='custom-light'],
         html[data-webtui-theme='custom-dark'],
@@ -83,12 +86,31 @@
         html[data-webtui-theme='sam-dark']
     )
     #doc-layout {
-    --doc-reverse-bg: var(--foreground0);
-    --doc-reverse-fg: var(--background0);
-    /* The shared focus ring draws in --focus-marker (the accent). Match it
-       to the reverse fill so a focused control reads as one solid block
-       rather than a dark block with a pink border. */
-    --focus-marker: var(--doc-reverse-bg);
+    /* Ink on the fill is a near-black shade of the accent itself: white on
+       the light theme's pink is ~3.6:1, this is ~5:1 there and ~15:1 on the
+       dark theme's yellow. */
+    --doc-focus-bg: var(--accent);
+    --doc-focus-fg: oklch(from var(--accent) 0.2 0.03 h);
+    --focus-marker: var(--doc-focus-bg);
+    /* Hover is the quietest state: grey, never the accent. */
+    --focus-hover-bg: var(--background1);
+
+    & .doc-title-cursor::after {
+        background-color: var(--accent);
+    }
+
+    /* The vim cursor cell (src/utils/vim.ts) is an accent block too. On a
+       focused control the cell sits on the accent fill, so it inverts there
+       (dark accent cell, accent letter) instead of vanishing into it. */
+    & ::highlight(vim) {
+        background-color: var(--accent);
+        color: var(--doc-focus-fg);
+    }
+    & :is(a:any-link, button, summary)::highlight(vim),
+    & :is(a:any-link, button, summary) ::highlight(vim) {
+        background-color: var(--doc-focus-fg);
+        color: var(--accent);
+    }
 
     /* Selection is a tint, not reverse video: a solid ink block over a
        paragraph read as a redaction bar. Text keeps its own colour (links
@@ -107,8 +129,8 @@
             /* The block fill is reserved for the actual control, not a
                whole focused scroll region, table, figure or code block.
                The sidebar keycaps keep their own per-key accent focus. */
-            background-color: var(--doc-reverse-bg) !important;
-            color: var(--doc-reverse-fg) !important;
+            background-color: var(--doc-focus-bg) !important;
+            color: var(--doc-focus-fg) !important;
 
             &
                 :is(
@@ -131,13 +153,29 @@
             }
 
             & [is-~='badge'] {
-                --badge-color: var(--doc-reverse-bg) !important;
-                --badge-text: var(--doc-reverse-fg) !important;
+                --badge-color: var(--doc-focus-bg) !important;
+                --badge-text: var(--doc-focus-fg) !important;
                 color: var(--badge-text) !important;
             }
         }
 
-        /* Controls: the reverse fill is the whole signal, no ring around it. */
+        /* Prose links on hover keep their own colour and just gain the
+           underline; the accent wash is for focus and selection. */
+        &
+            #main-content
+            a:any-link:not(
+                .heading-anchor,
+                .icon-flex a,
+                [is-~='badge'],
+                :focus-visible,
+                [data-vim-focused='true']:focus
+            ):hover {
+            color: var(--url, var(--blue)) !important;
+            background-color: transparent !important;
+            text-decoration-line: underline;
+        }
+
+        /* Controls: the accent fill is the whole signal, no ring around it. */
         &
             :is(a:any-link, button, summary):not(.sidebar-action):is(
                 :focus-visible,
