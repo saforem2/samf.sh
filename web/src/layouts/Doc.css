@@ -1124,11 +1124,12 @@ h6::before {
     border-radius: 0;
 }
 
-#main-content .terminal-fold > summary::after {
+/* The dot leader + count replace main's hover ` ...` hint. */
+#main-content .heading-collapse > summary::after {
     content: none;
 }
 
-#main-content .terminal-fold > summary > .counted-fold-heading {
+#main-content .heading-collapse > summary > .counted-fold-heading {
     display: flex;
     align-items: baseline;
     flex: 1;
