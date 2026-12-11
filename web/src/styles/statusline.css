@@ -54,10 +54,9 @@
      [>_]  command palette (same glyph as the sidebar's `:` key) — strongest
            neutral fill; accent fill on hover like a focused control
      [gh]  repo — neutral fill; hover deepens the grey, ink to foreground0
-     [samf.sh] the site — same neutral fill, accent text; hover fills with
-               the accent
-   So the two links read as separate things: grey ink = source, accent ink =
-   site. */
+     [samf.sh] the site — same neutral fill, full-strength ink; hover fills
+               with the accent
+   At rest both links are neutral; the hover fill tells them apart. */
 #vim-statusline {
     --vsl-cap: oklch(
         from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.16
@@ -116,7 +115,7 @@ a.vsl-site-repo:hover {
 }
 .vsl-site-domain {
     background-color: var(--vsl-cap-soft);
-    color: var(--accent);
+    color: var(--foreground0);
 }
 a.vsl-site-domain:hover {
     background-color: var(--accent);
