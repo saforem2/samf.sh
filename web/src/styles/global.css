@@ -51,10 +51,10 @@
     text-decoration: none;
     box-sizing: border-box;
     padding: 0 1.25ch;
-    font-size: 1.2em;
-    /* em, not lh: lh follows this element's own (larger) line box. */
-    line-height: 1.75em;
-    height: 1.75em;
+    /* Slightly larger glyph, still one text line tall. */
+    font-size: 1.1em;
+    line-height: 1lh;
+    height: 1lh;
     display: inline-flex;
     align-items: center;
     justify-content: center;
