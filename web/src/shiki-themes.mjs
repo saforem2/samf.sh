@@ -75,8 +75,8 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     background: '#FFFFFF',
     // New kitty light palette (kitty-config themes/theme-light.conf):
     // color4 blue #0068FE, color5 purple #651FFF. Types/self use kitty
-    // color9 pink #FF4BD3 (was orange #FF5722); parameters/members use the
-    // site's --ansi-6 cyan #00838F (was red #E05661).
+    // color9 pink #FF4BD3 (was orange #FF5722); parameters/members use
+    // kitty color6 cyan #00B2FF (was red #E05661).
     remap: { '#9A77CF': '#651FFF', '#118DC3': '#0068FE' },
     rules: [
         // comments / punctuation — Comment / Delimiter
@@ -94,9 +94,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @variable — Identifier-ish body text
         [['variable', 'variable.other.readwrite'], '#444444'],
         // @variable.member / @property
-        [['variable.other.member', 'variable.other.property'], '#00838F'],
+        [['variable.other.member', 'variable.other.property'], '#00B2FF'],
         // @variable.parameter — Lush @variable.parameter is #e05661
-        [['variable.parameter'], '#00838F'],
+        [['variable.parameter'], '#00B2FF'],
         // List[float] in an annotation: TextMate scopes the callee name as
         // meta.indexed-name.python under meta.item-access.python (not as a type).
         // Scope it to parameter annotations so `nums[0]` stays default-colored,
@@ -114,7 +114,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'variable.parameter.function',
                 'variable.parameter.function.language.python',
             ],
-            '#00838F',
+            '#00B2FF',
         ],
         // make sure def/class read as keywords (mauve), not type-orange
         [
