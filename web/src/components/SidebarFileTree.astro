@@ -1705,9 +1705,23 @@ const ICON_GUESTBOOK = '\u{f15b}'
         --toc-ink: var(--h6);
     }
 
+    /* Row fills start at the row's own level, not under its ancestors'
+       │ columns: a depth-3 row is the same box as a depth-2 one, shifted in
+       2ch. --toc-fill is painted from --toc-inset rightwards. */
+    .sidebar-toc .toc-heading {
+        --toc-inset: calc(var(--toc-level, 0) * 2ch);
+        --toc-fill: transparent;
+        position: relative;
+        background: linear-gradient(
+                to right,
+                transparent var(--toc-inset),
+                var(--toc-fill) var(--toc-inset)
+            )
+            no-repeat;
+    }
     .sidebar-toc .toc-heading[aria-current='location'] {
         color: var(--toc-ink);
-        background-color: oklch(
+        --toc-fill: oklch(
             from var(--toc-ink) calc(l * var(--oklch-scale, 0.85)) c h / 0.1
         );
         /* The "you are here" bar sits on the row's own ├/└ stroke rather
@@ -1720,7 +1734,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
         content: '';
         position: absolute;
         inset-block: 0;
-        inset-inline-start: calc(var(--toc-level, 0) * 2ch + 0.5ch - 1px);
+        inset-inline-start: calc(var(--toc-inset) + 0.5ch - 1px);
         inline-size: 2px;
         background: var(--toc-ink);
         pointer-events: none;
@@ -1739,18 +1753,27 @@ const ICON_GUESTBOOK = '\u{f15b}'
     }
 
     .sidebar-toc .toc-heading:hover {
-        background-color: var(--focus-hover-bg, var(--background1));
+        --toc-fill: var(--focus-hover-bg, var(--background1));
         color: var(--foreground0);
     }
 
     /* Focus is independent of the selection / reading-location states. */
     .sidebar-toc .toc-heading:focus-visible,
     .sidebar-toc .toc-heading[data-vim-focused='true'] {
-        background-color: oklch(from var(--accent) calc(l * 0.85) c h / 0.075);
-        outline: 1pt solid var(--accent);
-        outline-offset: -1pt;
+        --toc-fill: oklch(from var(--accent) calc(l * 0.85) c h / 0.075);
+        outline: none;
         color: var(--focus-fg);
         text-decoration: none;
+    }
+    /* The focus box starts at the same inset as the fill. */
+    .sidebar-toc
+        .toc-heading:is(:focus-visible, [data-vim-focused='true'])::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline: var(--toc-inset) 0;
+        border: 1pt solid var(--accent);
+        pointer-events: none;
     }
 
     /* ── Tree label (the text) ── */
