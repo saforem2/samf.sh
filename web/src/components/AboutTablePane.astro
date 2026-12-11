@@ -84,20 +84,13 @@ const id = `about-${kind}-pane`
         );
         --pane-leading: 13ch;
         --pane-min: 34ch;
-        --pane-width: 84ch;
         position: relative;
-        inline-size: var(--pane-width);
+        /* No frame: the table keeps its own border, as on plain tables, and
+           the pane shrinks to the table so the label rows line up with it. */
+        inline-size: fit-content;
         max-inline-size: min(calc(100% - 8ch), var(--structured-measure));
-        margin-block: 1.5lh;
+        margin-block: 1lh;
         margin-inline-end: 8ch;
-        /* Room for the title and position labels that sit on the frame. */
-        padding-block: 0.5lh;
-        border: 1px solid var(--pane-border);
-        transition: border-color 0.15s ease;
-    }
-
-    .about-table-pane:focus-within {
-        --pane-border: var(--accent, var(--foreground0));
     }
 
     .about-table-pane .sr-only {
@@ -114,7 +107,6 @@ const id = `about-${kind}-pane`
 
     [data-about-table-pane='talks'] {
         --pane-min: 54ch;
-        --pane-width: 106ch;
     }
 
     [data-about-table-pane='work'] {
@@ -124,7 +116,6 @@ const id = `about-${kind}-pane`
     [data-about-table-pane='projects'] {
         --pane-leading: 8ch;
         --pane-min: 68ch;
-        --pane-width: 116ch;
     }
 
     @media (max-width: 80ch) {
@@ -139,38 +130,23 @@ const id = `about-${kind}-pane`
         display: none;
     }
 
-    /* Title and position labels sit ON the frame, lazygit/btop style:
-       ┌─ Talks (47) ──────── [/ filter] ─┐ … └──────────── 12/47 ─┘
-       The pane border is the line; each label is a chip filled with the
-       page background so it interrupts the line. */
+    /* Count + filter above the table and the row position below, as plain
+       muted text rows rather than labels on a frame. */
     .about-pane-head,
     .about-pane-foot {
-        position: absolute;
-        inset-inline: 1ch;
-        z-index: 5;
         display: flex;
         align-items: center;
         gap: 1ch;
         block-size: 1lh;
-        pointer-events: none;
-    }
-
-    .about-pane-head {
-        inset-block-start: 0;
-        translate: 0 -50%;
+        color: var(--foreground2);
     }
 
     .about-pane-foot {
-        inset-block-end: 0;
-        translate: 0 50%;
         justify-content: flex-end;
     }
 
     .about-pane-head > *,
     .about-pane-foot > * {
-        pointer-events: auto;
-        padding-inline: 1ch;
-        background: var(--background0);
         white-space: nowrap;
     }
 
@@ -233,9 +209,9 @@ const id = `about-${kind}-pane`
        background over the border line, one row tall, no underline. */
     :is(.about-pane-head, .about-pane-foot) > .about-pane-button {
         padding-block: 0;
-        padding-inline: 1ch;
+        padding-inline: 0;
         line-height: inherit;
-        background: var(--background0);
+        background: none;
         text-decoration: none;
     }
 
@@ -287,12 +263,27 @@ const id = `about-${kind}-pane`
        so on narrow screens the pane scrolls rather than squashing dates. */
     .about-pane-scroll > table {
         table-layout: auto;
-        inline-size: 100%;
+        inline-size: auto;
         min-inline-size: var(--pane-min);
         max-inline-size: none;
         /* Keep the header's separators attached to the sticky cells. */
         border-collapse: separate;
         border-spacing: 0;
+    }
+
+    /* `separate` borders double up between cells; draw each cell's right
+       and bottom edge only, plus the outer left and top, so lines are 1px
+       as on plain (collapsed) tables. */
+    .about-pane-scroll > table :is(th, td) {
+        border-width: 0 1px 1px 0;
+    }
+
+    .about-pane-scroll > table :is(th, td):first-child {
+        border-inline-start-width: 1px;
+    }
+
+    .about-pane-scroll > table thead th {
+        border-block-start-width: 1px;
     }
 
     .about-pane-scroll thead th {
