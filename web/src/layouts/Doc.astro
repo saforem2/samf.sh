@@ -864,11 +864,17 @@ const articleSchema =
                 <span class="vsl-pos">Top</span>
                 <span class="vsl-loc">1:1</span>
             </div>
-            <div id="mobile-nav">
-                <button size-="small" variant-="background1" id="menu-button">
-                    &#xeb86; Menu
+            <div id="mobile-nav" aria-label="Panels">
+                <button type="button" id="menu-button" aria-pressed="false">
+                    <span class="mnav-key" aria-hidden="true">1</span>
+                    <span class="mnav-icon" aria-hidden="true">&#xeb86;</span>
+                    <span class="mnav-label">menu</span>
                 </button>
-                <button size-="small" id="docs-button">&#xf15b; Docs</button>
+                <button type="button" id="docs-button" aria-pressed="true">
+                    <span class="mnav-key" aria-hidden="true">2</span>
+                    <span class="mnav-icon" aria-hidden="true">&#xf15b;</span>
+                    <span class="mnav-label">docs</span>
+                </button>
             </div>
         </footer>
     </column>
@@ -2255,18 +2261,12 @@ const articleSchema =
         article.classList.toggle('mobile-hidden', panel !== 'docs')
         tocContainer?.classList.toggle('mobile-hidden', panel !== 'toc')
         tocContainer?.classList.toggle('collapsed', panel !== 'toc')
-        // Active button: remove the variant- attribute entirely (don't set
-        // it to empty string — webtui treats those differently and the
-        // active button ends up with extra width). Inactive buttons get
-        // variant-="background1" for the dimmed look.
-        const setVariant = (btn: HTMLButtonElement | null, active: boolean) => {
-            if (!btn) return
-            if (active) btn.removeAttribute('variant-')
-            else btn.setAttribute('variant-', 'background1')
-        }
-        setVariant(menuButton, panel === 'menu')
-        setVariant(docsButton, panel === 'docs')
-        setVariant(tocButton, panel === 'toc')
+        // The tab line's active state is aria-pressed; Doc.css styles it.
+        const setPressed = (btn: HTMLButtonElement | null, active: boolean) =>
+            btn?.setAttribute('aria-pressed', String(active))
+        setPressed(menuButton, panel === 'menu')
+        setPressed(docsButton, panel === 'docs')
+        setPressed(tocButton, panel === 'toc')
         window.dispatchEvent(new Event('doc-viewport-change'))
     }
 
