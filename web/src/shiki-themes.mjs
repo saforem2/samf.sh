@@ -74,9 +74,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     foreground: '#444444',
     background: '#FFFFFF',
     // New kitty light palette (kitty-config themes/theme-light.conf):
-    // color4 blue #0068FE, color5 purple #651FFF. Types/self use kitty
-    // color9 pink #FF4BD3 (was orange #FF5722); parameters/members use
-    // kitty color6 cyan #00B2FF (was red #E05661).
+    // color4 blue #0068FE, color5 purple #651FFF. Types are purple like
+    // the keywords; self, string quotes and calls stay pink #FF4BD3;
+    // builtins (sorted, len) use kitty color3 orange #FF794E; parameters
+    // and members use kitty color6 cyan #00B2FF; True/False/None and
+    // docstrings use the string green #05A551.
     remap: { '#9A77CF': '#651FFF', '#118DC3': '#0068FE' },
     rules: [
         // comments / punctuation — Comment / Delimiter
@@ -106,7 +108,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'meta.function.parameters.python meta.indexed-name.python',
                 'meta.function.parameters.python meta.item-access.python',
             ],
-            '#FF4BD3',
+            '#651FFF',
         ],
         // function params: def f(<this>) — Lush @variable.parameter is #e05661
         [
@@ -141,9 +143,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ['constant.numeric.shell', 'constant.numeric.integer.shell'],
             '#0068FE',
         ],
-        // @constant.builtin / True, False, None — Lush purple @constant.builtin
-        [['constant.language', 'constant.language.python'], '#651FFF'],
-        [['constant.language.boolean', 'constant.language.null'], '#651FFF'],
+        // @constant.builtin / True, False, None — string green
+        [['constant.language', 'constant.language.python'], '#05A551'],
+        [['constant.language.boolean', 'constant.language.null'], '#05A551'],
         // strings — theme --green (#05a551) for the literal body; the
         // quote/backtick delimiters stay theme orange via the
         // punctuation.definition.string.* override above.
@@ -158,6 +160,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#05A551',
         ],
         [['string.regexp', 'string.regexp.python'], '#05A551'],
+        // docstrings are strings, not comments: green, not the base gray
+        [
+            ['string.quoted.docstring', 'string.quoted.docstring.multi.python'],
+            '#05A551',
+        ],
         [
             ['string.unquoted.argument.shell', 'string.unquoted.argument'],
             '#6A6A6A',
@@ -179,7 +186,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#651FFF',
         ],
         // storage/types-as-keywords — Type; theme orange instead of amber
-        [['storage.type', 'storage.modifier', 'keyword.type'], '#FF4BD3'],
+        [['storage.type', 'storage.modifier', 'keyword.type'], '#651FFF'],
         // @type / annotations — Type; theme orange instead of warm amber
         [
             [
@@ -189,7 +196,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.primitive',
                 'support.type.python',
             ],
-            '#FF4BD3',
+            '#651FFF',
         ],
         // @module — #0068fe, kitty light color4. Shiki's TextMate
         // pipeline rejects non-hex foregrounds, so the hex is used here;
@@ -226,11 +233,10 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#EC407A',
         ],
-        // @function.builtin — pink, in line with the call-site pink
-        // (#ec407a) rather than the old string-green.
+        // @function.builtin — kitty color3 orange, apart from call pink
         [
             ['support.function.builtin', 'support.function.builtin.python'],
-            '#FF4081',
+            '#FF794E',
         ],
         // @attribute / decorators — Attribute #651fff (kitty light color5)
         [['entity.other.attribute-name', 'meta.function.decorator'], '#651FFF'],
