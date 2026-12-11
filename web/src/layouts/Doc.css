@@ -103,8 +103,10 @@
        focused control the cell sits on the accent fill, so it inverts there
        (dark accent cell, accent letter) instead of vanishing into it. */
     & ::highlight(vim) {
-        background-color: var(--accent);
-        color: var(--doc-focus-fg);
+        /* Accent-tinted cell, accent glyph: the old focus look, so the
+           cursor reads as the accent without a solid block over the text. */
+        background-color: oklch(from var(--accent) l c h / 0.22);
+        color: var(--accent);
     }
     & :is(a:any-link, button, summary)::highlight(vim),
     & :is(a:any-link, button, summary) ::highlight(vim) {
