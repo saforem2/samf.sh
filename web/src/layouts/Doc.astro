@@ -1225,11 +1225,26 @@ const articleSchema =
                 document.querySelectorAll(
                     '#main-content h1[id], #main-content h2[id], #main-content h3[id], #main-content h4[id], #main-content h5[id], #main-content h6[id]',
                 ),
-            ).map((h) => {
-                // If heading is inside a summary (collapsible), target the summary
-                const summary = h.closest('summary')
-                return (summary ?? h) as HTMLElement
-            })
+            )
+                .map((h) => {
+                    // If heading is inside a summary (collapsible), target the summary
+                    const summary = h.closest('summary')
+                    return (summary ?? h) as HTMLElement
+                })
+                // Skip headings folded away inside a closed <details> (a
+                // closed fold's own summary stays). Their boxes still report
+                // positions, so without this ] walked into collapsed folds.
+                .filter((target) => {
+                    const closed = target.parentElement?.closest(
+                        'details:not([open])',
+                    )
+                    if (!closed) return true
+                    return (
+                        target.tagName === 'SUMMARY' &&
+                        target.parentElement === closed &&
+                        !closed.parentElement?.closest('details:not([open])')
+                    )
+                })
             if (headings.length === 0) return
 
             const scrollerTop = scroller.getBoundingClientRect().top
