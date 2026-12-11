@@ -90,9 +90,12 @@
        rather than a dark block with a pink border. */
     --focus-marker: var(--doc-reverse-bg);
 
+    /* Selection is a tint, not reverse video: a solid ink block over a
+       paragraph read as a redaction bar. Text keeps its own colour (links
+       stay blue, code stays code) and the accent says "this is yours". */
     & ::selection {
-        background-color: var(--doc-reverse-bg);
-        color: var(--doc-reverse-fg);
+        background-color: oklch(from var(--accent) l c h / 0.24);
+        color: inherit;
     }
 
     @media (forced-colors: none) {
@@ -134,9 +137,28 @@
             }
         }
 
-        & :is(:focus-visible, [data-vim-focused='true']:focus) {
-            outline: 2px solid var(--doc-reverse-bg);
-            outline-offset: 1px;
+        /* Controls: the reverse fill is the whole signal, no ring around it. */
+        &
+            :is(a:any-link, button, summary):not(.sidebar-action):is(
+                :focus-visible,
+                [data-vim-focused='true']:focus
+            ) {
+            outline: none !important;
+        }
+
+        /* Regions (anything else made tabbable: the intro columns, tables,
+           code, figures): the tmux active-pane look. A thin accent border a
+           few px outside the block, no wash, text keeps its colour, so
+           focusing a paragraph doesn't repaint it. */
+        &
+            [tabindex]:not(a, button, summary, .sidebar-action):is(
+                :focus-visible,
+                [data-vim-focused='true']:focus
+            ) {
+            background-color: transparent !important;
+            color: inherit !important;
+            outline: 1px solid var(--accent) !important;
+            outline-offset: 3px !important;
         }
     }
 }
