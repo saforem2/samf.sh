@@ -76,7 +76,9 @@
         /* --h3: oklch(from #2196f3 l c h);*/
         /* --url: oklch(from #5c7cfa l c h); */
         /* Bright blue links (~#0a62ff). */
-        --url: var(--ansi-12);
+        /* Links on kitty color4 (#0068fe, ~5:1 on white); color12 is
+           too light for body text. */
+        --url: var(--ansi-4);
         /* --h1: oklch(from #F44336 l c h); */
         --h1: var(--accent);
         --h2: var(--blue);
