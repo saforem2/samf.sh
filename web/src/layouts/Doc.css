@@ -164,9 +164,13 @@
         background-color: oklch(from var(--accent) l c h / 0.22);
         color: var(--accent);
     }
+    /* On an accent-filled control the cursor is a near-black block of the
+       accent's own hue with the letter in the accent, so it reads as a cell
+       cut into the fill in both themes (the page-background ink used for
+       the control's text would look like a hole in light mode). */
     & :is(a:any-link, button, summary)::highlight(vim),
     & :is(a:any-link, button, summary) ::highlight(vim) {
-        background-color: var(--doc-focus-fg);
+        background-color: oklch(from var(--accent) 0.2 0.03 h);
         color: var(--accent);
     }
 
