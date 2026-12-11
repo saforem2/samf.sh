@@ -67,7 +67,7 @@
         from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.24
     );
     --vsl-accent-soft: oklch(from var(--accent) l c h / 0.14);
-    --vsl-accent-ink: oklch(from var(--accent) 0.2 0.03 h);
+    --vsl-accent-ink: var(--background0);
 }
 #vim-statusline > :is(.vsl-menu, .vsl-site) {
     display: inline-flex;
