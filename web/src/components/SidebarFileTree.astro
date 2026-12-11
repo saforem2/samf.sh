@@ -1638,7 +1638,9 @@ const ICON_GUESTBOOK = '\u{f15b}'
     .sidebar-toc .toc-heading {
         display: flex;
         align-items: baseline;
-        gap: 0.75ch;
+        /* Text starts 0.5ch past the 2-cell ├─, i.e. at the centre of the
+           next cell, which is where a child row's ├/└ stroke sits. */
+        gap: 0.5ch;
         padding-block: 0;
         padding-inline: 0;
         color: var(--foreground2);
@@ -1696,7 +1698,32 @@ const ICON_GUESTBOOK = '\u{f15b}'
         background-color: oklch(
             from var(--toc-ink) calc(l * var(--oklch-scale, 0.85)) c h / 0.1
         );
-        box-shadow: inset 2px 0 var(--toc-ink);
+        /* The "you are here" bar sits on the row's own ├/└ stroke rather
+           than the row's left edge: 2 cells per level past depth 2, then the
+           cell centre. */
+        position: relative;
+    }
+    /* Drawn above the row so it covers the grey glyph stroke under it. */
+    .sidebar-toc .toc-heading[aria-current='location']::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--toc-level, 0) * 2ch + 0.5ch - 1px);
+        inline-size: 2px;
+        background: var(--toc-ink);
+        pointer-events: none;
+    }
+    .toc-heading.depth-3 {
+        --toc-level: 1;
+    }
+    .toc-heading.depth-4 {
+        --toc-level: 2;
+    }
+    .toc-heading.depth-5 {
+        --toc-level: 3;
+    }
+    .toc-heading.depth-6 {
+        --toc-level: 4;
     }
 
     .sidebar-toc .toc-heading:hover {
