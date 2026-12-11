@@ -34,9 +34,10 @@
  * byte-identical (U+E709, U+F019, U+F024 differ from the 3.4.0 release).
  * The site's nf-cod-* icons were added this way.
  *
- * Icon family: generic UI icons use nf-cod-* (codicons) only. Brand and
- * language logos with no codicon (Bluesky, LinkedIn, Spotify, Last.fm,
- * Vim, language icons on code blocks) keep their original family.
+ * Icon family: icons use their original mixed Nerd Font families (fa,
+ * md, oct, dev, ...). A site-wide switch to nf-cod-* was tried and
+ * reverted; the codicons stay in the subset but are unused. LinkedIn
+ * uses fa-linkedin (U+F0E1).
  *
  * U+F61F and U+F698 are referenced but absent from upstream Symbols Nerd
  * Font entirely, so they are tofu regardless.

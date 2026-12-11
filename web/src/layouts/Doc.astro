@@ -479,20 +479,20 @@ const articleSchema =
                         class="reader-ctrl reader-width"
                         data-reader-width-step="-1"
                         title="Narrower column"
-                        aria-label="Narrower column">&#xeb3b;</button
+                        aria-label="Narrower column">&#xf068;</button
                     >
                     <button
                         type="button"
                         class="reader-ctrl reader-width"
                         data-reader-width-step="1"
                         title="Wider column"
-                        aria-label="Wider column">&#xea60;</button
+                        aria-label="Wider column">&#xf067;</button
                     >
                     <button
                         type="button"
                         class="reader-ctrl reader-exit"
                         title="Exit reader view (Esc / zr)"
-                        aria-label="Exit reader view">&#xea76;</button
+                        aria-label="Exit reader view">&#xf00d;</button
                     >
                 </div>
                 <header>
@@ -620,7 +620,7 @@ const articleSchema =
                                                         aria-pressed="false"
                                                         title="Toggle reader view (zr)"
                                                         aria-label="Toggle reader view">
-                                                        &#xeb26;
+                                                        &#xf1ea;
                                                     </button>
                                                     {sourceFilePath && (
                                                         <span class="post-meta-links">
@@ -633,7 +633,7 @@ const articleSchema =
                                                                 title="View source on GitHub"
                                                                 aria-label="View source on GitHub"
                                                                 tabindex="0">
-                                                                &#xea84;
+                                                                &#xe65b;
                                                             </a>
                                                             <a
                                                                 href={`${githubRawBase}/${currentBranch}/${sourceFilePath}`}
@@ -644,7 +644,7 @@ const articleSchema =
                                                                 title="View raw source"
                                                                 aria-label="View raw source"
                                                                 tabindex="0">
-                                                                &#xea7b;
+                                                                &#xf0224;
                                                             </a>
                                                         </span>
                                                     )}
@@ -785,7 +785,7 @@ const articleSchema =
                 class="vsl-menu"
                 aria-label="Open menu"
                 title="Open menu (Ctrl/Cmd+P)">
-                <span aria-hidden="true">&#xeb94;</span>
+                <span aria-hidden="true">&#xf0c9;</span>
             </button>
             <!-- <span class="vsl-vim-icon">&#xe62b; </span> -->
             <a
@@ -849,7 +849,7 @@ const articleSchema =
             <button size-="small" variant-="background1" id="menu-button">
                 &#xeb86; Menu
             </button>
-            <button size-="small" id="docs-button">&#xea7b; Docs</button>
+            <button size-="small" id="docs-button">&#xf15b; Docs</button>
         </div>
     </column>
 </Layout>
@@ -1879,7 +1879,7 @@ const articleSchema =
         // chevron-right-box-outline to bring it back. Was a hamburger
         // (U+F0C9) paired with U+F344, which is not in upstream Symbols
         // Nerd Font at all and rendered as tofu.
-        sidebarToggle.innerHTML = collapsed ? '' : ''
+        sidebarToggle.innerHTML = collapsed ? '󰧛' : '󰧙'
 
         sidebarToggle.setAttribute(
             'aria-label',
@@ -3547,7 +3547,7 @@ const articleSchema =
         padding: 0;
     }
     .image-modal-close::before {
-        content: '\ea76';
+        content: '\f00d';
     }
     .image-modal-close:hover {
         background: var(--red);
