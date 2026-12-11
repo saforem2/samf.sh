@@ -1330,12 +1330,24 @@ const articleSchema =
                           ? collectBlocks(child)
                           : [child as HTMLElement],
                 )
+            // Shown unless some closed <details> above it folds it away:
+            // only a closed fold's own summary stays reachable, and nested
+            // folds (a year inside "By Year") need every level checked.
             const isShown = (el: HTMLElement) => {
-                if (!el.getClientRects().length) return false
-                const closed = el.closest('details:not([open])')
-                return (
-                    !closed || el.closest('summary')?.parentElement === closed
-                )
+                // Zero-height stops (empty anchors like #listing-talks) show
+                // nothing when focused.
+                if (!el.getBoundingClientRect().height) return false
+                for (
+                    let fold = el.closest('details:not([open])');
+                    fold;
+                    fold =
+                        fold.parentElement?.closest('details:not([open])') ??
+                        null
+                ) {
+                    const summary = fold.querySelector(':scope > summary')
+                    if (!summary?.contains(el)) return false
+                }
+                return true
             }
             const targetIn = (block: HTMLElement) =>
                 block.matches(mainItemQuery) && isShown(block)
