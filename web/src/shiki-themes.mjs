@@ -75,7 +75,8 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     background: '#FFFFFF',
     // New kitty light palette (kitty-config themes/theme-light.conf):
     // color4 blue #0068FE, color5 purple #651FFF. Types are purple like
-    // the keywords; self, string quotes and calls stay pink #FF4BD3;
+    // the keywords, with subscripted generics (List[...]) pink; defs,
+    // builtins, parameters, types and self are italic (as in Latte); self, string quotes and calls stay pink #FF4BD3;
     // builtins (sorted, len) use kitty color3 orange #FF794E; parameters
     // and members use kitty color6 cyan #00B2FF; True/False/None and
     // docstrings use the string green #05A551.
@@ -98,7 +99,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @variable.member / @property
         [['variable.other.member', 'variable.other.property'], '#00B2FF'],
         // @variable.parameter — Lush @variable.parameter is #e05661
-        [['variable.parameter'], '#00B2FF'],
+        [['variable.parameter'], '#00B2FF', 'italic'],
         // List[float] in an annotation: TextMate scopes the callee name as
         // meta.indexed-name.python under meta.item-access.python (not as a type).
         // Scope it to parameter annotations so `nums[0]` stays default-colored,
@@ -108,7 +109,8 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'meta.function.parameters.python meta.indexed-name.python',
                 'meta.function.parameters.python meta.item-access.python',
             ],
-            '#651FFF',
+            '#FF4BD3',
+            'italic',
         ],
         // function params: def f(<this>) — Lush @variable.parameter is #e05661
         [
@@ -117,6 +119,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'variable.parameter.function.language.python',
             ],
             '#00B2FF',
+            'italic',
         ],
         // make sure def/class read as keywords (mauve), not type-orange
         [
@@ -129,7 +132,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#651FFF',
         ],
         // @variable.builtin (self/this) — now theme orange
-        [['variable.language'], '#FF4BD3'],
+        [['variable.language'], '#FF4BD3', 'italic'],
         // numbers — @number; blue, matching the theme's module/def blue
         [
             [
@@ -165,6 +168,14 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ['string.quoted.docstring', 'string.quoted.docstring.multi.python'],
             '#05A551',
         ],
+        // ...including the triple quotes, which otherwise take string-quote pink
+        [
+            [
+                'string.quoted.docstring punctuation.definition.string.begin',
+                'string.quoted.docstring punctuation.definition.string.end',
+            ],
+            '#05A551',
+        ],
         [
             ['string.unquoted.argument.shell', 'string.unquoted.argument'],
             '#6A6A6A',
@@ -197,6 +208,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.python',
             ],
             '#651FFF',
+            'italic',
         ],
         // @module — #0068fe, kitty light color4. Shiki's TextMate
         // pipeline rejects non-hex foregrounds, so the hex is used here;
@@ -219,6 +231,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.function',
             ],
             '#0068FE',
+            'italic',
         ],
         // @function.call / @function.method.call — @function.call #ec407a
         [
@@ -237,6 +250,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         [
             ['support.function.builtin', 'support.function.builtin.python'],
             '#FF794E',
+            'italic',
         ],
         // @attribute / decorators — Attribute #651fff (kitty light color5)
         [['entity.other.attribute-name', 'meta.function.decorator'], '#651FFF'],
