@@ -54,8 +54,10 @@
      [>_]  command palette (same glyph as the sidebar's `:` key) — strongest
            neutral fill; accent fill on hover like a focused control
      [gh]  repo — neutral fill; hover deepens the grey, ink to foreground0
-     [samf.sh] the site — accent-tinted fill; hover fills with the accent
-   So the two links read as separate things: grey = source, accent = site. */
+     [samf.sh] the site — same neutral fill, accent text; hover fills with
+               the accent
+   So the two links read as separate things: grey ink = source, accent ink =
+   site. */
 #vim-statusline {
     --vsl-cap: oklch(
         from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.16
@@ -66,7 +68,6 @@
     --vsl-cap-hover: oklch(
         from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.24
     );
-    --vsl-accent-soft: oklch(from var(--accent) l c h / 0.14);
     --vsl-accent-ink: var(--background0);
 }
 #vim-statusline > :is(.vsl-menu, .vsl-site) {
@@ -74,7 +75,9 @@
     align-items: center;
     justify-content: center;
     gap: 0.5ch;
-    margin-inline-end: 1px;
+    /* WebTUI gives size-less buttons margin-inline: 1ch; keep the first
+       chip flush with the bar's left edge. */
+    margin-inline: 0 1px;
     padding-block: 0 !important;
     border: 0;
     border-radius: 0;
@@ -112,8 +115,8 @@ a.vsl-site-repo:hover {
     color: var(--foreground0) !important;
 }
 .vsl-site-domain {
-    background-color: var(--vsl-accent-soft);
-    color: var(--foreground0);
+    background-color: var(--vsl-cap-soft);
+    color: var(--accent);
 }
 a.vsl-site-domain:hover {
     background-color: var(--accent);
