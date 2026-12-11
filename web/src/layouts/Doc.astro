@@ -132,11 +132,17 @@ const tocLines: TocLine[] = tocHeadings.map((heading, index) => {
 
     let ancestorPrefix = ''
     for (let level = 2; level < heading.depth; level += 1) {
-        ancestorPrefix += ancestorHasSibling.get(level) ? '│  ' : '   '
+        // Two cells per level, no trailing space: the row's flex gap (0.5ch)
+        // puts each heading's text on the next level's stem, so a child's
+        // ├/└ stroke runs straight down from its parent's first letter.
+        // U+2007 FIGURE SPACE, not ' ': the sidebar's quasi-proportional
+        // font sets a plain space narrower than 1ch, which skewed the stems.
+        ancestorPrefix += ancestorHasSibling.get(level)
+            ? '│\u2007'
+            : '\u2007\u2007'
     }
 
-    const branchPrefix =
-        heading.depth === 1 ? '' : isLastSibling ? '└─ ' : '├─ '
+    const branchPrefix = heading.depth === 1 ? '' : isLastSibling ? '└─' : '├─'
 
     ancestorHasSibling.set(heading.depth, !isLastSibling)
 
