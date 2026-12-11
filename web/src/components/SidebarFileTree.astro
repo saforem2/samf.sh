@@ -1343,8 +1343,8 @@ const ICON_GUESTBOOK = '\u{f15b}'
                border on the parent nav doesn't bleed through. No
                border-radius — matches the TUI box-drawing language
                used elsewhere. */
-            padding: 0.2lh 0.75ch;
-            min-width: 3ch;
+            padding: 0.3lh 1ch;
+            min-width: 3.5ch;
             /* Full-strength icon color so the action chips read clearly
                (was --foreground2, a dim grey). */
             color: var(--foreground0);
@@ -1357,7 +1357,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                 color-mix(in oklch, var(--background0), var(--foreground0) 18%);
             cursor: pointer;
             font-family: var(--font-family);
-            font-size: inherit;
+            font-size: 1.2em;
             /* Collapse line-box to font-size so the glyph's vertical
                center aligns with the chip's geometric center. With
                `line-height: inherit` (~1.4) the glyph's ascent

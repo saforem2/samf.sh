@@ -876,21 +876,32 @@ h6::before {
         content: none;
     }
 
-    /* `##`/`###` prefix — wiggles on direct heading hover. Pivot from
-       the right edge so the rotation tucks INTO the 1ch gap between
-       the prefix and the heading text instead of overflowing left and
-       getting clipped against the page margin. */
+    /* `##`/`###` prefix: on hover a reverse-video block wipes across it
+       left to right, like selecting the marker in a terminal. The block is
+       a background gradient grown from 0 to full width in the heading's
+       own colour (--anchor-ink, set per level below), and the hashes flip to the page
+       background as it passes. */
     .heading-anchor {
+        --anchor-ink: var(--foreground1);
         text-decoration: none;
         display: inline-block;
-        transform-origin: right center;
+        background: linear-gradient(var(--anchor-ink), var(--anchor-ink)) left /
+            0% 100% no-repeat;
         transition:
-            transform 180ms ease-out,
-            color 100ms linear;
+            background-size 160ms steps(4, end),
+            color 0s linear 80ms;
     }
     &:hover > .heading-anchor,
-    &:hover > .fold-label > .heading-anchor {
-        transform: rotate(-6deg);
+    &:hover > .fold-label > .heading-anchor,
+    & > .heading-anchor:focus-visible,
+    & > .fold-label > .heading-anchor:focus-visible {
+        background-size: 100% 100%;
+        color: var(--background0) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .heading-anchor {
+            transition: none;
+        }
     }
 }
 
@@ -1089,21 +1100,27 @@ h6::before {
 }
 
 #main-content h1 .heading-anchor {
+    --anchor-ink: var(--h1);
     color: var(--h1);
 }
 #main-content h2 .heading-anchor {
+    --anchor-ink: var(--h2);
     color: var(--h2);
 }
 #main-content h3 .heading-anchor {
+    --anchor-ink: var(--h3);
     color: var(--h3);
 }
 #main-content h4 .heading-anchor {
+    --anchor-ink: var(--h4);
     color: var(--h4);
 }
 #main-content h5 .heading-anchor {
+    --anchor-ink: var(--h5);
     color: var(--h5);
 }
 #main-content h6 .heading-anchor {
+    --anchor-ink: var(--h6);
     color: var(--h6);
 }
 
