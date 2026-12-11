@@ -35,58 +35,6 @@
     flex: none;
 }
 
-/* `: cmd  / search  ? help` hints, inline in the statusline. Each opens
-   the existing dialog for its key (wired in Filter.astro). */
-#doc-footer .vsl-hints {
-    display: flex;
-    flex: none;
-    gap: 0;
-}
-
-#doc-footer .vsl-hints button {
-    display: inline-flex;
-    align-items: center;
-    height: 1lh;
-    padding: 0 0.75ch;
-    border: 0;
-    background: none;
-    color: var(--foreground2);
-    font: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 100ms linear;
-}
-
-#doc-footer .vsl-hints button:hover {
-    color: var(--foreground0);
-}
-
-#doc-footer .vsl-hints button:focus-visible {
-    outline: 1px solid var(--focus-fg, var(--accent));
-    outline-offset: -1px;
-}
-
-/* Flat key glyph, lazygit/vim-footer style (`:cmd /search ?help`). Reset the
-   site-wide <kbd> box (border, fill, padding), which is taller than the bar. */
-#doc-footer .vsl-hints kbd {
-    all: unset;
-    margin-inline-end: 0.25ch;
-    color: var(--url, var(--blue));
-    font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #doc-footer .vsl-hints button {
-        transition: none;
-    }
-}
-
-@media (max-width: 768px) {
-    #doc-footer .vsl-hints {
-        display: none;
-    }
-}
-
 #doc-article > header {
     overflow-x: auto;
 }

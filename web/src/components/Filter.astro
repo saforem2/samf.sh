@@ -804,20 +804,6 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         keybindsSection?.scrollIntoView({ block: 'nearest' })
     }
 
-    // Doc cmdline hint row (`: cmd  / search  ? help`) — each entry opens the
-    // existing dialog its key opens; no separate input/mechanism.
-    document
-        .querySelectorAll<HTMLButtonElement>('button[data-cmdline]')
-        .forEach((button) => {
-            button.addEventListener('click', () => {
-                const kind = button.dataset.cmdline
-                if (kind === 'help') openHelp()
-                else if (kind === 'search') {
-                    if (!searchDialog.open) searchDialog.showModal()
-                } else if (!commandDialog.open) commandDialog.showModal()
-            })
-        })
-
     const updateThemeCurrentValue = () => {
         if (!themeCurrentValue) return
 
