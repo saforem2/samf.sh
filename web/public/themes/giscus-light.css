@@ -165,3 +165,73 @@ button.gsc-comment-button {
     border-radius: 0 !important;
     font-family: inherit !important;
 }
+
+/* ── TUI layout (shared by giscus-light.css and giscus-dark.css; uses only
+   the --color-* variables above, so each file keeps its own palette) ── */
+
+/* Reactions: left-aligned with the prose, count as quiet text, square
+   button. giscus centres both and sets the count as a bold h4. */
+.gsc-reactions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 1ch;
+    text-align: start !important;
+}
+.gsc-reactions-count {
+    margin: 0 !important;
+    text-align: start !important;
+    font-size: inherit !important;
+    font-weight: 400 !important;
+    color: var(--color-fg-muted) !important;
+}
+.gsc-reactions > div {
+    justify-content: flex-start !important;
+    margin-top: 0 !important;
+}
+.gsc-reactions-button,
+.gsc-emoji-button,
+.gsc-direct-reaction-button,
+.gsc-reactions-popover,
+.gsc-social-reaction-summary-item {
+    border-radius: 0 !important;
+}
+
+/* "N comments": a muted line, not a heading. */
+.gsc-header {
+    padding-block: 0 !important;
+}
+.gsc-comments-count {
+    font-size: inherit !important;
+    font-weight: 400 !important;
+    color: var(--color-fg-muted) !important;
+}
+
+/* Square everything else giscus rounds: Write/Preview tabs, inputs,
+   buttons, avatars' frames stay as GitHub sends them. */
+.gsc-comment-box-tabs button,
+.gsc-comment-box-textarea,
+.gsc-comment-box-textarea-extras,
+.gsc-reply-box button,
+.btn {
+    border-radius: 0 !important;
+}
+
+/* Primary buttons (Sign in with GitHub, Comment): an outlined keycap like
+   the site's chips, filling with the accent only on hover/focus. */
+.btn-primary {
+    background: var(--color-canvas-subtle) !important;
+    color: var(--color-fg-default) !important;
+    border: 1px solid var(--color-border-default) !important;
+    box-shadow: none !important;
+}
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background: var(--color-btn-primary-bg) !important;
+    color: var(--color-btn-primary-text) !important;
+    border-color: var(--color-btn-primary-border) !important;
+}
+.btn-primary svg {
+    fill: currentColor !important;
+}

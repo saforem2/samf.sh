@@ -534,6 +534,11 @@ export default defineConfig({
             // Native file events were missed in this checkout; polling keeps
             // HMR reliable while checking the tree every half second.
             watch: { usePolling: true, interval: 500 },
+            // The giscus iframe (https://giscus.app) loads /themes/giscus-*.css
+            // cross-origin; production gets Access-Control-Allow-Origin from
+            // Cloudflare, so allow just that origin here too or previews fall
+            // back to stock giscus.
+            cors: { origin: ['https://giscus.app'] },
             // The dev server is intentionally bound to the LAN/tailnet. Keep
             // Vite's DNS-rebinding protection, but permit this machine's two
             // names instead of allowing every Host header.
