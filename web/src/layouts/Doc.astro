@@ -1286,7 +1286,12 @@ const articleSchema =
             return
         }
 
-        // } / { — jump to next / previous top-level block
+        // } / { — jump to the next / previous block. Blocks are the direct
+        // children of #main-content, except that heading-collapse sections
+        // and plain wrapper divs are opened up, so on pages built from
+        // collapsible sections (/about) the jump steps through each
+        // section's heading, paragraphs and callouts instead of only from
+        // heading to heading.
         if (
             (e.key === '}' || e.key === '{') &&
             !e.ctrlKey &&
@@ -1297,48 +1302,45 @@ const articleSchema =
             const active = document.activeElement as HTMLElement | null
             if (!active || !mainContent.contains(active)) return
 
-            // Walk up to the direct child of #main-content
-            let ancestor: HTMLElement = active
-            while (
-                ancestor.parentElement &&
-                ancestor.parentElement !== mainContent
-            ) {
-                ancestor = ancestor.parentElement as HTMLElement
+            const isWrapper = (el: Element) =>
+                el.matches('details.heading-collapse') ||
+                (el.tagName === 'DIV' &&
+                    (el.id === 'flex-container' || !el.className) &&
+                    el.children.length > 0)
+            const collectBlocks = (root: Element): HTMLElement[] =>
+                Array.from(root.children).flatMap((child) =>
+                    child.matches('script, style, br, template')
+                        ? []
+                        : isWrapper(child)
+                          ? collectBlocks(child)
+                          : [child as HTMLElement],
+                )
+            const isShown = (el: HTMLElement) => {
+                if (!el.getClientRects().length) return false
+                const closed = el.closest('details:not([open])')
+                return (
+                    !closed || el.closest('summary')?.parentElement === closed
+                )
             }
+            const targetIn = (block: HTMLElement) =>
+                block.matches(mainItemQuery) && isShown(block)
+                    ? block
+                    : (Array.from(
+                          block.querySelectorAll<HTMLElement>(mainItemQuery),
+                      ).find(isShown) ?? null)
 
-            const children = Array.from(mainContent.children) as HTMLElement[]
-            const idx = children.indexOf(ancestor)
+            const blocks = collectBlocks(mainContent)
+            const idx = blocks.findIndex(
+                (block) => block === active || block.contains(active),
+            )
             if (idx === -1) return
 
-            if (e.key === '}') {
-                for (let i = idx + 1; i < children.length; i++) {
-                    const child = children[i]
-                    if (child.matches(mainItemQuery)) {
-                        vimFocusElement(child)
-                        return
-                    }
-                    const desc = child.querySelector(
-                        mainItemQuery,
-                    ) as HTMLElement | null
-                    if (desc) {
-                        vimFocusElement(desc)
-                        return
-                    }
-                }
-            } else {
-                for (let i = idx - 1; i >= 0; i--) {
-                    const child = children[i]
-                    if (child.matches(mainItemQuery)) {
-                        vimFocusElement(child)
-                        return
-                    }
-                    const desc = child.querySelector(
-                        mainItemQuery,
-                    ) as HTMLElement | null
-                    if (desc) {
-                        vimFocusElement(desc)
-                        return
-                    }
+            const step = e.key === '}' ? 1 : -1
+            for (let i = idx + step; i >= 0 && i < blocks.length; i += step) {
+                const target = targetIn(blocks[i])
+                if (target) {
+                    vimFocusElement(target)
+                    return
                 }
             }
             return
