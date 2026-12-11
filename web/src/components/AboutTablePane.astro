@@ -130,8 +130,21 @@ const id = `about-${kind}-pane`
         display: none;
     }
 
-    /* Count + filter above the table and the row position below, as plain
-       muted text rows rather than labels on a frame. */
+    /* No visible chrome around the table. The head row stays for screen
+       readers (its title names the scroll region; `/` still opens the
+       filter, which shows only while open), and the foot row appears only
+       when one of its buttons has keyboard focus. */
+    .about-pane-head,
+    .about-pane-foot:not(:focus-within) {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .about-pane-head,
     .about-pane-foot {
         display: flex;
