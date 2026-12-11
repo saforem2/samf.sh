@@ -1571,6 +1571,18 @@ const ICON_GUESTBOOK = '\u{f15b}'
     #category-list .tree-folder:not([data-last]) > .tree-children::before {
         opacity: 0.62;
     }
+    /* The inline outline carries its parent's stem when the page row has
+       siblings below it (set in the TOC script). Same rule as the folder
+       guide above, so the trunk stays one unbroken line. */
+    #category-list .sidebar-toc[data-trunk]::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--tree-stem);
+        border-inline-start: 1px solid var(--foreground3);
+        opacity: 0.62;
+        pointer-events: none;
+    }
 
     /* ── Chevron (expand/collapse indicator) ── */
 
@@ -1802,8 +1814,18 @@ const ICON_GUESTBOOK = '\u{f15b}'
             '#category-list a[aria-current="page"]',
         )
         if (tocTemplate && activeLeaf) {
-            const frag = tocTemplate.content.cloneNode(true)
+            const frag = tocTemplate.content.cloneNode(true) as DocumentFragment
             const row = activeLeaf.closest('.tree-entry') ?? activeLeaf
+            // Rows draw their own stem segment, so the outline block has to
+            // carry the parent's stem past itself when more siblings follow.
+            // Inside a folder that folder's guide already does it; at the root
+            // (e.g. /about/) nothing else would, and the trunk broke.
+            if (!row.hasAttribute('data-last')) {
+                frag.querySelector('.sidebar-toc')?.setAttribute(
+                    'data-trunk',
+                    '',
+                )
+            }
             row.after(frag)
             // Make sure every ancestor <details> is open so the headings (and
             // the active leaf) are visible on load.
