@@ -1105,7 +1105,7 @@ body[data-speaker-window] [is-~='notes'] {
         }
     }
     /* Menu / help button — bottom-left, Font Awesome 'bars' glyph
-       (\eb94). Pulled flush to the bar's left edge via negative
+       (\f0c9). Pulled flush to the bar's left edge via negative
        margin that cancels the statusbar's padding-inline: 2ch. */
     .ss-menu {
         all: unset;
