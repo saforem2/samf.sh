@@ -38,7 +38,9 @@ main {
     --color-fg-default: #262626;
     --color-fg-muted: #666666;
     --color-fg-subtle: #767676;
-    --color-border-default: #ebebeb;
+    /* Borders match the site's own table rules (measured), muted = the
+       site's next step down. */
+    --color-border-default: #d0d0d0;
     --color-border-muted: #e0e0e0;
     --color-neutral-muted: #ebebeb66;
 
@@ -234,4 +236,12 @@ button.gsc-comment-button {
 }
 .btn-primary svg {
     fill: currentColor !important;
+}
+
+/* Square every corner, like the rest of the site (giscus rounds the tab
+   bar, the write area, menus and avatars in places the rules above miss). */
+main *,
+main *::before,
+main *::after {
+    border-radius: 0 !important;
 }
