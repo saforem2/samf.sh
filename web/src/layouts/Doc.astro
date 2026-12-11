@@ -2582,8 +2582,10 @@ const articleSchema =
                 }
             }
         }
-        // Every fold that starts closed reads as one vim-style fold line:
-        // `▸ ### Title ········ +N talks`. Under "By Year" each talk entry
+        // Every heading fold reads as one vim-style fold line when closed:
+        // `### Title ········ 37 talks +`. Folds that start open get it too,
+        // so collapsing one by hand (click, zc, zM) shows its count; the CSS
+        // hides the leader and count while a fold is open. Under "By Year" each talk entry
         // is a callout, so the count is the callouts inside the fold. Any
         // other fold says how many rendered lines it hides, like neovim's
         // `+-- 12 lines` fold text.
@@ -2593,29 +2595,32 @@ const articleSchema =
         mainContent.append(probe)
         const lineHeight = probe.getBoundingClientRect().height || 24
         probe.remove()
-        // Height of everything after the summary with every nested
-        // disclosure opened, in body lines. Closed <details> content has no
-        // layout, so open them for the measurement and restore before paint.
+        // Lines this fold reveals when opened: the height of everything
+        // after its summary, with nested folds left as they are (so a
+        // section of closed talk entries counts their title rows, not every
+        // slide deck). Closed <details> content has no layout, so open the
+        // fold for the measurement and restore it before paint. Elements
+        // with no box (<style>, hidden nodes) are skipped.
         const hiddenLines = (fold: HTMLDetailsElement) => {
-            const all = [fold, ...fold.querySelectorAll('details')]
-            const wasOpen = all.map((d) => d.open)
-            for (const d of all) d.open = true
-            const body = [...fold.children].filter(
-                (el) => el.tagName !== 'SUMMARY',
-            )
-            let lines = 0
-            if (body.length) {
-                const top = body[0].getBoundingClientRect().top
-                const bottom =
-                    body[body.length - 1].getBoundingClientRect().bottom
-                lines = Math.max(1, Math.round((bottom - top) / lineHeight))
+            const wasOpen = fold.open
+            fold.open = true
+            let top = Infinity
+            let bottom = -Infinity
+            for (const el of fold.children) {
+                if (el.tagName === 'SUMMARY') continue
+                const r = el.getBoundingClientRect()
+                if (!r.width && !r.height) continue
+                top = Math.min(top, r.top)
+                bottom = Math.max(bottom, r.bottom)
             }
-            all.forEach((d, i) => (d.open = wasOpen[i]))
-            return lines
+            fold.open = wasOpen
+            return bottom > top
+                ? Math.max(1, Math.round((bottom - top) / lineHeight))
+                : 0
         }
         const lineCounts: [HTMLDetailsElement, HTMLElement, string][] = []
         for (const fold of mainContent.querySelectorAll<HTMLDetailsElement>(
-            'details.terminal-fold',
+            'details.heading-collapse',
         )) {
             const heading = fold.querySelector<HTMLElement>(
                 ':scope > summary > :is(h2, h3, h4, h5, h6)',
