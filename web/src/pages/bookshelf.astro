@@ -1,5 +1,5 @@
 ---
-import Layout from '@/layouts/Layout.astro'
+import Doc from '@/layouts/Doc.astro'
 import { books } from '@/data/bookshelf'
 
 const date = new Intl.DateTimeFormat('en-US', {
@@ -10,18 +10,17 @@ const date = new Intl.DateTimeFormat('en-US', {
 })
 ---
 
-<Layout
-    title="Bookshelf · Sam Foreman"
-    description="My Audible listening history">
-    <main id="main-content">
-        <a href="/">← samf.sh</a>
+<Doc
+    frontmatter={{
+        title: 'Bookshelf',
+        description: 'My Audible listening history',
+    }}
+    headings={[]}>
+    <div class="bookshelf">
         <header>
             <div>
-                <h1>Bookshelf</h1>
                 <p
-                    >Audible listening history · <span
-                        aria-live="polite"
-                        id="count"
+                    ><span aria-live="polite" id="count"
                         >{books.length}
                         {books.length === 1 ? 'title' : 'titles'}</span
                     >
@@ -66,14 +65,14 @@ const date = new Intl.DateTimeFormat('en-US', {
             }
         </ol>
         <p id="empty" hidden>No matching titles.</p>
-    </main>
-</Layout>
+    </div>
+</Doc>
 
 <script>
     const search = document.querySelector<HTMLInputElement>(
-        'main input[type=search]',
+        '.bookshelf input[type=search]',
     )
-    const items = Array.from(document.querySelectorAll('main ol li'))
+    const items = Array.from(document.querySelectorAll('.bookshelf ol li'))
     search?.addEventListener('input', () => {
         const query = search.value.trim().toLowerCase()
         let count = 0
@@ -92,11 +91,6 @@ const date = new Intl.DateTimeFormat('en-US', {
 </script>
 
 <style>
-    main {
-        width: min(94%, 1320px);
-        margin: 2rem auto;
-        color: var(--foreground0);
-    }
     header {
         display: flex;
         flex-wrap: wrap;
@@ -104,11 +98,6 @@ const date = new Intl.DateTimeFormat('en-US', {
         justify-content: space-between;
         gap: 1rem;
         margin: 2rem 0 1.5rem;
-    }
-    h1 {
-        font-size: 2rem;
-        line-height: 1.2;
-        margin: 0 0 0.4rem;
     }
     p,
     span,
