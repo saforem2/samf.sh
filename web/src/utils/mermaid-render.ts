@@ -749,15 +749,20 @@ function stabilizeMermaidSvgLayout() {
         node.setAttribute('height', String(heightRaw))
         node.style.setProperty('display', 'block', 'important')
         // Draw at 1:1 so diagram text matches --font-size like the rest of
-        // the page: only shrink when the diagram is wider than its column,
-        // never stretch a narrow one up. Slides still fill their column.
+        // the page. A diagram wider than its column scrolls sideways in its
+        // frame instead of shrinking its text, and a narrow one is never
+        // stretched up. Slides still fit their column.
         const onSlide = node.closest("[is-~='slide']") !== null
         node.style.setProperty(
             'width',
             onSlide ? '100%' : `${widthRaw}px`,
             'important',
         )
-        node.style.setProperty('max-width', '100%', 'important')
+        node.style.setProperty(
+            'max-width',
+            onSlide ? '100%' : 'none',
+            'important',
+        )
 
         const renderedWidth =
             node.getBoundingClientRect().width ||
