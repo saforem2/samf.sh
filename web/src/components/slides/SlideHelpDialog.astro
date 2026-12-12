@@ -482,6 +482,7 @@ const deckThemeOptions: Record<string, string> = {
 </style>
 
 <script>
+    import { applyTheme } from '@/utils/theme-picker'
     const dlg = document.getElementById(
         'slide-help-dialog',
     ) as HTMLDialogElement | null
@@ -539,26 +540,8 @@ const deckThemeOptions: Record<string, string> = {
         const colorSchemeQuery = window.matchMedia(
             '(prefers-color-scheme: dark)',
         )
-        const resolveTheme = (theme: string) =>
-            theme === 'auto'
-                ? colorSchemeQuery.matches
-                    ? 'custom-dark'
-                    : 'custom-light'
-                : theme
-        const setTheme = (theme: string) => {
-            // Apply the resolved theme to the DOM; remember literal
-            // choice (incl. 'auto') in storage so the chip shows the
-            // right selection and live-follows OS preference changes.
-            document.documentElement.setAttribute(
-                'data-webtui-theme',
-                resolveTheme(theme),
-            )
-            localStorage.setItem('webtui-theme', theme)
-            themeChips.forEach((btn) => {
-                const v = btn.getAttribute('data-theme-option')
-                btn.setAttribute('aria-selected', String(v === theme))
-            })
-        }
+        // Shared with the site's pickers (src/utils/theme-picker.ts).
+        const setTheme = applyTheme
         themeChips.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const v = btn.getAttribute('data-theme-option')

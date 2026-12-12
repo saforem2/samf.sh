@@ -3370,15 +3370,24 @@ const articleSchema =
                     previewHtml.style.letterSpacing = pageFont.letterSpacing
                 }
 
-                // The preview follows the reader's active page theme by
-                // default. Picking from this example's own dropdown is a
-                // sticky LOCAL override: once set, this preview stops
-                // following the page.
+                // The preview follows the reader's active page theme when
+                // it is one of this example's own themes (or it names
+                // none); otherwise it shows its initial theme, so a theme's
+                // docs page demos that theme. Picking from this example's
+                // own dropdown is a sticky LOCAL override: once set, this
+                // preview stops following the page.
+                // (Example.astro carries the same logic; this copy is the
+                // one that registers first on doc pages.)
                 let overridden = false
-                const pageTheme = () =>
-                    html.getAttribute('data-webtui-theme') ??
-                    initialTheme ??
-                    'custom-light'
+                const ownThemes = (this.getAttribute('data-own-themes') ?? '')
+                    .split(' ')
+                    .filter(Boolean)
+                const pageTheme = () => {
+                    const page = html.getAttribute('data-webtui-theme')
+                    if (page && (!ownThemes.length || ownThemes.includes(page)))
+                        return page
+                    return initialTheme ?? page ?? 'custom-light'
+                }
 
                 // The srcdoc bakes in data-initial-theme, so wait until
                 // that document has actually parsed before overriding it
