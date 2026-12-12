@@ -6,6 +6,7 @@
 // Writes:
 //   src/styles/themes/editor-themes.css  palette + code-role variables
 //   src/data/editor-themes.json          id / label / dark, for the menus
+//   src/data/editor-palettes.json        resolved colours, for build-time use
 //
 // Each theme's palette comes from its own editor colours: background and
 // foreground from `editor.*`, the 16 ANSI slots from `terminal.ansi*`, and
@@ -325,6 +326,7 @@ const h = await createHighlighter({
 })
 
 const registry = []
+const palettes = {}
 const blocks = []
 
 for (const t of THEMES) {
@@ -401,6 +403,19 @@ for (const t of THEMES) {
         code[role] = withContrast(raw, bg0, role === 'comment' ? 3 : 4.5, dark)
     }
 
+    // Resolved colours for build-time consumers that can't read CSS
+    // variables (the giscus iframe theme: src/utils/giscus-theme.ts).
+    palettes[t.id] = {
+        dark,
+        background: bgs,
+        foreground: [fg0, fg1, fg2, fg3],
+        accent,
+        url,
+        red: named.red,
+        green: named.green,
+        yellow: named.yellow,
+        code,
+    }
     registry.push({ id: t.id, label: t.label, family: t.family, dark })
 
     const v = (name, value) => `    --${name}: ${value};`
@@ -543,5 +558,9 @@ writeFileSync(
 writeFileSync(
     join(ROOT, 'src/data/editor-themes.json'),
     JSON.stringify(registry, null, 4) + '\n',
+)
+writeFileSync(
+    join(ROOT, 'src/data/editor-palettes.json'),
+    JSON.stringify(palettes, null, 4) + '\n',
 )
 console.log(registry.map((r) => `${r.id}${r.dark ? ' (dark)' : ''}`).join(', '))
