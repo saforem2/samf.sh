@@ -214,6 +214,14 @@
                 color: inherit;
             }
 
+            /* Inline code (a heading like `## \`ezpz\``) drops its grey
+               chip and joins the fill: the page-background ink would
+               otherwise sit on a near-white chip and vanish. */
+            & code {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+
             & [is-~='badge'] {
                 --badge-color: var(--doc-focus-bg) !important;
                 --badge-text: var(--doc-focus-fg) !important;
