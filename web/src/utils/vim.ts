@@ -7,17 +7,6 @@ export function isUserTyping() {
     )
 }
 
-// Recursively gets the first text node from a DOM element
-function getFirstTextNode(element: Node | null): Node | null {
-    if (!element) return null
-
-    if (element.nodeType === Node.TEXT_NODE) {
-        return element
-    }
-
-    return getFirstTextNode(element.firstChild)
-}
-
 let vimHighlightRange: Range | null = null
 let vimHighlightVisible = true
 let vimBlinkIntervalId: number | null = null
@@ -68,41 +57,36 @@ function startVimCursorBlink() {
     }, 500)
 }
 
+// The cursor sits on the element's first letter or digit, skipping icons
+// (Nerd Font private-use glyphs), tree/box-drawing characters, emoji and
+// punctuation. An element with none (an icon-only button) gets no cursor:
+// its focus style already marks it, and a block over a glyph reads as a
+// smudge rather than a cursor.
+const CURSOR_CHAR = /[\p{L}\p{N}]/u
+
 // Applies the ::highlight(vim) CSS pseudo-class to an element
 export function applyVimCursorHighlight(element: HTMLElement) {
-    const firstChild = element.firstChild
-
-    if (!firstChild) {
-        clearVimCursorHighlight()
-        return
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        // Skip decorative text (e.g. aria-hidden glyph spans).
+        if (node.parentElement?.closest('[aria-hidden="true"]')) continue
+        const text = node.textContent ?? ''
+        let offset = 0
+        for (const char of text) {
+            if (CURSOR_CHAR.test(char)) {
+                const range = new Range()
+                range.setStart(node, offset)
+                range.setEnd(node, offset + char.length)
+                vimHighlightRange = range
+                vimHighlightVisible = true
+                renderVimHighlight()
+                startVimCursorBlink()
+                return
+            }
+            offset += char.length
+        }
     }
-
-    const textNode = getFirstTextNode(firstChild)
-
-    if (!textNode) {
-        clearVimCursorHighlight()
-        return
-    }
-
-    if (
-        typeof textNode?.textContent !== 'string' ||
-        textNode.textContent.trim() === ''
-    ) {
-        clearVimCursorHighlight()
-        return
-    }
-
-    const firstNonWhitespace =
-        textNode.textContent?.split('').findIndex((c) => !/\s/.test(c)) ?? 0
-
-    const range = new Range()
-    range.setStart(textNode, firstNonWhitespace)
-    range.setEnd(textNode, firstNonWhitespace + 1)
-
-    vimHighlightRange = range
-    vimHighlightVisible = true
-    renderVimHighlight()
-    startVimCursorBlink()
+    clearVimCursorHighlight()
 }
 
 export function vimFocusElement(element: HTMLElement) {

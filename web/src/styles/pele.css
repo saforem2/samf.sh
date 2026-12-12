@@ -53,13 +53,16 @@
     --pele-surface-alt: var(--background1);
     --pele-border: oklch(from var(--foreground2) l c h / 0.6);
     --pele-accent: var(--accent); /* hot pink #ff1a8f */
-    --pele-series-1: var(--blue);
-    --pele-series-2: var(--green);
-    --pele-series-3: var(--orange);
-    --pele-series-4: var(--pink);
-    --pele-series-5: var(--purple);
-    --pele-series-6: var(--aqua);
-    --pele-series-7: var(--yellow);
+    /* Series 1 is the subject (accent), series 2 the comparison (grey);
+       further series fall back to the palette. Pink is left out: it sits
+       next to the hot-pink accent. */
+    --pele-series-1: var(--accent);
+    --pele-series-2: var(--foreground3); /* #a3a3a3 */
+    --pele-series-3: var(--blue);
+    --pele-series-4: var(--green);
+    --pele-series-5: var(--orange);
+    --pele-series-6: var(--purple);
+    --pele-series-7: var(--aqua);
     --pele-series-8: var(--red);
 }
 
@@ -71,14 +74,16 @@
     --pele-surface-alt: var(--background1);
     --pele-border: var(--background3);
     --pele-accent: var(--accent); /* #e599f7 */
-    --pele-series-1: var(--blue); /* #29b6f6 */
-    --pele-series-2: var(--green); /* #40c057 */
-    --pele-series-3: var(--orange); /* #fd971f */
-    --pele-series-4: var(--pink); /* #e599f7 */
-    --pele-series-5: var(--purple); /* #ae81ff */
-    --pele-series-6: var(--teal); /* #38d9a9, distinct from green */
-    --pele-series-7: var(--yellow); /* #fcc419 */
-    --pele-series-8: var(--red); /* #ff6b6b */
+    /* As in light: accent subject, grey comparison. Yellow is left out:
+       it sits next to the yellow accent. */
+    --pele-series-1: var(--accent); /* #ffff00 */
+    --pele-series-2: var(--foreground2); /* #8c8c8c */
+    --pele-series-3: var(--blue); /* #29b6f6 */
+    --pele-series-4: var(--green); /* #40c057 */
+    --pele-series-5: var(--orange); /* #ff8f2b */
+    --pele-series-6: var(--purple); /* #ae81ff */
+    --pele-series-7: var(--teal); /* #38d9a9, distinct from green */
+    --pele-series-8: var(--pink); /* #f26eb4 */
 }
 
 /* ---------- Catppuccin (Latte / Frappé / Macchiato / Mocha) ----------- */
@@ -330,4 +335,20 @@
     --pele-series-6: var(--gb-yellow);
     --pele-series-7: var(--gb-red);
     --pele-series-8: var(--foreground2);
+}
+
+/* ---------- TUI ground rules (every theme) -----------------------------
+   A terminal has one text size and square cells, so diagrams follow suit:
+   every label at --font-size (pele draws titles, edge labels and axis
+   ticks at mixed sizes), and no rounded corners (--pele-radius only
+   reaches some shapes; rounded and stadium nodes and bars bake rx in). */
+.pele text,
+.pele tspan,
+.pele foreignObject * {
+    font-size: var(--font-size) !important;
+}
+
+.pele rect {
+    rx: 0 !important;
+    ry: 0 !important;
 }

@@ -1,4 +1,5 @@
 import { PeleError, renderAsync as renderPele } from 'pele/lazy'
+import type { TextMeasurer } from 'pele/core'
 
 const PAN_STEP = 40
 const ZOOM_STEP = 1.2
@@ -165,6 +166,241 @@ function parseSafePeleSvg(markup: string): SVGSVGElement {
     return document.importNode(root, true) as SVGSVGElement
 }
 
+// pele lays secondary text (edge labels, notes, axis ticks, legends) out
+// at 0.875x and 0.75x of fontSize, with no option to change that. The site
+// is a TUI with one text size, and styles/pele.css pins every label to
+// --font-size, so measure every run at that one size: pele then reserves
+// room for the text as it will actually be drawn. Bold/italic still count.
+const STYLE_BOLD = 1
+const STYLE_ITALIC = 2
+function uniformSizeMeasurer(
+    family: string,
+    size: number,
+): TextMeasurer | undefined {
+    const ctx = document.createElement('canvas').getContext('2d')
+    if (!ctx) return undefined
+    const cache = new Map<string, number>()
+    return {
+        width(text, _requested, style) {
+            const key = `${style}\u0000${text}`
+            const hit = cache.get(key)
+            if (hit !== undefined) return hit
+            const italic = style & STYLE_ITALIC ? 'italic ' : ''
+            const bold = style & STYLE_BOLD ? 'bold ' : ''
+            ctx.font = `${italic}${bold}${size}px ${family}`
+            const w = ctx.measureText(text).width
+            cache.set(key, w)
+            return w
+        },
+    }
+}
+
+function availableWidth(block: HTMLElement): number {
+    return block.parentElement?.clientWidth ?? block.clientWidth
+}
+
+// Diagram sources set label colours with classDef (`color:#a6e3a1`), and
+// most were picked for dark backgrounds: Catppuccin Mocha pastels that wash
+// out on a light page. Keep each label's hue and chroma but move its
+// OKLCH lightness away from the background until it clears WCAG AA, so the
+// same source reads in every theme. Labels that already pass are untouched.
+const LABEL_MIN_CONTRAST = 4.5
+let colorProbe: CanvasRenderingContext2D | null | undefined
+function cssToRgb(color: string): [number, number, number] | null {
+    colorProbe ??= document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true })
+    if (!colorProbe || !color) return null
+    colorProbe.clearRect(0, 0, 1, 1)
+    colorProbe.fillStyle = '#000'
+    colorProbe.fillStyle = color
+    colorProbe.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = colorProbe.getImageData(0, 0, 1, 1).data
+    return a === 0 ? null : [r / 255, g / 255, b / 255]
+}
+const toLinear = (c: number) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+const fromLinear = (c: number) =>
+    c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+const luminance = ([r, g, b]: number[]) =>
+    0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+const contrast = (a: number[], b: number[]) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+}
+function rgbToOklab([r, g, b]: number[]): number[] {
+    const [lr, lg, lb] = [r, g, b].map(toLinear)
+    const l = Math.cbrt(
+        0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb,
+    )
+    const m = Math.cbrt(
+        0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb,
+    )
+    const s = Math.cbrt(
+        0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb,
+    )
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ]
+}
+function oklabToRgb([L, A, B]: number[]): number[] {
+    const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+    const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+    const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+    return [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ].map((c) => Math.min(1, Math.max(0, fromLinear(c))))
+}
+const toHex = (rgb: number[]) =>
+    '#' +
+    rgb
+        .map((c) =>
+            Math.round(c * 255)
+                .toString(16)
+                .padStart(2, '0'),
+        )
+        .join('')
+
+// classDef colours are hard-coded hex, usually Catppuccin Mocha. Snap each
+// chromatic fill and stroke to the nearest hue in the active theme's own
+// palette (keeping the source alpha, so 30% tints stay tints); greys,
+// black and white are left alone. Diagrams then speak the theme's colours
+// in every theme, and re-render with the theme when it switches.
+const PALETTE_NAMES = [
+    // The accent is series 1 in charts: list it so an accent fill snaps to
+    // itself, not to the nearest of pink/red (light) or yellow (dark).
+    'accent',
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'teal',
+    'aqua',
+    'blue',
+    'purple',
+    'pink',
+]
+const MIN_CHROMA = 0.04
+
+function parseColor(value: string): { rgb: number[]; alpha: number } | null {
+    const hex = value
+        .trim()
+        .match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i)
+    if (hex) {
+        let h = hex[1]
+        if (h.length <= 4) h = [...h].map((c) => c + c).join('')
+        const n = (i: number) => parseInt(h.slice(i, i + 2), 16) / 255
+        return { rgb: [n(0), n(2), n(4)], alpha: h.length === 8 ? n(6) : 1 }
+    }
+    // Inline styles read back normalised, e.g. rgba(250, 179, 135, 0.19).
+    const fn = value.match(
+        /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i,
+    )
+    if (fn) {
+        const a = fn[4]
+            ? fn[4].endsWith('%')
+                ? parseFloat(fn[4]) / 100
+                : parseFloat(fn[4])
+            : 1
+        return {
+            rgb: [fn[1], fn[2], fn[3]].map((c) => Number(c) / 255),
+            alpha: a,
+        }
+    }
+    const rgb = cssToRgb(value)
+    return rgb ? { rgb, alpha: 1 } : null
+}
+
+const hueOf = (rgb: number[]) => {
+    const [, a, b] = rgbToOklab(rgb)
+    return { chroma: Math.hypot(a, b), hue: Math.atan2(b, a) }
+}
+
+function themePalette(style: CSSStyleDeclaration) {
+    const seen = new Set<string>()
+    return PALETTE_NAMES.flatMap((name) => {
+        const value = style.getPropertyValue(`--${name}`).trim()
+        const rgb = value ? cssToRgb(value) : null
+        if (!rgb) return []
+        const hex = toHex(rgb)
+        if (seen.has(hex)) return []
+        seen.add(hex)
+        const { chroma, hue } = hueOf(rgb)
+        return chroma < MIN_CHROMA ? [] : [{ rgb, hue }]
+    })
+}
+
+function snapToThemePalette(
+    svg: SVGSVGElement,
+    palette: ReturnType<typeof themePalette>,
+) {
+    if (palette.length === 0) return
+    const pick = (rgb: number[], alpha: number) => {
+        const { chroma, hue } = hueOf(rgb)
+        if (chroma < MIN_CHROMA) return null
+        const angle = (h: number) => {
+            const d = Math.abs(h - hue) % (2 * Math.PI)
+            return d > Math.PI ? 2 * Math.PI - d : d
+        }
+        const best = palette.reduce((a, b) =>
+            angle(b.hue) < angle(a.hue) ? b : a,
+        )
+        const a =
+            alpha < 1
+                ? Math.round(alpha * 255)
+                      .toString(16)
+                      .padStart(2, '0')
+                : ''
+        return toHex(best.rgb) + a
+    }
+    // Inline styles (classDef, style, linkStyle) and literal fill/stroke
+    // attributes (markers that inherit a linkStyle colour). Attributes
+    // that hold var(--…) are pele's own theme hooks and stay as they are.
+    for (const el of svg.querySelectorAll<SVGElement>(
+        '[style*="fill"], [style*="stroke"], [fill^="#"], [stroke^="#"], [fill^="rgb"], [stroke^="rgb"]',
+    )) {
+        for (const prop of ['fill', 'stroke']) {
+            const inline = parseColor(el.style.getPropertyValue(prop))
+            if (inline) {
+                const out = pick(inline.rgb, inline.alpha)
+                if (out) el.style.setProperty(prop, out)
+            }
+            const attr = el.getAttribute(prop) ?? ''
+            if (/^(#|rgb)/i.test(attr)) {
+                const parsed = parseColor(attr)
+                const out = parsed && pick(parsed.rgb, parsed.alpha)
+                if (out) el.setAttribute(prop, out)
+            }
+        }
+    }
+}
+
+function ensureLabelContrast(svg: SVGSVGElement, background: string) {
+    const bg = cssToRgb(background)
+    if (!bg) return
+    const darken = luminance(bg) > 0.18
+    for (const text of svg.querySelectorAll<SVGElement>(
+        'text[style*="fill"]',
+    )) {
+        const fill = text.style.getPropertyValue('fill')
+        const rgb = cssToRgb(fill)
+        if (!rgb || contrast(rgb, bg) >= LABEL_MIN_CONTRAST) continue
+        const [L, A, B] = rgbToOklab(rgb)
+        let out = rgb
+        for (let step = 1; step <= 40; step++) {
+            const l = darken ? L - step * 0.02 : L + step * 0.02
+            if (l < 0 || l > 1) break
+            out = oklabToRgb([l, A, B])
+            if (contrast(out, bg) >= LABEL_MIN_CONTRAST) break
+        }
+        text.style.setProperty('fill', toHex(out))
+    }
+}
+
 function applyTransform(svg: SVGElement, state: ViewportState) {
     svg.style.setProperty(
         'transform',
@@ -175,6 +411,25 @@ function applyTransform(svg: SVGElement, state: ViewportState) {
 
 function clampScale(scale: number) {
     return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
+}
+
+// Width a diagram may take before pele flips it to a vertical layout: the
+// prose measure (--structured-measure) on pages, the column on slides.
+function svgWidth(svg: string): number {
+    const m = svg.match(/<svg[^>]*?\swidth="([\d.]+)"/)
+    return m ? Number.parseFloat(m[1]) : 0
+}
+
+function diagramBudget(node: HTMLElement): number {
+    const own = node.clientWidth
+    if (node.closest("[is-~='slide']")) return own
+    const probe = document.createElement('div')
+    probe.style.cssText =
+        'position:absolute;visibility:hidden;width:var(--structured-measure)'
+    node.append(probe)
+    const measure = probe.getBoundingClientRect().width
+    probe.remove()
+    return measure > 0 ? Math.min(measure, own) : own
 }
 
 async function copyMermaidSource(btn: HTMLButtonElement, source: string) {
@@ -512,7 +767,16 @@ function stabilizeMermaidSvgLayout() {
         node.setAttribute('width', String(widthRaw))
         node.setAttribute('height', String(heightRaw))
         node.style.setProperty('display', 'block', 'important')
-        node.style.setProperty('width', '100%', 'important')
+        // Draw at 1:1 so diagram text matches --font-size like the rest of
+        // the page. The frame may widen past the prose measure to the full
+        // column; only a diagram wider than the column shrinks to fit, and
+        // a narrow one is never stretched up. Slides still fill their column.
+        const onSlide = node.closest("[is-~='slide']") !== null
+        node.style.setProperty(
+            'width',
+            onSlide ? '100%' : `${widthRaw}px`,
+            'important',
+        )
         node.style.setProperty('max-width', '100%', 'important')
 
         const renderedWidth =
@@ -526,12 +790,16 @@ function stabilizeMermaidSvgLayout() {
             .trim()
         const parsedMax = Number.parseFloat(requestedMax)
         const unit = requestedMax.replace(/^[0-9.]+/, '').trim()
+        // On pages, a tall diagram scrolls like any other content instead
+        // of shrinking its text; only slides (or an explicit cap) clamp it.
         const maxHeight =
             Number.isFinite(parsedMax) && unit.startsWith('vh')
                 ? (window.innerHeight * parsedMax) / 100
                 : Number.isFinite(parsedMax) && unit === 'px'
                   ? parsedMax
-                  : window.innerHeight * 0.5
+                  : onSlide
+                    ? window.innerHeight * 0.5
+                    : Infinity
         const naturalHeight = (renderedWidth * heightRaw) / widthRaw
         const resolvedHeight =
             Number.isFinite(naturalHeight) && naturalHeight > 0
@@ -541,7 +809,9 @@ function stabilizeMermaidSvgLayout() {
         node.style.setProperty('height', `${resolvedHeight}px`, 'important')
         node.style.setProperty(
             'max-height',
-            'var(--mermaid-max-height, 50vh)',
+            onSlide
+                ? 'var(--mermaid-max-height, 50vh)'
+                : 'var(--mermaid-max-height, none)',
             'important',
         )
         node.style.setProperty(
@@ -669,7 +939,7 @@ export function initMermaid() {
                 node.dataset.interactive = 'false'
                 node.classList.remove('mermaid-interactive')
                 node.textContent = source
-                observedWidths.set(node, node.clientWidth)
+                observedWidths.set(node, availableWidth(node))
             })
 
             try {
@@ -683,20 +953,57 @@ export function initMermaid() {
                 const source = node.dataset.mermaid ?? ''
                 if (!source.trim()) continue
                 const computedStyle = getComputedStyle(node)
+                const fontSize = Number.parseFloat(computedStyle.fontSize) || 16
                 try {
-                    const result = await renderPele(source, {
-                        fontFamily: computedStyle.fontFamily,
-                        fontFamilyMono: computedStyle.fontFamily,
-                        fontSize:
-                            Number.parseFloat(computedStyle.fontSize) || 16,
-                        maxWidth: Math.max(node.clientWidth, 1),
-                        autoDirection: true,
-                        idPrefix: `pele-${++diagramSequence}`,
-                    })
+                    const render = (text: string) =>
+                        renderPele(text, {
+                            fontFamily: computedStyle.fontFamily,
+                            fontFamilyMono: computedStyle.fontFamily,
+                            fontSize,
+                            // xychart thins out category labels that don't fit
+                            // their band at the measured size, and its bands are
+                            // narrow in a two-up grid: there the labels fit at
+                            // --font-size but would be dropped if measured at it.
+                            measurer: /^\s*xychart/.test(source)
+                                ? undefined
+                                : uniformSizeMeasurer(
+                                      computedStyle.fontFamily,
+                                      fontSize,
+                                  ),
+                            // Leave room for the border the interactive frame
+                            // adds after render, so the SVG isn't scaled by it.
+                            // On pages the budget is the prose measure, so a
+                            // left-to-right flowchart wider than the text turns
+                            // top-to-bottom (autoDirection) instead of shrinking.
+                            maxWidth: Math.max(budget - 4, 1),
+                            autoDirection: true,
+                            idPrefix: `pele-${++diagramSequence}`,
+                        })
+                    const budget = diagramBudget(node)
+                    let result = await render(source)
+                    // pele's autoDirection doesn't always fire once text is
+                    // measured at --font-size, so check the result: a
+                    // sideways flowchart wider than the budget is drawn
+                    // top-to-bottom instead of being shrunk.
+                    const sideways = /^(\s*(?:flowchart|graph))\s+(?:LR|RL)\b/m
+                    if (
+                        sideways.test(source) &&
+                        svgWidth(result.svg) > budget - 4
+                    ) {
+                        result = await render(source.replace(sideways, '$1 TB'))
+                    }
                     // Diagram source comes from authored Markdown. Parse the
                     // renderer output as SVG XML and strip active content and
                     // non-local references before adding it to the document.
-                    node.replaceChildren(parseSafePeleSvg(result.svg))
+                    const svg = parseSafePeleSvg(result.svg)
+                    snapToThemePalette(svg, themePalette(computedStyle))
+                    ensureLabelContrast(
+                        svg,
+                        computedStyle
+                            .getPropertyValue('--background0')
+                            .trim() || computedStyle.backgroundColor,
+                    )
+                    node.replaceChildren(svg)
                 } catch (error) {
                     const detail =
                         error instanceof PeleError
@@ -731,17 +1038,22 @@ export function initMermaid() {
         })
     }
 
-    const resizeObserver = new ResizeObserver((entries) => {
-        const changed = entries.some(({ target }) => {
-            if (!(target instanceof HTMLElement)) return false
-            const width = target.clientWidth
-            const previous = observedWidths.get(target)
-            observedWidths.set(target, width)
+    // A rendered block shrink-wraps its diagram, so its own width follows
+    // the render; watch the room its parent gives it instead, or every
+    // render would look like a resize and trigger another.
+    const resizeObserver = new ResizeObserver(() => {
+        const changed = Array.from(mermaidBlocks).some((block) => {
+            if (!(block instanceof HTMLElement)) return false
+            const width = availableWidth(block)
+            const previous = observedWidths.get(block)
+            observedWidths.set(block, width)
             return previous !== undefined && Math.abs(width - previous) > 1
         })
         if (changed) scheduleRender()
     })
-    mermaidBlocks.forEach((block) => resizeObserver.observe(block))
+    new Set(
+        Array.from(mermaidBlocks, (block) => block.parentElement ?? block),
+    ).forEach((el) => resizeObserver.observe(el))
 
     void render()
 

@@ -48,57 +48,78 @@
 #vim-statusline > span {
     padding: 0 1ch;
 }
-/* Menu button — site analogue of the slides' `.ss-menu` hamburger. Opens the
-   command dialog (#command-dialog in Filter.astro), the same palette bound to
-   Ctrl/Cmd+P and `:`. Sits flush left; the site bar has no horizontal padding. */
-/* Menu button wears the same neutral cap fill the "samf.sh" wordmark used to
-   carry; the wordmark itself now sits on the bare bar so the icon and the
-   wordmark trade places. */
-#vim-statusline > .vsl-menu {
+/* ── Left chips ──────────────────────────────────────────────────────────
+   Three caps with a 1px seam of bar between them, each a step quieter than
+   the last, mirrored by the loc/pos/clock caps on the right:
+     [>_]  command palette (same glyph as the sidebar's `:` key) — strongest
+           neutral fill; accent fill on hover like a focused control
+     [gh]  repo — neutral fill; hover deepens the grey, ink to foreground0
+     [samf.sh] the site — same neutral fill, full-strength ink; hover fills
+               with the accent
+   At rest both links are neutral; the hover fill tells them apart. */
+#vim-statusline {
+    --vsl-cap: oklch(
+        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.16
+    );
+    --vsl-cap-soft: oklch(
+        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.08
+    );
+    --vsl-cap-hover: oklch(
+        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.24
+    );
+    --vsl-accent-ink: var(--background0);
+}
+#vim-statusline > :is(.vsl-menu, .vsl-site) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 1lh;
-    width: 2ch;
-    padding: 0;
+    gap: 0.5ch;
+    /* WebTUI gives size-less buttons margin-inline: 1ch; keep the first
+       chip flush with the bar's left edge. */
+    margin-inline: 0 1px;
+    padding-block: 0 !important;
     border: 0;
     border-radius: 0;
-    background-color: oklch(
-        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.1
-    );
-    color: oklch(from var(--foreground1) l c h);
     font: inherit;
-    line-height: 1;
+    /* Use the bar line box so caps match the pos/loc segments. */
+    line-height: inherit;
+    /* WebTUI sizes buttons 3 lines tall; one bar line here. */
+    height: 1lh;
     cursor: pointer;
+    text-decoration: none !important;
     transition:
         color 100ms linear,
         background-color 100ms linear;
 }
-#vim-statusline > .vsl-menu:hover,
-#vim-statusline > .vsl-menu:focus-visible {
-    color: oklch(from var(--foreground0) l c h);
-    background-color: oklch(
-        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.2
-    );
-    outline: none;
+#vim-statusline > .vsl-menu {
+    padding-inline: 1ch;
+    background-color: var(--vsl-cap);
+    color: var(--foreground1);
 }
-
-/* Left bookend: two adjacent links — the repo glyph and the bare domain —
-   sitting flat on the bar (the filled cap moved to the hamburger button).
-   Same foreground1 ink + letterspacing as the old chip so it still reads as
-   the left anchor of the bar. */
+#vim-statusline > .vsl-menu:hover {
+    background-color: var(--accent);
+    color: var(--vsl-accent-ink);
+}
 .vsl-site {
-    background-color: transparent;
-    color: oklch(from var(--foreground1) l c h);
+    color: var(--foreground1);
     font-weight: 500;
     letter-spacing: 0.05ch;
     padding-inline: 1ch !important;
 }
 .vsl-site-repo {
-    padding-inline-end: 0.5ch !important;
+    background-color: var(--vsl-cap-soft);
+}
+a.vsl-site-repo:hover {
+    background-color: var(--vsl-cap-hover);
+    color: var(--foreground0) !important;
 }
 .vsl-site-domain {
-    padding-inline-start: 0.5ch !important;
+    background-color: var(--vsl-cap-soft);
+    color: var(--foreground0);
+}
+a.vsl-site-domain:hover {
+    background-color: var(--accent);
+    color: var(--vsl-accent-ink) !important;
 }
 
 /* The path — now a container for per-segment breadcrumb crumbs (.vsl-crumb)
@@ -134,12 +155,6 @@ a.vsl-crumb {
         background-color 100ms linear,
         color 100ms linear;
 }
-/* Site links: flat — brighten the ink on hover, no fill. */
-a.vsl-site:hover,
-a.vsl-site:focus-visible {
-    color: oklch(from var(--foreground0) l c h) !important;
-    text-decoration: none !important;
-}
 /* Crumb link hover: fill with the link colour, invert text. */
 a.vsl-crumb:hover,
 a.vsl-crumb:focus-visible {
@@ -162,6 +177,7 @@ a.vsl-crumb:focus-visible {
    Tabular numerals keep the live clock + scroll-% from jittering. */
 .vsl-clock {
     /* Faintest chip: lowest tint, dimmest (foreground3) text. */
+    margin-inline-end: 1px;
     color: oklch(from var(--foreground3) l c h);
     background-color: oklch(
         from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.04
@@ -178,9 +194,8 @@ a.vsl-crumb:focus-visible {
 
 /* pos (scroll %) — middle step: a touch more tint, foreground2 text. */
 .vsl-pos {
-    background-color: oklch(
-        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.07
-    );
+    margin-inline-end: 1px;
+    background-color: var(--vsl-cap-soft);
     color: oklch(from var(--foreground2) l c h);
     font-variant-numeric: tabular-nums;
 }
@@ -189,9 +204,8 @@ a.vsl-crumb:focus-visible {
    bar, since the left .vsl-site caps went flat; the hamburger .vsl-menu uses
    the same fill. */
 .vsl-loc {
-    background-color: oklch(
-        from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.1
-    );
+    /* Mirrors the [>_] cap on the far left. */
+    background-color: var(--vsl-cap);
     color: oklch(from var(--foreground1) l c h);
     font-weight: 500;
     font-variant-numeric: tabular-nums;

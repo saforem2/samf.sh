@@ -444,7 +444,8 @@ const fontFaceCss = [
         <style is:inline>
             .mermaid svg {
                 display: block;
-                width: 100%;
+                /* Intrinsic size (1:1 text); shrink only to fit. */
+                width: auto;
                 max-width: 100%;
                 height: auto !important;
                 min-height: 0;
@@ -455,11 +456,12 @@ const fontFaceCss = [
                 /* Breathing room above and below the figure so it doesn't
                    crowd the surrounding text. */
                 margin-block: 1lh;
-                /* Match the code blocks / tables: never wider than the
-                   structured measure, and on narrow columns never wider
-                   than the column itself. */
-                width: 100%;
-                max-width: min(var(--structured-measure), 100%);
+                /* Shrink-wrap the diagram (drawn 1:1), like a pane sized
+                   to its content. A diagram wider than the prose measure
+                   may use the whole column so its text stays at body
+                   size; only one wider than the column shrinks to fit. */
+                width: fit-content;
+                max-width: 100%;
             }
             /* On slides the slide-inner already provides the visual
                container, and the diagram is the dominant content of
@@ -471,6 +473,7 @@ const fontFaceCss = [
                 margin-block: 0;
                 /* Slides size diagrams to the slide; the prose measure
                    cap must not shrink them. */
+                width: 100%;
                 max-width: none;
             }
             .mermaid.mermaid-interactive:focus-visible {
@@ -494,7 +497,7 @@ const fontFaceCss = [
                 align-items: center;
                 padding: 0;
                 margin: 0 0 0.25lh 0;
-                font-size: 0.85rem;
+                font-size: var(--font-size);
                 line-height: 1.25;
                 background-color: var(--background0);
                 border: 0.125ch solid var(--background2);
@@ -544,7 +547,7 @@ const fontFaceCss = [
                 width: 3.5ch;
                 height: 1.75lh;
                 font-family: inherit;
-                font-size: 1rem;
+                font-size: var(--font-size);
                 line-height: 1.25;
                 cursor: pointer;
                 display: inline-flex;
@@ -608,7 +611,7 @@ const fontFaceCss = [
                 width: 3ch;
                 height: 1.25lh;
                 font-family: inherit;
-                font-size: 1rem;
+                font-size: var(--font-size);
                 line-height: 1;
                 cursor: pointer;
                 display: inline-flex;

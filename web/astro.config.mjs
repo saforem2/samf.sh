@@ -48,6 +48,8 @@ import {
     customLightTheme,
     catppuccinMocha,
     catppuccinLatte,
+    paletteTheme,
+    returnGenericTransformer,
 } from './src/shiki-themes.mjs'
 
 const indexableElements = [
@@ -483,11 +485,15 @@ export default defineConfig({
             wrap: false,
             // theme: 'one-dark-pro',
             defaultColor: 'custom-light',
+            transformers: [returnGenericTransformer],
             themes: {
                 'custom-light': customLightTheme,
                 'custom-dark': customDarkTheme,
                 catppuccin: catppuccinMocha,
                 'catppuccin-latte': catppuccinLatte,
+                // One variable-driven theme for the editor themes (GitHub,
+                // Ayu, Dracula, One, Material): see paletteTheme.
+                palette: paletteTheme,
             },
         },
     },
@@ -534,6 +540,11 @@ export default defineConfig({
             // Native file events were missed in this checkout; polling keeps
             // HMR reliable while checking the tree every half second.
             watch: { usePolling: true, interval: 500 },
+            // The giscus iframe (https://giscus.app) loads /themes/giscus-*.css
+            // cross-origin; production gets Access-Control-Allow-Origin from
+            // Cloudflare, so allow just that origin here too or previews fall
+            // back to stock giscus.
+            cors: { origin: ['https://giscus.app'] },
             // The dev server is intentionally bound to the LAN/tailnet. Keep
             // Vite's DNS-rebinding protection, but permit this machine's two
             // names instead of allowing every Host header.

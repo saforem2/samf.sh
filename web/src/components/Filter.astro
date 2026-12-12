@@ -1,5 +1,6 @@
 ---
 import { docPages } from '@/utils/content'
+import { THEME_GROUPS, THEME_LIST } from '@/utils/theme-registry'
 import type { MarkdownHeading } from 'astro'
 
 // MarkdownHeading.text preserves inline markup from the source — a
@@ -47,16 +48,6 @@ const docHeadings = docPages
         },
         [] as Array<[string, string | MarkdownHeading]>,
     )
-
-const themeOptions = {
-    auto: 'Auto (system)',
-    'custom-light': 'Light',
-    'custom-dark': 'Dark',
-    catppuccin: 'Catppuccin Mocha',
-    'catppuccin-latte': 'Catppuccin Latte',
-    doe: 'DOE',
-    alcf: 'ALCF',
-}
 
 // Body font: mono families, the quasi-proportional QP / Aile / Etoile
 // cuts, the generic system stacks, and OpenMono. Laid out as a single
@@ -175,21 +166,23 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         <div id="command-sections">
             <section class="command-section command-section-theme">
                 <span is-="badge" class="command-section-title cmd-title-green"
-                    >&#xf1fc; <u>T</u>heme</span
+                    >&#xf1fc; Theme</span
                 >
-                <row class="command-theme-buttons" gap-="0">
-                    {
-                        Object.entries(themeOptions).map(([key, value]) => (
-                            <button
-                                data-theme-dropdown="true"
-                                data-theme-option={key}
-                                aria-selected="false"
-                                class="command-theme-chip">
-                                {value}
-                            </button>
-                        ))
-                    }
-                </row>
+                <label class="command-font-select-row">
+                    <span class="keybind-group-title font-row-label">Theme</span
+                    >
+                    <select class="command-font-select" data-theme-select>
+                        {
+                            THEME_GROUPS.map((group) => (
+                                <optgroup label={group.label}>
+                                    {group.options.map(([key, value]) => (
+                                        <option value={key}>{value}</option>
+                                    ))}
+                                </optgroup>
+                            ))
+                        }
+                    </select>
+                </label>
             </section>
             <section class="command-section command-section-font">
                 <span is-="badge" class="command-section-title cmd-title-blue"
@@ -226,7 +219,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             </section>
             <section class="command-section command-section-reader">
                 <span is-="badge" class="command-section-title cmd-title-green"
-                    >&#xf02d; <u>R</u>eader</span
+                    >&#xf02d; Reader</span
                 >
                 <row class="command-theme-buttons" gap-="0">
                     <button
@@ -236,9 +229,11 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
                     </button>
                 </row>
             </section>
-            <section class="command-section command-section-keys">
+            <section
+                class="command-section command-section-keys"
+                id="command-keybinds">
                 <span is-="badge" class="command-section-title cmd-title-orange"
-                    >&#xf11c; <u>K</u>eybinds</span
+                    >&#xf11c; Keybinds</span
                 >
                 <div class="keybind-columns">
                     <div class="keybind-group">
@@ -395,7 +390,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
     </div>
 </dialog>
 
-<dialog id="theme-dialog" size-="small" position-="center" container-="fill">
+<dialog id="theme-dialog" size-="full" position-="center" container-="fill">
     <div box-="square" shear-="top" id="theme-content">
         <row align-="between">
             <span is-="badge" variant-="background0">&#xf1fc; Theme</span>
@@ -407,20 +402,71 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             <span is-="badge" variant-="background1"
                 >Current: <span id="theme-current-value">Light</span></span
             >
-            <span is-="badge" variant-="background1">j/k or ↑/↓ + Enter</span>
+            <span is-="badge" variant-="background1"
+                >hjkl / arrows to try · Enter to keep</span
+            >
         </row>
         <div id="theme-options">
+            <button
+                class="theme-option theme-auto"
+                data-theme-option="auto"
+                aria-selected="false">
+                &#xf0208; Auto (system): follow the OS light / dark setting
+            </button>
             {
-                Object.entries(themeOptions).map(([key, value]) => (
-                    <button
-                        class="theme-option"
-                        data-theme-option={key}
-                        aria-selected="false"
-                        variant-="background1">
-                        {value}
-                    </button>
+                [false, true].map((dark) => (
+                    <section class="theme-mode">
+                        <span class="theme-group-label">
+                            {dark ? 'Dark' : 'Light'}
+                        </span>
+                        <div class="theme-grid">
+                            {THEME_LIST.filter((t) => t.dark === dark).map(
+                                (t) => (
+                                    <button
+                                        class="theme-option theme-card"
+                                        data-theme-option={t.id}
+                                        aria-selected="false">
+                                        <span class="theme-card-swatch">
+                                            <span class="theme-card-row">
+                                                <span class="theme-card-aa">
+                                                    Aa
+                                                </span>
+                                                <span class="theme-card-chip">
+                                                    ~/
+                                                </span>
+                                            </span>
+                                            <span class="theme-card-dots">
+                                                {[
+                                                    'red',
+                                                    'orange',
+                                                    'yellow',
+                                                    'green',
+                                                    'teal',
+                                                    'blue',
+                                                    'purple',
+                                                    'pink',
+                                                ].map((c) => (
+                                                    <i
+                                                        style={`color: var(--${c})`}>
+                                                        ●
+                                                    </i>
+                                                ))}
+                                            </span>
+                                        </span>
+                                        <span class="theme-card-name">
+                                            {t.label}
+                                        </span>
+                                    </button>
+                                ),
+                            )}
+                        </div>
+                    </section>
                 ))
             }
+            <p class="theme-hint">
+                Hover or move onto a theme to try it; click or Enter keeps it.
+                Esc puts the old one back.
+            </p>
         </div>
     </div>
 </dialog>
@@ -480,8 +526,8 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
     }
 
     #theme-dialog {
-        width: min(86vw, 80ch);
-        height: min(82vh, 46lh);
+        width: min(94vw, 104ch);
+        height: min(88vh, 36lh);
     }
 
     #command-content,
@@ -527,10 +573,6 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             from var(--color) calc(l * var(--oklch-scale, 0.85)) c h / 0.1
         );
         font-weight: bold;
-        u {
-            text-decoration: none;
-            color: var(--accent);
-        }
     }
     .cmd-title-green {
         --color: var(--green);
@@ -706,7 +748,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 0.5lh;
+        gap: 1lh;
         padding: 1ch;
     }
 
@@ -714,26 +756,114 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         padding-inline: 1ch;
     }
 
+    /* Light / Dark headings above the card grids (not focusable: the keys
+       move between .theme-option buttons only). */
+    .theme-group-label {
+        display: block;
+        color: var(--foreground2);
+        margin-bottom: 0.5lh;
+    }
+
     .theme-option {
+        all: unset;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .theme-auto {
+        padding: 0 1ch;
+        border: 1px solid var(--background3);
+        color: var(--foreground1);
+
+        &[aria-selected='true'] {
+            border-color: var(--accent);
+            color: var(--foreground0);
+        }
+    }
+
+    .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(22ch, 1fr));
+        gap: 0.5lh 1ch;
+    }
+
+    /* A card's swatch is drawn in its own theme: the script copies that
+       theme's custom properties onto the swatch when the dialog opens. */
+    .theme-card {
         display: flex;
-        justify-content: flex-start;
-        background-image: none;
-        /* background-color: oklch( */
-        /*     from var(--background1) calc(l * var(--oklch-scale, 0.85)) c h / 1 */
-        /* ); */
+        flex-direction: column;
+        gap: 0.25lh;
     }
 
-    .theme-option:focus-visible {
-        outline: 1px solid var(--foreground0);
-        outline-offset: -1px;
-        background-color: var(--background2);
-    }
-
-    .theme-option[aria-selected='true'] {
-        background-color: var(--background3);
+    .theme-card-swatch {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5lh 1ch;
+        background: var(--background0);
         color: var(--foreground0);
+        border: 1px solid var(--background3);
+        outline: 2px solid transparent;
+        outline-offset: 1px;
+    }
+
+    .theme-card-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .theme-card-aa {
         font-weight: var(--font-weight-bold);
-        background-image: none;
+        font-size: 1.2em;
+    }
+
+    .theme-card-chip {
+        padding: 0 0.5ch;
+        background: var(--accent);
+        color: var(--background0);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .theme-card-dots {
+        letter-spacing: -0.1ch;
+        white-space: nowrap;
+        overflow: hidden;
+
+        i {
+            font-style: normal;
+        }
+    }
+
+    .theme-card-name {
+        color: var(--foreground2);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .theme-card:is(:hover, :focus-visible) .theme-card-swatch {
+        outline-color: var(--foreground3);
+    }
+
+    .theme-card[aria-selected='true'] {
+        .theme-card-swatch {
+            outline-color: var(--accent);
+        }
+        .theme-card-name {
+            color: var(--foreground0);
+            font-weight: var(--font-weight-bold);
+
+            &::after {
+                content: ' ✓';
+                color: var(--accent);
+            }
+        }
+    }
+
+    .theme-hint {
+        margin: 0;
+        color: var(--foreground2);
+        font-size: 0.9em;
     }
 
     &::highlight(search) {
@@ -744,6 +874,14 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
 <script>
     import { isUserTyping, paginateElements } from '@/utils/vim'
+    import { THEME_OPTIONS } from '@/utils/theme-registry'
+    import {
+        applyTheme,
+        markThemeControls,
+        THEME_STORAGE_KEY,
+        resolveTheme,
+        storedTheme,
+    } from '@/utils/theme-picker'
 
     const commandDialog = document.getElementById(
         'command-dialog',
@@ -761,15 +899,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         'theme-current-value',
     ) as HTMLElement | null
     const focusableLinks = document.querySelectorAll('.search-result')
-    const themeLabels: Record<string, string> = {
-        auto: 'Auto (system)',
-        'custom-light': 'Light',
-        'custom-dark': 'Dark',
-        catppuccin: 'Catppuccin Mocha',
-        'catppuccin-latte': 'Catppuccin Latte',
-        doe: 'DOE',
-        alcf: 'ALCF',
-    }
+    const themeLabels: Record<string, string> = THEME_OPTIONS
 
     let activeLink: HTMLAnchorElement | null =
         (focusableLinks[0] as HTMLAnchorElement | null) ?? null
@@ -788,6 +918,20 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
     const isPrimaryModifier = (event: KeyboardEvent) =>
         (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
 
+    // `?` = the same command dialog as `:`, scrolled to the keybinds
+    // section so it reads as help.
+    // Doc pages only (#doc-footer is Doc.astro's statusline); on Home
+    // `?` stays exactly the plain command dialog.
+    const keybindsSection = document.getElementById('doc-footer')
+        ? document.getElementById('command-keybinds')
+        : null
+    const openHelp = () => {
+        if (!commandDialog.open) commandDialog.showModal()
+        // Scroll only; focus stays where the dialog puts it so j/k/Tab
+        // behave exactly as after `:`.
+        keybindsSection?.scrollIntoView({ block: 'nearest' })
+    }
+
     const updateThemeCurrentValue = () => {
         if (!themeCurrentValue) return
 
@@ -803,6 +947,71 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             'custom-light'
         const label = themeLabels[activeTheme] ?? activeTheme
         themeCurrentValue.textContent = label
+    }
+
+    // Paint each card's swatch in its own theme. Theme rules are scoped to
+    // html[data-webtui-theme=…], so copy that theme's custom properties
+    // (from the loaded stylesheets) onto the swatch; var() inside them then
+    // resolves against the swatch.
+    const themeProps = (id: string) => {
+        const props = new Map<string, string>()
+        const matches = (sel: string) =>
+            sel.split(',').some((part) => {
+                const m = part
+                    .trim()
+                    .match(
+                        /^(?:html|:root)?\[data-webtui-theme(\|?)=['"]?([\w-]+)['"]?\]$/,
+                    )
+                if (!m) return false
+                return m[1] === '|'
+                    ? id === m[2] || id.startsWith(`${m[2]}-`)
+                    : id === m[2]
+            })
+        const walk = (rules: CSSRuleList) => {
+            for (const rule of Array.from(rules)) {
+                if (rule instanceof CSSStyleRule) {
+                    if (!matches(rule.selectorText)) continue
+                    for (const name of Array.from(rule.style))
+                        if (name.startsWith('--'))
+                            props.set(
+                                name,
+                                rule.style.getPropertyValue(name).trim(),
+                            )
+                } else if ('cssRules' in rule) {
+                    // @layer / @media / @supports wrappers
+                    if (
+                        rule instanceof CSSMediaRule &&
+                        !window.matchMedia(rule.conditionText).matches
+                    )
+                        continue
+                    walk((rule as CSSGroupingRule).cssRules)
+                }
+            }
+        }
+        for (const sheet of Array.from(document.styleSheets)) {
+            try {
+                walk(sheet.cssRules)
+            } catch {
+                // cross-origin sheet
+            }
+        }
+        return props
+    }
+
+    let cardsPainted = false
+    const paintThemeCards = () => {
+        if (cardsPainted) return
+        cardsPainted = true
+        for (const card of document.querySelectorAll<HTMLElement>(
+            '.theme-card[data-theme-option]',
+        )) {
+            const swatch = card.querySelector<HTMLElement>('.theme-card-swatch')
+            if (!swatch) continue
+            for (const [name, value] of themeProps(
+                card.dataset.themeOption as string,
+            ))
+                swatch.style.setProperty(name, value)
+        }
     }
 
     const getThemeButtons = () =>
@@ -858,7 +1067,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
         if (e.key === '?') {
             e.preventDefault()
-            commandDialog.showModal()
+            openHelp()
         }
     })
 
@@ -878,20 +1087,47 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         )
         const index = currentIndex === -1 ? 0 : currentIndex
 
-        if (e.key === 'j' || e.key === 'ArrowDown') {
-            e.preventDefault()
-            e.stopPropagation()
-            const nextIndex = (index + 1) % themeButtons.length
-            focusThemeButton(themeButtons[nextIndex])
-            return
+        // Grid movement: h/l (←/→) step through the cards in order, j/k
+        // (↓/↑) jump to the nearest card in the row below / above.
+        const step = (delta: number) =>
+            focusThemeButton(
+                themeButtons[
+                    (index + delta + themeButtons.length) % themeButtons.length
+                ],
+            )
+        const vertical = (down: boolean) => {
+            const cur = themeButtons[index].getBoundingClientRect()
+            const rows = themeButtons
+                .map((b) => ({ b, r: b.getBoundingClientRect() }))
+                .filter(({ r }) =>
+                    down ? r.top > cur.top + 4 : r.top < cur.top - 4,
+                )
+            if (!rows.length) return step(down ? 1 : -1)
+            const rowTop = down
+                ? Math.min(...rows.map(({ r }) => r.top))
+                : Math.max(...rows.map(({ r }) => r.top))
+            const row = rows.filter(({ r }) => Math.abs(r.top - rowTop) < 4)
+            row.sort(
+                (a, b) =>
+                    Math.abs(a.r.left - cur.left) -
+                    Math.abs(b.r.left - cur.left),
+            )
+            focusThemeButton(row[0].b)
         }
-
-        if (e.key === 'k' || e.key === 'ArrowUp') {
+        const moves: Record<string, () => void> = {
+            l: () => step(1),
+            ArrowRight: () => step(1),
+            h: () => step(-1),
+            ArrowLeft: () => step(-1),
+            j: () => vertical(true),
+            ArrowDown: () => vertical(true),
+            k: () => vertical(false),
+            ArrowUp: () => vertical(false),
+        }
+        if (moves[e.key]) {
             e.preventDefault()
             e.stopPropagation()
-            const prevIndex =
-                (index - 1 + themeButtons.length) % themeButtons.length
-            focusThemeButton(themeButtons[prevIndex])
+            moves[e.key]()
             return
         }
 
@@ -902,8 +1138,40 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         }
     })
 
+    // Try a theme by hovering or moving onto it; clicking (or Enter) keeps
+    // it via applyTheme. Closing the dialog puts back whatever is stored, so
+    // Esc after browsing restores the old theme.
+    const previewTheme = (id: string | undefined) => {
+        if (!id || !themeDialog.open) return
+        document.documentElement.setAttribute(
+            'data-webtui-theme',
+            resolveTheme(id),
+        )
+    }
+    const restoreTheme = () =>
+        document.documentElement.setAttribute(
+            'data-webtui-theme',
+            resolveTheme(storedTheme() ?? 'auto'),
+        )
+    for (const button of getThemeButtons()) {
+        if (!button.closest('#theme-dialog')) continue
+        const id = button.dataset.themeOption
+        button.addEventListener('pointerenter', () => previewTheme(id))
+        button.addEventListener('focus', () => previewTheme(id))
+    }
+    document
+        .querySelector('#theme-options')
+        ?.addEventListener('pointerleave', () => {
+            const focused = (document.activeElement as HTMLElement | null)
+                ?.dataset?.themeOption
+            if (focused) previewTheme(focused)
+            else restoreTheme()
+        })
+    themeDialog.addEventListener('close', restoreTheme)
+
     new MutationObserver(() => {
         if (themeDialog.open) {
+            paintThemeCards()
             updateThemeCurrentValue()
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
@@ -1072,6 +1340,18 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             themeDialog.close()
         })
     })
+
+    // ── Theme dropdown (command window) ───────────────────────────────
+    document
+        .querySelectorAll<HTMLSelectElement>('[data-theme-select]')
+        .forEach((sel) => {
+            sel.addEventListener('change', () => applyTheme(sel.value))
+        })
+    markThemeControls(
+        localStorage.getItem(THEME_STORAGE_KEY) ??
+            document.documentElement.getAttribute('data-webtui-theme') ??
+            'custom-light',
+    )
 
     // ── Font pickers (two independent axes) ───────────────────────────
     // Body font → data-mono-font + localStorage 'mono-font' (default miosevka-qp).

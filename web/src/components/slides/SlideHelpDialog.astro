@@ -8,19 +8,9 @@
  *    heading; clicking a TOC entry jumps to that slide
  *  - Keybinds reference
  */
-const themeOptions = {
-    // `auto` was missing here while Filter.astro (which this claims to
-    // mirror) has had it all along -- and the runtime below already
-    // handles it, including the prefers-color-scheme listener that
-    // re-applies on system change. Only the chip was absent.
-    auto: 'Auto (system)',
-    'custom-light': 'Light',
-    'custom-dark': 'Dark',
-    catppuccin: 'Catppuccin Mocha',
-    'catppuccin-latte': 'Catppuccin Latte',
-    doe: 'DOE',
-    alcf: 'ALCF',
-}
+import { THEME_OPTIONS } from '@/utils/theme-registry'
+// Mirrors the command window: same themes, same order.
+const themeOptions = THEME_OPTIONS
 // Body font chips for decks: IBM Plex first (the deck default), then
 // mIosevka, the proportional Iosevka cuts, then the generic system stacks.
 const fontRows: { options: [string, string][] }[] = [
@@ -127,7 +117,7 @@ const deckThemeOptions: Record<string, string> = {
 
         <section class="slide-help-section">
             <span is-="badge" class="shs-title shs-title-green"
-                >&#xf1fc; <u>T</u>heme</span
+                >&#xf1fc; Theme</span
             >
             <row class="shn-theme-buttons" gap-="0">
                 {
@@ -214,7 +204,7 @@ const deckThemeOptions: Record<string, string> = {
 
         <section class="slide-help-section">
             <span is-="badge" class="shs-title shs-title-orange"
-                >&#xf11c; <u>K</u>eybinds</span
+                >&#xf11c; Keybinds</span
             >
             <div class="slide-help-keybinds">
                 <code>j / →</code><span>Next slide / fragment</span>
@@ -344,10 +334,6 @@ const deckThemeOptions: Record<string, string> = {
         );
         font-weight: bold;
         align-self: flex-start;
-        u {
-            text-decoration: none;
-            color: var(--accent);
-        }
     }
     .shs-title-green {
         --color: var(--green);
@@ -492,6 +478,7 @@ const deckThemeOptions: Record<string, string> = {
 </style>
 
 <script>
+    import { applyTheme } from '@/utils/theme-picker'
     const dlg = document.getElementById(
         'slide-help-dialog',
     ) as HTMLDialogElement | null
@@ -549,26 +536,8 @@ const deckThemeOptions: Record<string, string> = {
         const colorSchemeQuery = window.matchMedia(
             '(prefers-color-scheme: dark)',
         )
-        const resolveTheme = (theme: string) =>
-            theme === 'auto'
-                ? colorSchemeQuery.matches
-                    ? 'custom-dark'
-                    : 'custom-light'
-                : theme
-        const setTheme = (theme: string) => {
-            // Apply the resolved theme to the DOM; remember literal
-            // choice (incl. 'auto') in storage so the chip shows the
-            // right selection and live-follows OS preference changes.
-            document.documentElement.setAttribute(
-                'data-webtui-theme',
-                resolveTheme(theme),
-            )
-            localStorage.setItem('webtui-theme', theme)
-            themeChips.forEach((btn) => {
-                const v = btn.getAttribute('data-theme-option')
-                btn.setAttribute('aria-selected', String(v === theme))
-            })
-        }
+        // Shared with the site's pickers (src/utils/theme-picker.ts).
+        const setTheme = applyTheme
         themeChips.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const v = btn.getAttribute('data-theme-option')

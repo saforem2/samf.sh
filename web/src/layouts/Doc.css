@@ -1,23 +1,80 @@
+#doc-footer {
+    flex: none;
+    min-inline-size: 0;
+}
+
+/* Mobile panel switcher, drawn as a tmux-style tab line under the
+   statusline: numbered lowercase tabs, the active one tinted with the
+   accent and edged on top. State is [aria-pressed] (set in Doc.astro). */
 #mobile-nav {
     display: none;
-    gap: 1ch;
-    position: fixed;
-    bottom: 0;
-    /* Symmetric 0.5ch gutter on both sides so the bar isn't flush to the
-       screen edges. left/right (not width) define the box, so it can't
-       overflow the way width:100vw + margin-inline would. */
-    left: 0.5ch;
-    right: 0.5ch;
-    z-index: 100;
-    padding: 0.5lh 1ch;
-    background-color: var(--background0, white);
-    border-top: 1px solid var(--foreground2, #ccc);
+    gap: 1px;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--background2);
 
     button {
-        /* Equal width regardless of content / variant- attribute. */
         flex: 1 1 0;
         min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1ch;
+        height: auto;
+        min-block-size: 44px;
+        margin: 0;
+        padding: 0 1ch;
+        border: 0;
+        border-radius: 0;
+        box-shadow: inset 0 2px 0 transparent;
+        background: var(--background1);
+        color: var(--foreground2);
+        font: inherit;
+        line-height: inherit;
+        text-transform: none;
+        text-decoration: none;
+        cursor: pointer;
     }
+    button::before,
+    button::after {
+        content: none;
+    }
+    .mnav-key {
+        color: var(--foreground2);
+        opacity: 0.6;
+    }
+    button[aria-pressed='true'] {
+        background: oklch(from var(--accent) l c h / 0.14);
+        color: var(--accent);
+        box-shadow: inset 0 2px 0 var(--accent);
+        font-weight: bold;
+    }
+    button[aria-pressed='true'] .mnav-key {
+        color: var(--accent);
+    }
+    button:active {
+        background: var(--background2);
+    }
+}
+
+#doc-footer .vsl-file {
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+}
+
+#doc-footer .vsl-heading:not([hidden]) {
+    display: flex;
+    gap: 1ch;
+    min-inline-size: 4ch;
+}
+
+#vsl-heading-link {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#doc-footer :is(.vsl-pos, .vsl-loc) {
+    flex: none;
 }
 
 #doc-article > header {
@@ -32,6 +89,130 @@
    intact so the badge background still extends past the title text. */
 #doc-article > header [is-~='badge'] {
     padding-inline-start: 0;
+}
+
+/* Empty/aria-hidden: the terminal cell isn't part of the title or a copy
+   target. The word joiner is generated so the cell follows the last word,
+   including when a long title wraps. */
+.doc-title-cursor {
+    user-select: none;
+    white-space: nowrap;
+
+    &::before {
+        content: '\2060\00a0';
+    }
+
+    &::after {
+        content: '';
+        display: inline-block;
+        inline-size: 1ch;
+        block-size: 0.85em;
+        background-color: currentColor;
+        vertical-align: -0.09em;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* Settle to a static cursor within five seconds. */
+        &::after {
+            animation: doc-title-blink 1s step-end 4;
+        }
+
+        &[data-settled]::after {
+            animation: none;
+        }
+    }
+}
+
+@keyframes doc-title-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Focus, hover, selection and the title cursor, for the custom themes in
+   the doc layout (decks and other presets keep their own):
+   - hover: a neutral grey row, links keep their colour (pointer, not choice)
+   - focus: the focused control fills with the theme accent; regions get a
+     thin accent pane border
+   - selection: an accent tint, text keeps its colour
+   - cursors (title and vim): the accent block */
+:where(
+        html[data-webtui-theme='custom-light'],
+        html[data-webtui-theme='custom-dark'],
+        html[data-webtui-theme='sam-light'],
+        html[data-webtui-theme='sam-dark']
+    )
+    #doc-layout {
+    /* Focus is the tmux active-pane look everywhere: an accent frame, no
+       fill. Text keeps its own colour, so a focused link, heading or card
+       reads exactly as it does unfocused, plus the frame. */
+    --doc-focus-ring: var(--accent);
+    --focus-marker: var(--doc-focus-ring);
+    /* Hover is the quietest state: grey, never the accent. */
+    --focus-hover-bg: var(--background1);
+
+    & .doc-title-cursor::after {
+        background-color: var(--accent);
+    }
+
+    /* The vim cursor cell (src/utils/vim.ts): accent-tinted cell, accent
+       glyph, so the cursor reads as the accent without a solid block. */
+    & ::highlight(vim) {
+        background-color: oklch(from var(--accent) l c h / 0.22);
+        color: var(--accent);
+    }
+
+    /* Selection is a tint, not reverse video: a solid ink block over a
+       paragraph read as a redaction bar. Text keeps its own colour (links
+       stay blue, code stays code) and the accent says "this is yours". */
+    & ::selection {
+        background-color: oklch(from var(--accent) l c h / 0.24);
+        color: inherit;
+    }
+
+    @media (forced-colors: none) {
+        /* Controls and tabbable regions alike: a 1px accent frame just
+           outside the box, no wash. The sidebar keycaps keep their own
+           per-key focus. */
+        &
+            :is(a:any-link, button, summary, [tabindex]):not(
+                .sidebar-action
+            ):is(:focus-visible, [data-vim-focused='true']:focus) {
+            background-color: transparent !important;
+            color: inherit !important;
+            outline: 1px solid var(--doc-focus-ring) !important;
+            outline-offset: 2px !important;
+        }
+
+        /* Controls that already draw a WebTUI box frame (the prev/next
+           cards) light up that frame instead of gaining a second one, and
+           their badge label turns accent with it. */
+        &
+            :is(a:any-link, button, summary)[box-]:not(.sidebar-action):is(
+                :focus-visible,
+                [data-vim-focused='true']:focus
+            ) {
+            --box-border-color: var(--doc-focus-ring);
+            outline: none !important;
+
+            & [is-~='badge'] {
+                --badge-text: var(--doc-focus-ring) !important;
+                color: var(--doc-focus-ring) !important;
+            }
+        }
+    }
+}
+
+@media (forced-colors: active) {
+    #doc-layout :is(:focus-visible, [data-vim-focused='true']:focus) {
+        outline: 2px solid Highlight !important;
+        outline-offset: -2px;
+    }
+
+    .doc-title-cursor::after {
+        border-inline-start: 1ch solid CanvasText;
+        box-sizing: border-box;
+    }
 }
 
 /* Keep WebTUI's `isolation: isolate` on #doc-article — the box
@@ -169,9 +350,10 @@
 }
 
 /* Put related scaling plots together when the article has room. The inner
-   grid stacks them when its container is narrower than 130ch, keeping labels
-   readable beside the site sidebar. Capped at the structured measure so the
-   pair lines up with code blocks and tables instead of bleeding across the
+   grid stacks them when its container is narrower than 110ch: at the usual
+   ~120ch article column each chart gets ~60ch, which still fits its axes
+   and legend; any narrower and category labels start dropping out. Capped
+   at the structured measure so the pair lines up with code blocks and tables instead of bleeding across the
    full article column. */
 .mermaid-chart-pair {
     container-type: inline-size;
@@ -194,7 +376,7 @@
     --pele-border: var(--foreground3);
 }
 
-@container (max-width: 130ch) {
+@container (max-width: 110ch) {
     .mermaid-chart-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -488,13 +670,8 @@
     gap: 0.5ch;
 }
 
-/* ── Statusline: flat lualine look ───────────────────────────────────────
-   The #vim-statusline / .vsl-* rules moved to src/styles/statusline.css so the
-   landing page can load JUST them (via Intro.astro) instead of all of Doc.css.
-   Doc pages get them via Doc.astro's <style is:global> block, which imports
-   statusline.css right before this file. The reader-mode / mobile
-   `#vim-statusline { display:none }` rules below (in the responsive + reader
-   blocks) stay here — they are doc-page-only. */
+/* Shared statusline styles are in styles/statusline.css. Doc-only chrome
+   (mode, heading, command row and responsive layout) stays here. */
 
 h1::before {
     content: '#';
@@ -567,22 +744,13 @@ h6::before {
 
 #sidebar-container {
     display: flex;
-    /* Default to auto (fit the tree's natural width) instead of a fixed 32ch;
-       the resizer sets an explicit px value on --sidebar-width when dragged.
-       min-width: 23ch — wide enough to contain the natural content (file tree
-       + nested TOC headings). The container is overflow:visible, so a
-       narrower floor lets the rows spill past the right edge and overlap the
-       article text, which reads as a stray dark vertical seam at the boundary.
-       Keeping the floor at/above content width prevents that collision. */
-    width: var(--sidebar-width, auto);
+    --sidebar-default-width: 26ch;
+    width: var(--sidebar-width, var(--sidebar-default-width));
     /* Cap at 90vw (not 100vw) so a wide drag / long tree row always leaves
        a viewport-edge gutter and can't push the article fully offscreen. */
     max-width: 90vw;
     min-width: 23ch;
-    flex: 0 0 var(--sidebar-width, auto);
-    /* No extra left inset: #doc-columns already sits ~2ch in from the
-       viewport edge (outer wrapper gutter), so the file tree lines up with
-       the page's natural left margin without an additional 1ch here. */
+    flex: 0 0 var(--sidebar-width, var(--sidebar-default-width));
 }
 
 #sidebar-container.collapsed {
@@ -698,18 +866,16 @@ h6::before {
 }
 
 /* Reading-position marker on the divider: a short accent tick that rides the
-   dashed line as you scroll the article, so the eye can park on the rule and
-   see how far through the document it is. The scroll handler in Doc.astro
-   sets --scroll-progress (0..1) on #sidebar-resizer from the same source as
-   the top #scroll-progress bar. It lives on the resizer, whose height is the
-   full column, so the travel is the full line. Sits centred on the 2px dashed
-   line (resizer border); display:none on the resizer (stacked mobile / reader
-   view) hides it too. */
+   dashed line as you scroll the article. The scroll handler in Doc.astro sets
+   --scroll-progress (0..1) on #sidebar-resizer. display:none on the resizer
+   (stacked mobile / reader view) hides it too. */
 #sidebar-resizer::after {
     content: '';
     position: absolute;
     top: calc(var(--scroll-progress, 0) * (100% - 1lh));
-    right: -0.25ch;
+    /* `right` is measured from the padding edge, i.e. the LEFT side of the
+       2px border, so shift by half the border too to centre on the line. */
+    right: calc(-0.25ch - 1px);
     width: 0.5ch;
     height: 1lh;
     border-radius: 0;
@@ -876,20 +1042,32 @@ h6::before {
         content: none;
     }
 
-    /* `##`/`###` prefix — wiggles on direct heading hover. Pivot from
-       the right edge so the rotation tucks INTO the 1ch gap between
-       the prefix and the heading text instead of overflowing left and
-       getting clipped against the page margin. */
+    /* `##`/`###` prefix: on hover a reverse-video block wipes across it
+       left to right, like selecting the marker in a terminal. The block is
+       a background gradient grown from 0 to full width in the heading's
+       own colour (--anchor-ink, set per level below), and the hashes flip to the page
+       background as it passes. */
     .heading-anchor {
+        --anchor-ink: var(--foreground1);
         text-decoration: none;
         display: inline-block;
-        transform-origin: right center;
+        background: linear-gradient(var(--anchor-ink), var(--anchor-ink)) left /
+            0% 100% no-repeat;
         transition:
-            transform 180ms ease-out,
-            color 100ms linear;
+            background-size 160ms steps(4, end),
+            color 0s linear 80ms;
     }
-    &:hover > .heading-anchor {
-        transform: rotate(-6deg);
+    &:hover > .heading-anchor,
+    &:hover > .fold-label > .heading-anchor,
+    & > .heading-anchor:focus-visible,
+    & > .fold-label > .heading-anchor:focus-visible {
+        background-size: 100% 100%;
+        color: var(--background0) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .heading-anchor {
+            transition: none;
+        }
     }
 }
 
@@ -903,6 +1081,139 @@ h6::before {
    .heading-collapse <details> wrapper below. */
 #main-content .heading-collapse > summary > :is(h2, h3, h4, h5, h6) {
     margin-block: 0 !important;
+    /* Room between the fold count and the band's right edge. */
+    padding-inline-end: 1ch !important;
+}
+
+.doc-heading-icon {
+    font-family: 'Symbols Nerd Font', monospace;
+    color: inherit;
+}
+
+/* Codicons vary in advance width in the proportional Symbols Nerd Font;
+   a fixed 2-cell box keeps the label after each one on the same column. */
+.toc-text > .doc-heading-icon {
+    display: inline-block;
+    inline-size: 2ch;
+    white-space: nowrap;
+}
+
+/* Post-title emoji get a fixed 2-cell box (min, so a wide glyph never
+   overlaps the following space) so titles stay on the character grid. */
+#posts-table .post-title-emoji {
+    display: inline-block;
+    min-inline-size: 2ch;
+    text-align: center;
+}
+
+/* Doc callouts keep their theme tint and hover feedback; the hard margin
+   rule, rather than rounded card chrome, is the structural edge. */
+#main-content details.callout[is-~='accordion'] {
+    border-inline-start: 0.35ch solid var(--callout-color);
+    border-radius: 0;
+    padding-inline-start: 1ch;
+}
+
+/* Square only structural edges (callout title row, section folds). Link
+   chips keep their rounded pastel look. */
+#main-content details.callout > summary,
+#main-content .heading-collapse > summary {
+    border-radius: 0;
+}
+
+/* The dot leader + count replace main's hover ` ...` hint. */
+#main-content .heading-collapse > summary::after {
+    content: none;
+}
+
+#main-content .heading-collapse > summary > .counted-fold-heading {
+    display: flex;
+    align-items: baseline;
+    flex: 1;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    column-gap: 1ch;
+}
+
+/* Collapsed folds keep main's cues (italic label, `+` on the right) and
+   add a dot leader + count between the label and the `+`. The callout's
+   `+`/`x` glyph is ::before reordered to the end; push it past the count. */
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)
+    > summary::before {
+    order: 2;
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline):not([open])
+    > summary {
+    font-style: italic;
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)
+    > summary::before {
+    font-style: normal;
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)
+    > summary::after {
+    content: '';
+    position: static !important;
+    inset: auto !important;
+    flex: 1 0 1ch;
+    block-size: 1lh;
+    align-self: center;
+    background: radial-gradient(
+            circle,
+            var(--callout-color, var(--foreground2)) 1px,
+            transparent 1px
+        )
+        left center / 1ch 100%;
+    mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.fold-fill {
+    flex: 1 0 1ch;
+    block-size: 1lh;
+    align-self: center;
+    background: radial-gradient(
+            circle,
+            var(--callout-color, var(--foreground2)) 1px,
+            transparent 1px
+        )
+        left center / 1ch 100%;
+    mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.fold-count {
+    color: var(--callout-color, var(--foreground1));
+    opacity: 33%;
+    font-weight: var(--font-weight-normal);
+    white-space: nowrap;
+}
+
+/* In a callout summary the count follows the ::after dot fill. */
+#main-content details.callout > summary > .fold-count {
+    order: 1;
+    margin-inline-start: 1ch;
+}
+
+/* The fill and count summarise what is folded away; once the fold is open
+   the content is right there, so drop them (vim shows fold text only for a
+   closed fold). */
+#main-content details[open] > summary :is(.fold-fill, .fold-count),
+#main-content details[open] > summary > .fold-count {
+    display: none;
+}
+
+#main-content
+    details.callout[is-~='accordion']:not(.callout-inline)[open]
+    > summary::after {
+    /* display, not content: a nested theme rule pins content with
+       !important. */
+    display: none;
 }
 
 /* Move the heading top/bottom margin onto the accordion wrapper so adjacent
@@ -955,21 +1266,27 @@ h6::before {
 }
 
 #main-content h1 .heading-anchor {
+    --anchor-ink: var(--h1);
     color: var(--h1);
 }
 #main-content h2 .heading-anchor {
+    --anchor-ink: var(--h2);
     color: var(--h2);
 }
 #main-content h3 .heading-anchor {
+    --anchor-ink: var(--h3);
     color: var(--h3);
 }
 #main-content h4 .heading-anchor {
+    --anchor-ink: var(--h4);
     color: var(--h4);
 }
 #main-content h5 .heading-anchor {
+    --anchor-ink: var(--h5);
     color: var(--h5);
 }
 #main-content h6 .heading-anchor {
+    --anchor-ink: var(--h6);
     color: var(--h6);
 }
 
@@ -1327,19 +1644,23 @@ h6::before {
         :is(ul, ol):has(> li > pre.astro-code) > li {
             max-width: var(--prose-measure);
         }
-        /* …and let the code block use the full column despite that cap.
-           The <li> is capped at the prose measure, so the block escapes it
-           by sizing against the LIST (which runs the full column) rather
-           than its parent: `100cqw` with the list as the query container.
-           Bounded, not unbounded — `max-width: none` + `width: max-content`
-           let long-line blocks run up to 353px past the column, where
-           #main-content silently clipped them. */
+        /* …and let the code block grow past that cap to the structured
+           measure, like every other code block. The <li> is capped at the
+           prose measure, so the block escapes it by sizing against the
+           LIST rather than its parent: `100cqw` with the list as the query
+           container keeps it inside the column when the column is
+           narrower than the measure. Bounded, not unbounded —
+           `max-width: none` + `width: max-content` let long-line blocks
+           run up to 353px past the column, where #main-content silently
+           clipped them. */
         :is(ul, ol):has(> li > pre.astro-code) {
             container-type: inline-size;
         }
         :is(ul, ol):has(> li > pre.astro-code) > li > pre.astro-code {
-            max-width: 100cqw;
-            width: min(max-content, 100cqw);
+            /* max-content clamped by max-width; `min(max-content, …)` is
+               invalid CSS and was silently dropped. */
+            width: max-content;
+            max-width: min(var(--structured-measure), 100cqw);
         }
 
         strong {
@@ -1433,9 +1754,10 @@ h6::before {
             & span[pad-] {
                 color: var(--url);
             }
-            /* Hover/focus: the whole notched chip turns accent — border,
-               badge, title — and lifts up-left with a hard TUI
-               shadow. WebTUI draws the frame as a ::before (covering the
+            /* Focus is the frame alone (accent border, nothing moves or
+               fills), like every other focused control. Hover: the whole
+               notched chip turns accent — border, badge, title — and lifts
+               up-left with a hard TUI shadow. WebTUI draws the frame as a ::before (covering the
                lower half; the badge notches the top), so the shadow rides
                ::before to lift the frame as one unit; recoloring the badge
                too keeps the top notch lifting with it. */
@@ -1443,15 +1765,15 @@ h6::before {
             &:hover {
                 color: var(--accent);
                 --box-border-color: var(--accent);
+            }
+            &:hover {
                 transform: translate(-2px, -2px);
             }
-            &:focus::before,
             &:hover::before {
                 box-shadow: 4px 4px 0 0 var(--accent);
             }
             /* Badge chip (the [b]ack / [n]ext label) picks up the accent too
                so the top notch lifts visually with the frame. */
-            &:focus [is-='badge'],
             &:hover [is-='badge'] {
                 --badge-color: var(--accent);
                 --badge-text: var(--background0);
@@ -1466,7 +1788,6 @@ h6::before {
             }
             /* Keep the title text accent-colored too on hover (it's pinned
                to --url at rest by the span[pad-] rule above). */
-            &:focus span[pad-],
             &:hover span[pad-] {
                 color: var(--accent);
             }
@@ -1601,20 +1922,11 @@ article {
 /* Removed auto-collapse at medium widths (80-120ch) — sidebars now show
    their content unless explicitly collapsed via the toggle button */
 
-/* Intermediate widths (just above the mobile stack, up to comfortable
-   desktop): tighten the sidebar floor from 25ch to 23ch so the article
-   isn't squeezed, while still fitting most post-title label chars. The
-   tree's post-title rows (.tree-label) truncate cleanly with ellipsis, so
-   a narrower floor just shows fewer label chars — no overflow into the
-   article. Above ~110ch there's room for the roomy 25ch default again.
-   Only applies when NOT collapsed and only to the width *fallback*: if the
-   user dragged the resizer, --sidebar-width is set and their choice still
-   wins (down to the 23ch min-width floor). */
+/* Preserve room for the article just above the stack breakpoint. The drag
+   value still takes precedence over either default. */
 @media (min-width: 80ch) and (max-width: 110ch) {
     #sidebar-container:not(.collapsed) {
-        min-width: 23ch;
-        width: var(--sidebar-width, 23ch);
-        flex-basis: var(--sidebar-width, 23ch);
+        --sidebar-default-width: 23ch;
     }
 }
 
@@ -1646,8 +1958,20 @@ article {
         width: 100%;
     }
 
-    #sidebar-container.collapsed #category-container {
+    #sidebar-container #category-container {
         display: block;
+        margin-block-end: 6lh;
+    }
+
+    #sidebar-container #category-list {
+        position: static;
+        overflow: visible;
+    }
+
+    #sidebar-container.collapsed #sidebar-actions {
+        position: relative;
+        flex-direction: row;
+        gap: 0;
     }
 
     #sidebar-toggle {
@@ -1662,20 +1986,23 @@ article {
         display: flex;
     }
 
-    /* The fixed #mobile-nav at bottom: 0 overlays the last ~2lh of
-       the scroll area. Body is the scroll container on mobile but
-       its padding-bottom doesn't extend scrollHeight (well-known
-       browser quirk on body as scroll root) — so use margin-bottom
-       on the *last article child* instead. Margin extends scrollable
-       height; padding on body doesn't. 5lh = ~85px, clears the
-       nav (≈40px) + the [n]ext chip's box-shear bottom border + a
-       multi-line title wrap. */
-    #doc-pagination {
-        margin-block-end: 5lh;
+    #doc-footer {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 100;
+        background: var(--background0);
+        border-block-start: 1px solid var(--background3);
     }
 
-    #vim-statusline {
+    #doc-footer
+        #vim-statusline
+        > :is(.vsl-menu, .vsl-site, .vsl-keys, .vsl-clock) {
         display: none;
+    }
+
+    /* Clear the fixed footer at the end of the mobile reading surface. */
+    #doc-pagination {
+        margin-block-end: 6lh;
     }
 
     #doc-article {
@@ -1687,7 +2014,10 @@ article {
         isolation: auto;
     }
 
-    .mobile-hidden {
+    /* #doc-article is forced to display:block !important above (an id rule,
+       which outranks this class), so hide it here by id too. */
+    .mobile-hidden,
+    #doc-article.mobile-hidden {
         display: none !important;
     }
 
@@ -1790,8 +2120,7 @@ html[data-reader] #sidebar-container,
 html[data-reader] #sidebar-resizer,
 html[data-reader] #toc-container,
 html[data-reader] #toc-resizer,
-html[data-reader] #vim-statusline,
-html[data-reader] #mobile-nav,
+html[data-reader] #doc-footer,
 html[data-reader] #doc-pagination,
 html[data-reader] #main-content aside {
     display: none !important;
