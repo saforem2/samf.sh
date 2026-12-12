@@ -195,6 +195,10 @@ function uniformSizeMeasurer(
     }
 }
 
+function availableWidth(block: HTMLElement): number {
+    return block.parentElement?.clientWidth ?? block.clientWidth
+}
+
 function applyTransform(svg: SVGElement, state: ViewportState) {
     svg.style.setProperty(
         'transform',
@@ -713,7 +717,7 @@ export function initMermaid() {
                 node.dataset.interactive = 'false'
                 node.classList.remove('mermaid-interactive')
                 node.textContent = source
-                observedWidths.set(node, node.clientWidth)
+                observedWidths.set(node, availableWidth(node))
             })
 
             try {
@@ -787,17 +791,22 @@ export function initMermaid() {
         })
     }
 
-    const resizeObserver = new ResizeObserver((entries) => {
-        const changed = entries.some(({ target }) => {
-            if (!(target instanceof HTMLElement)) return false
-            const width = target.clientWidth
-            const previous = observedWidths.get(target)
-            observedWidths.set(target, width)
+    // A rendered block shrink-wraps its diagram, so its own width follows
+    // the render; watch the room its parent gives it instead, or every
+    // render would look like a resize and trigger another.
+    const resizeObserver = new ResizeObserver(() => {
+        const changed = Array.from(mermaidBlocks).some((block) => {
+            if (!(block instanceof HTMLElement)) return false
+            const width = availableWidth(block)
+            const previous = observedWidths.get(block)
+            observedWidths.set(block, width)
             return previous !== undefined && Math.abs(width - previous) > 1
         })
         if (changed) scheduleRender()
     })
-    mermaidBlocks.forEach((block) => resizeObserver.observe(block))
+    new Set(
+        Array.from(mermaidBlocks, (block) => block.parentElement ?? block),
+    ).forEach((el) => resizeObserver.observe(el))
 
     void render()
 

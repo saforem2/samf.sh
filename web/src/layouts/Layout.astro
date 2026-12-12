@@ -456,10 +456,10 @@ const fontFaceCss = [
                 /* Breathing room above and below the figure so it doesn't
                    crowd the surrounding text. */
                 margin-block: 1lh;
-                /* Match the code blocks / tables: never wider than the
-                   structured measure, and on narrow columns never wider
-                   than the column itself. */
-                width: 100%;
+                /* Shrink-wrap the diagram (drawn 1:1), like a pane sized
+                   to its content; never wider than the structured measure
+                   or, on narrow columns, the column itself. */
+                width: fit-content;
                 max-width: min(var(--structured-measure), 100%);
             }
             /* On slides the slide-inner already provides the visual
@@ -472,6 +472,7 @@ const fontFaceCss = [
                 margin-block: 0;
                 /* Slides size diagrams to the slide; the prose measure
                    cap must not shrink them. */
+                width: 100%;
                 max-width: none;
             }
             .mermaid.mermaid-interactive:focus-visible {
