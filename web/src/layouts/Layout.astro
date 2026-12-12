@@ -461,15 +461,14 @@ const fontFaceCss = [
                    or, on narrow columns, the column itself. */
                 width: fit-content;
                 max-width: min(var(--structured-measure), 100%);
-                /* Wider diagrams scroll sideways at full size rather than
-                   shrinking their text below the body size. */
-                overflow-x: auto;
-                scrollbar-width: thin;
             }
             /* On slides the slide-inner already provides the visual
                container, and the diagram is the dominant content of
                its column — the extra border + tinted background just
                box it in unnecessarily. Strip both inside any <Slide>. */
+            [is-~='slide'] .mermaid-viewport {
+                overflow: hidden;
+            }
             [is-~='slide'] .mermaid.mermaid-interactive {
                 background-color: transparent;
                 border: none;
@@ -485,7 +484,11 @@ const fontFaceCss = [
             }
             .mermaid-viewport {
                 position: relative;
-                overflow: hidden;
+                /* A diagram wider than the measure scrolls sideways at
+                   full size rather than shrinking its text. */
+                overflow-x: auto;
+                overflow-y: hidden;
+                scrollbar-width: thin;
                 width: 100%;
                 /* Reserve the control row in flow instead of floating it
                    over the SVG — absolute positioning covered the top of
