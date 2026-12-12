@@ -166,7 +166,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         <div id="command-sections">
             <section class="command-section command-section-theme">
                 <span is-="badge" class="command-section-title cmd-title-green"
-                    >&#xf1fc; <u>T</u>heme</span
+                    >&#xf1fc; Theme</span
                 >
                 <label class="command-font-select-row">
                     <span class="keybind-group-title font-row-label">Theme</span
@@ -219,7 +219,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             </section>
             <section class="command-section command-section-reader">
                 <span is-="badge" class="command-section-title cmd-title-green"
-                    >&#xf02d; <u>R</u>eader</span
+                    >&#xf02d; Reader</span
                 >
                 <row class="command-theme-buttons" gap-="0">
                     <button
@@ -231,7 +231,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             </section>
             <section class="command-section command-section-keys">
                 <span is-="badge" class="command-section-title cmd-title-orange"
-                    >&#xf11c; <u>K</u>eybinds</span
+                    >&#xf11c; Keybinds</span
                 >
                 <div class="keybind-columns">
                     <div class="keybind-group">
@@ -525,10 +525,6 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             from var(--color) calc(l * var(--oklch-scale, 0.85)) c h / 0.1
         );
         font-weight: bold;
-        u {
-            text-decoration: none;
-            color: var(--accent);
-        }
     }
     .cmd-title-green {
         --color: var(--green);
