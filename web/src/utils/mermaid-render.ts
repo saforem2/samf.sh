@@ -199,6 +199,94 @@ function availableWidth(block: HTMLElement): number {
     return block.parentElement?.clientWidth ?? block.clientWidth
 }
 
+// Diagram sources set label colours with classDef (`color:#a6e3a1`), and
+// most were picked for dark backgrounds: Catppuccin Mocha pastels that wash
+// out on a light page. Keep each label's hue and chroma but move its
+// OKLCH lightness away from the background until it clears WCAG AA, so the
+// same source reads in every theme. Labels that already pass are untouched.
+const LABEL_MIN_CONTRAST = 5
+let colorProbe: CanvasRenderingContext2D | null | undefined
+function cssToRgb(color: string): [number, number, number] | null {
+    colorProbe ??= document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true })
+    if (!colorProbe || !color) return null
+    colorProbe.clearRect(0, 0, 1, 1)
+    colorProbe.fillStyle = '#000'
+    colorProbe.fillStyle = color
+    colorProbe.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = colorProbe.getImageData(0, 0, 1, 1).data
+    return a === 0 ? null : [r / 255, g / 255, b / 255]
+}
+const toLinear = (c: number) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+const fromLinear = (c: number) =>
+    c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+const luminance = ([r, g, b]: number[]) =>
+    0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+const contrast = (a: number[], b: number[]) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+}
+function rgbToOklab([r, g, b]: number[]): number[] {
+    const [lr, lg, lb] = [r, g, b].map(toLinear)
+    const l = Math.cbrt(
+        0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb,
+    )
+    const m = Math.cbrt(
+        0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb,
+    )
+    const s = Math.cbrt(
+        0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb,
+    )
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ]
+}
+function oklabToRgb([L, A, B]: number[]): number[] {
+    const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+    const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+    const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+    return [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ].map((c) => Math.min(1, Math.max(0, fromLinear(c))))
+}
+const toHex = (rgb: number[]) =>
+    '#' +
+    rgb
+        .map((c) =>
+            Math.round(c * 255)
+                .toString(16)
+                .padStart(2, '0'),
+        )
+        .join('')
+
+function ensureLabelContrast(svg: SVGSVGElement, background: string) {
+    const bg = cssToRgb(background)
+    if (!bg) return
+    const darken = luminance(bg) > 0.18
+    for (const text of svg.querySelectorAll<SVGElement>(
+        'text[style*="fill"]',
+    )) {
+        const fill = text.style.getPropertyValue('fill')
+        const rgb = cssToRgb(fill)
+        if (!rgb || contrast(rgb, bg) >= LABEL_MIN_CONTRAST) continue
+        const [L, A, B] = rgbToOklab(rgb)
+        let out = rgb
+        for (let step = 1; step <= 40; step++) {
+            const l = darken ? L - step * 0.02 : L + step * 0.02
+            if (l < 0 || l > 1) break
+            out = oklabToRgb([l, A, B])
+            if (contrast(out, bg) >= LABEL_MIN_CONTRAST) break
+        }
+        text.style.setProperty('fill', toHex(out))
+    }
+}
+
 function applyTransform(svg: SVGElement, state: ViewportState) {
     svg.style.setProperty(
         'transform',
@@ -756,7 +844,14 @@ export function initMermaid() {
                     // Diagram source comes from authored Markdown. Parse the
                     // renderer output as SVG XML and strip active content and
                     // non-local references before adding it to the document.
-                    node.replaceChildren(parseSafePeleSvg(result.svg))
+                    const svg = parseSafePeleSvg(result.svg)
+                    ensureLabelContrast(
+                        svg,
+                        computedStyle
+                            .getPropertyValue('--background0')
+                            .trim() || computedStyle.backgroundColor,
+                    )
+                    node.replaceChildren(svg)
                 } catch (error) {
                     const detail =
                         error instanceof PeleError
