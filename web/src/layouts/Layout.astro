@@ -444,9 +444,9 @@ const fontFaceCss = [
         <style is:inline>
             .mermaid svg {
                 display: block;
-                /* Intrinsic size (1:1 text); wide ones scroll in the frame. */
+                /* Intrinsic size (1:1 text); shrink only to fit. */
                 width: auto;
-                max-width: none;
+                max-width: 100%;
                 height: auto !important;
                 min-height: 0;
             }
@@ -457,18 +457,16 @@ const fontFaceCss = [
                    crowd the surrounding text. */
                 margin-block: 1lh;
                 /* Shrink-wrap the diagram (drawn 1:1), like a pane sized
-                   to its content; never wider than the structured measure
-                   or, on narrow columns, the column itself. */
+                   to its content. A diagram wider than the prose measure
+                   may use the whole column so its text stays at body
+                   size; only one wider than the column shrinks to fit. */
                 width: fit-content;
-                max-width: min(var(--structured-measure), 100%);
+                max-width: 100%;
             }
             /* On slides the slide-inner already provides the visual
                container, and the diagram is the dominant content of
                its column — the extra border + tinted background just
                box it in unnecessarily. Strip both inside any <Slide>. */
-            [is-~='slide'] .mermaid-viewport {
-                overflow: hidden;
-            }
             [is-~='slide'] .mermaid.mermaid-interactive {
                 background-color: transparent;
                 border: none;
@@ -484,11 +482,7 @@ const fontFaceCss = [
             }
             .mermaid-viewport {
                 position: relative;
-                /* A diagram wider than the measure scrolls sideways at
-                   full size rather than shrinking its text. */
-                overflow-x: auto;
-                overflow-y: hidden;
-                scrollbar-width: thin;
+                overflow: hidden;
                 width: 100%;
                 /* Reserve the control row in flow instead of floating it
                    over the SVG — absolute positioning covered the top of
