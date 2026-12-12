@@ -160,11 +160,32 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
             >
         </row>
         <p class="command-tagline">
-            Sam Foreman's personal site. Vim-style keybinds for navigation;
-            theme + font pickers below.
+            Sam Foreman's personal site. Vim-style keybinds for navigation; 1 /
+            2 / 3 switch tabs.
         </p>
-        <div id="command-sections">
-            <section class="command-section command-section-theme">
+        <div class="command-tabs" role="tablist" aria-label="Command sections">
+            {
+                [
+                    ['theme', '1', 'Theme'],
+                    ['font', '2', 'Font'],
+                    ['keys', '3', 'Keybinds'],
+                ].map(([id, key, label]) => (
+                    <button
+                        type="button"
+                        role="tab"
+                        class="command-tab"
+                        data-command-tab={id}
+                        aria-selected={id === 'theme' ? 'true' : 'false'}>
+                        <span class="command-tab-key">{key}</span>
+                        {label}
+                    </button>
+                ))
+            }
+        </div>
+        <div id="command-sections" data-active-tab="theme">
+            <section
+                class="command-section command-section-theme"
+                data-tab="theme">
                 <span is-="badge" class="command-section-title cmd-title-green"
                     >&#xf1fc; Theme</span
                 >
@@ -172,7 +193,9 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
                     <ThemeCards />
                 </div>
             </section>
-            <section class="command-section command-section-font">
+            <section
+                class="command-section command-section-font"
+                data-tab="font">
                 <span is-="badge" class="command-section-title cmd-title-blue"
                     >&#xf031; Font</span
                 >
@@ -205,7 +228,9 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
                     </select>
                 </label>
             </section>
-            <section class="command-section command-section-reader">
+            <section
+                class="command-section command-section-reader"
+                data-tab="font">
                 <span is-="badge" class="command-section-title cmd-title-green"
                     >&#xf02d; Reader</span
                 >
@@ -217,7 +242,9 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
                     </button>
                 </row>
             </section>
-            <section class="command-section command-section-keys">
+            <section
+                class="command-section command-section-keys"
+                data-tab="keys">
                 <span is-="badge" class="command-section-title cmd-title-orange"
                     >&#xf11c; Keybinds</span
                 >
@@ -471,6 +498,54 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         padding: 0 1ch;
         color: var(--foreground2);
         font-size: 0.9em;
+    }
+
+    /* Theme / Font / Keybinds tabs: one section group shows at a time. */
+    .command-tabs {
+        display: flex;
+        gap: 1ch;
+        padding: 0.5lh 1ch 0;
+        border-bottom: 1px solid var(--background3);
+    }
+
+    .command-tab {
+        all: unset;
+        cursor: pointer;
+        padding: 0 1ch;
+        color: var(--foreground2);
+        border: 1px solid transparent;
+        border-bottom: none;
+        margin-bottom: -1px;
+
+        &:hover {
+            color: var(--foreground0);
+        }
+
+        &:focus-visible {
+            outline: 1px solid var(--accent);
+        }
+
+        &[aria-selected='true'] {
+            color: var(--foreground0);
+            font-weight: var(--font-weight-bold);
+            background: var(--background0);
+            border-color: var(--background3);
+        }
+    }
+
+    .command-tab-key {
+        color: var(--accent);
+        margin-right: 1ch;
+    }
+
+    #command-sections[data-active-tab] .command-section {
+        display: none;
+    }
+
+    #command-sections[data-active-tab='theme'] [data-tab='theme'],
+    #command-sections[data-active-tab='font'] [data-tab='font'],
+    #command-sections[data-active-tab='keys'] [data-tab='keys'] {
+        display: flex;
     }
 
     #command-sections {
@@ -844,6 +919,38 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         focusThemeButton(target)
     }
 
+    // ── Command window tabs ───────────────────────────────────────────
+    const commandSections = document.getElementById(
+        'command-sections',
+    ) as HTMLElement
+    const commandTabs = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-command-tab]'),
+    )
+    const TAB_KEY = 'command-tab'
+    const setCommandTab = (tab: string) => {
+        if (!commandTabs.some((t) => t.dataset.commandTab === tab)) return
+        commandSections.dataset.activeTab = tab
+        for (const t of commandTabs)
+            t.setAttribute(
+                'aria-selected',
+                String(t.dataset.commandTab === tab),
+            )
+        commandSections.scrollTop = 0
+        sessionStorage.setItem(TAB_KEY, tab)
+    }
+    for (const t of commandTabs)
+        t.addEventListener('click', () =>
+            setCommandTab(t.dataset.commandTab as string),
+        )
+    setCommandTab(sessionStorage.getItem(TAB_KEY) ?? 'theme')
+    commandDialog.addEventListener('keydown', (e) => {
+        if (isUserTyping() || e.metaKey || e.ctrlKey || e.altKey) return
+        const tab = { '1': 'theme', '2': 'font', '3': 'keys' }[e.key]
+        if (!tab) return
+        e.preventDefault()
+        setCommandTab(tab)
+    })
+
     window.addEventListener('keydown', (e) => {
         if (isUserTyping()) return
 
@@ -875,6 +982,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
         if (e.key === '?') {
             e.preventDefault()
+            setCommandTab('keys')
             commandDialog.showModal()
         }
     })
