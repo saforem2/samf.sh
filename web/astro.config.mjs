@@ -48,6 +48,7 @@ import {
     customLightTheme,
     catppuccinMocha,
     catppuccinLatte,
+    returnGenericTransformer,
 } from './src/shiki-themes.mjs'
 
 const indexableElements = [
@@ -483,6 +484,7 @@ export default defineConfig({
             wrap: false,
             // theme: 'one-dark-pro',
             defaultColor: 'custom-light',
+            transformers: [returnGenericTransformer],
             themes: {
                 'custom-light': customLightTheme,
                 'custom-dark': customDarkTheme,

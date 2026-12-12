@@ -530,3 +530,53 @@ export const catppuccinMocha = uprightCommentDelimiter(
 export const catppuccinLatte = uprightCommentDelimiter(
     await loadBundled('catppuccin-latte'),
 )
+
+// The Python grammar leaves the name in a return annotation unscoped
+// (`-> List[float]` gives `List` only meta.function.python), so no theme
+// rule can reach it without also catching default values and the rest of
+// the signature. Paint it here instead, with the same colours the
+// parameter-annotation generic rules use. Only names directly followed by
+// `[` qualify, which keeps `-> MyClass` and `-> None` as they were.
+const RETURN_GENERIC_STYLE = {
+    color: '#FF1744',
+    '--shiki-custom-light-font-style': 'italic',
+    '--shiki-custom-dark': '#FF8A5C',
+    '--shiki-custom-dark-font-style': 'inherit',
+}
+
+const spanText = (node) =>
+    (node.children ?? [])
+        .map((c) => (c.type === 'text' ? c.value : spanText(c)))
+        .join('')
+
+export const returnGenericTransformer = {
+    name: 'python-return-generic',
+    line(node) {
+        if (this.options.lang !== 'python') return
+        const spans = node.children.filter((c) => c.type === 'element')
+        for (let i = 0; i < spans.length; i++) {
+            if (spanText(spans[i]).trim() !== '->') continue
+            // The name may come split up: `typing` `.` `Dict`.
+            let j = i + 1
+            while (j < spans.length && /^\s*[\w.]+$/.test(spanText(spans[j])))
+                j++
+            if (j === i + 1 || j === spans.length) continue
+            if (!spanText(spans[j]).startsWith('[')) continue
+            for (const name of spans.slice(i + 1, j)) {
+                const style = Object.fromEntries(
+                    String(name.properties.style ?? '')
+                        .split(';')
+                        .filter(Boolean)
+                        .map((d) => [
+                            d.slice(0, d.indexOf(':')),
+                            d.slice(d.indexOf(':') + 1),
+                        ]),
+                )
+                Object.assign(style, RETURN_GENERIC_STYLE)
+                name.properties.style = Object.entries(style)
+                    .map(([k, v]) => `${k}:${v}`)
+                    .join(';')
+            }
+        }
+    },
+}
