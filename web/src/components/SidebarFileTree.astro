@@ -23,6 +23,12 @@ const { tocLines = [] } = Astro.props as { tocLines?: TocLine[] }
 // Headings only — drop the depth-1 page-title entry (the active leaf itself
 // already represents the page). Keep depth >= 2.
 const tocHeadings = tocLines.filter((h) => h.depth >= 2)
+// Split a row's tree prefix into its ancestors' │ columns and its own ├─/└─
+// connector, so the connector can take the heading colour when current.
+const splitBranch = (prefix: string): [string, string] => {
+    const m = prefix.match(/[├└][─\s]*$/)
+    return m ? [prefix.slice(0, m.index), m[0]] : [prefix, '']
+}
 
 const allCategories = makeSortedCategoryEntries().filter(
     ([slug]) => !sidebarHiddenCategories.has(slug),
@@ -1167,11 +1173,17 @@ const ICON_GUESTBOOK = '\u{f15b}'
                             data-heading-slug={h.slug}
                             data-depth={h.depth}
                             title={h.text}>
-                            <span
-                                class="toc-branch"
-                                aria-hidden="true"
-                                set:text={h.treePrefix}
-                            />
+                            <span class="toc-branch" aria-hidden="true">
+                                {splitBranch(h.treePrefix).map((part, i) =>
+                                    i === 0 ? (
+                                        part
+                                    ) : (
+                                        <span class="toc-branch-own">
+                                            {part}
+                                        </span>
+                                    ),
+                                )}
+                            </span>
                             <span class="toc-text">
                                 {h.icon && (
                                     <span
@@ -1727,6 +1739,11 @@ const ICON_GUESTBOOK = '\u{f15b}'
            than the row's left edge: 2 cells per level past depth 2, then the
            cell centre. */
         position: relative;
+    }
+    /* The current row's own ├─/└─ connector takes the heading colour,
+       joining the "you are here" bar; ancestor │ columns stay grey. */
+    .sidebar-toc .toc-heading[aria-current='location'] .toc-branch-own {
+        color: var(--toc-ink);
     }
     /* Drawn above the row so it covers the grey glyph stroke under it. */
     .sidebar-toc .toc-heading[aria-current='location']::before {
