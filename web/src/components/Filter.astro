@@ -1,5 +1,6 @@
 ---
 import { docPages } from '@/utils/content'
+import { EDITOR_THEME_OPTIONS } from '@/utils/theme-registry'
 import type { MarkdownHeading } from 'astro'
 
 // MarkdownHeading.text preserves inline markup from the source — a
@@ -54,6 +55,7 @@ const themeOptions = {
     'custom-dark': 'Dark',
     catppuccin: 'Catppuccin Mocha',
     'catppuccin-latte': 'Catppuccin Latte',
+    ...EDITOR_THEME_OPTIONS,
     doe: 'DOE',
     alcf: 'ALCF',
 }
@@ -746,6 +748,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
 
 <script>
     import { isUserTyping, paginateElements } from '@/utils/vim'
+    import { EDITOR_THEME_OPTIONS } from '@/utils/theme-registry'
 
     const commandDialog = document.getElementById(
         'command-dialog',
@@ -769,6 +772,7 @@ const codeFontGroups: { label: string; options: [string, string][] }[] = [
         'custom-dark': 'Dark',
         catppuccin: 'Catppuccin Mocha',
         'catppuccin-latte': 'Catppuccin Latte',
+        ...EDITOR_THEME_OPTIONS,
         doe: 'DOE',
         alcf: 'ALCF',
     }

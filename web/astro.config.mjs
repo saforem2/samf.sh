@@ -48,6 +48,7 @@ import {
     customLightTheme,
     catppuccinMocha,
     catppuccinLatte,
+    paletteTheme,
     returnGenericTransformer,
 } from './src/shiki-themes.mjs'
 
@@ -490,6 +491,9 @@ export default defineConfig({
                 'custom-dark': customDarkTheme,
                 catppuccin: catppuccinMocha,
                 'catppuccin-latte': catppuccinLatte,
+                // One variable-driven theme for the editor themes (GitHub,
+                // Ayu, Dracula, One, Material): see paletteTheme.
+                palette: paletteTheme,
             },
         },
     },

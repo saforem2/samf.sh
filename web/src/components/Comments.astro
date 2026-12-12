@@ -8,6 +8,7 @@
 // body font (src/utils/giscus-theme.ts), so the iframe follows both the theme
 // and the font pickers.
 import { GISCUS_FONTS } from '@/utils/giscus-theme'
+import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
 ---
 
 <aside
@@ -27,14 +28,15 @@ import { GISCUS_FONTS } from '@/utils/giscus-theme'
           host (tailnet, localhost, LAN) Chrome blocks the fetch, so borrow
           production's copy at https://samf.sh. */
     }
-    <script is:inline>
+    <script is:inline define:vars={{ darkEditorThemes: DARK_EDITOR_THEME_IDS }}>
         ;(() => {
             const host = document.currentScript.parentElement
             const html = document.documentElement
             const fonts = (host.dataset.giscusFonts ?? '').split(' ')
-            const dark = /dark|mocha|alcf/i.test(
-                html.getAttribute('data-webtui-theme') ?? '',
-            )
+            const themeName = html.getAttribute('data-webtui-theme') ?? ''
+            const dark =
+                /dark|mocha|alcf/i.test(themeName) ||
+                darkEditorThemes.includes(themeName)
             const picked = html.getAttribute('data-mono-font') ?? ''
             const font = fonts.includes(picked) ? picked : 'miosevka-qp'
             const isPrivate =
@@ -79,6 +81,8 @@ import { GISCUS_FONTS } from '@/utils/giscus-theme'
 </aside>
 
 <script>
+    import { isDarkThemeName } from '@/utils/theme-registry'
+
     // The giscus iframe is a separate document: it can't see the site's CSS,
     // and data-theme stays whatever the boot script chose. Keep it in step
     // with the theme picker / OS-preference resolver ([data-webtui-theme]) and
@@ -96,9 +100,7 @@ import { GISCUS_FONTS } from '@/utils/giscus-theme'
     const origin = isPrivate ? 'https://samf.sh' : window.location.origin
 
     const themeUrl = (): string => {
-        const mode = /dark|mocha|alcf/i.test(
-            html.getAttribute('data-webtui-theme') ?? '',
-        )
+        const mode = isDarkThemeName(html.getAttribute('data-webtui-theme'))
             ? 'dark'
             : 'light'
         // The iframe refuses http:// stylesheets (mixed content); the
