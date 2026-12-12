@@ -143,11 +143,11 @@
         html[data-webtui-theme='sam-dark']
     )
     #doc-layout {
-    /* Ink on the accent fill is the page background, so a focused control
-       reads as a cut-out of the page. */
-    --doc-focus-bg: var(--accent);
-    --doc-focus-fg: var(--background0);
-    --focus-marker: var(--doc-focus-bg);
+    /* Focus is the tmux active-pane look everywhere: an accent frame, no
+       fill. Text keeps its own colour, so a focused link, heading or card
+       reads exactly as it does unfocused, plus the frame. */
+    --doc-focus-ring: var(--accent);
+    --focus-marker: var(--doc-focus-ring);
     /* Hover is the quietest state: grey, never the accent. */
     --focus-hover-bg: var(--background1);
 
@@ -155,22 +155,10 @@
         background-color: var(--accent);
     }
 
-    /* The vim cursor cell (src/utils/vim.ts) is an accent block too. On a
-       focused control the cell sits on the accent fill, so it inverts there
-       (dark accent cell, accent letter) instead of vanishing into it. */
+    /* The vim cursor cell (src/utils/vim.ts): accent-tinted cell, accent
+       glyph, so the cursor reads as the accent without a solid block. */
     & ::highlight(vim) {
-        /* Accent-tinted cell, accent glyph: the old focus look, so the
-           cursor reads as the accent without a solid block over the text. */
         background-color: oklch(from var(--accent) l c h / 0.22);
-        color: var(--accent);
-    }
-    /* On an accent-filled control the cursor is a near-black block of the
-       accent's own hue with the letter in the accent, so it reads as a cell
-       cut into the fill in both themes (the page-background ink used for
-       the control's text would look like a hole in light mode). */
-    & :is(a:any-link, button, summary)::highlight(vim),
-    & :is(a:any-link, button, summary) ::highlight(vim) {
-        background-color: oklch(from var(--accent) 0.2 0.03 h);
         color: var(--accent);
     }
 
@@ -183,74 +171,34 @@
     }
 
     @media (forced-colors: none) {
+        /* Controls and tabbable regions alike: a 1px accent frame just
+           outside the box, no wash. The sidebar keycaps keep their own
+           per-key focus. */
         &
-            :is(a:any-link, button, summary):not(.sidebar-action):is(
-                :focus-visible,
-                [data-vim-focused='true']:focus
-            ) {
-            /* The block fill is reserved for the actual control, not a
-               whole focused scroll region, table, figure or code block.
-               The sidebar keycaps keep their own per-key accent focus. */
-            background-color: var(--doc-focus-bg) !important;
-            color: var(--doc-focus-fg) !important;
-
-            &
-                :is(
-                    .heading-anchor,
-                    h2,
-                    h3,
-                    h4,
-                    h5,
-                    h6,
-                    .cat-key,
-                    code,
-                    span[pad-]
-                ) {
-                color: inherit !important;
-            }
-
-            &::before,
-            &::after {
-                color: inherit;
-            }
-
-            /* Inline code (a heading like `## \`ezpz\``) drops its grey
-               chip and joins the fill: the page-background ink would
-               otherwise sit on a near-white chip and vanish. */
-            & code {
-                background-color: transparent !important;
-                box-shadow: none !important;
-            }
-
-            & [is-~='badge'] {
-                --badge-color: var(--doc-focus-bg) !important;
-                --badge-text: var(--doc-focus-fg) !important;
-                color: var(--badge-text) !important;
-            }
-        }
-
-        /* Controls: the accent fill is the whole signal, no ring around it. */
-        &
-            :is(a:any-link, button, summary):not(.sidebar-action):is(
-                :focus-visible,
-                [data-vim-focused='true']:focus
-            ) {
-            outline: none !important;
-        }
-
-        /* Regions (anything else made tabbable: the intro columns, tables,
-           code, figures): the tmux active-pane look. A thin accent border a
-           few px outside the block, no wash, text keeps its colour, so
-           focusing a paragraph doesn't repaint it. */
-        &
-            [tabindex]:not(a, button, summary, .sidebar-action):is(
-                :focus-visible,
-                [data-vim-focused='true']:focus
-            ) {
+            :is(a:any-link, button, summary, [tabindex]):not(
+                .sidebar-action
+            ):is(:focus-visible, [data-vim-focused='true']:focus) {
             background-color: transparent !important;
             color: inherit !important;
-            outline: 1px solid var(--accent) !important;
-            outline-offset: 3px !important;
+            outline: 1px solid var(--doc-focus-ring) !important;
+            outline-offset: 2px !important;
+        }
+
+        /* Controls that already draw a WebTUI box frame (the prev/next
+           cards) light up that frame instead of gaining a second one, and
+           their badge label turns accent with it. */
+        &
+            :is(a:any-link, button, summary)[box-]:not(.sidebar-action):is(
+                :focus-visible,
+                [data-vim-focused='true']:focus
+            ) {
+            --box-border-color: var(--doc-focus-ring);
+            outline: none !important;
+
+            & [is-~='badge'] {
+                --badge-text: var(--doc-focus-ring) !important;
+                color: var(--doc-focus-ring) !important;
+            }
         }
     }
 }
@@ -1806,9 +1754,10 @@ h6::before {
             & span[pad-] {
                 color: var(--url);
             }
-            /* Hover/focus: the whole notched chip turns accent — border,
-               badge, title — and lifts up-left with a hard TUI
-               shadow. WebTUI draws the frame as a ::before (covering the
+            /* Focus is the frame alone (accent border, nothing moves or
+               fills), like every other focused control. Hover: the whole
+               notched chip turns accent — border, badge, title — and lifts
+               up-left with a hard TUI shadow. WebTUI draws the frame as a ::before (covering the
                lower half; the badge notches the top), so the shadow rides
                ::before to lift the frame as one unit; recoloring the badge
                too keeps the top notch lifting with it. */
@@ -1816,15 +1765,15 @@ h6::before {
             &:hover {
                 color: var(--accent);
                 --box-border-color: var(--accent);
+            }
+            &:hover {
                 transform: translate(-2px, -2px);
             }
-            &:focus::before,
             &:hover::before {
                 box-shadow: 4px 4px 0 0 var(--accent);
             }
             /* Badge chip (the [b]ack / [n]ext label) picks up the accent too
                so the top notch lifts visually with the frame. */
-            &:focus [is-='badge'],
             &:hover [is-='badge'] {
                 --badge-color: var(--accent);
                 --badge-text: var(--background0);
@@ -1839,7 +1788,6 @@ h6::before {
             }
             /* Keep the title text accent-colored too on hover (it's pinned
                to --url at rest by the span[pad-] rule above). */
-            &:focus span[pad-],
             &:hover span[pad-] {
                 color: var(--accent);
             }
