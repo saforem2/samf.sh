@@ -3,22 +3,26 @@
     [data-webtui-theme='sam-light'] {
         /* ANSI order: black, red, green, yellow, blue, magenta, cyan, white;
            then the eight bright slots. These are also the source hues for
-           the existing pastel fills. */
+           the existing pastel fills. The colour slots (1-6, 10-12, 14) come
+           from the kitty light theme (kitty-config themes/theme-light.conf).
+           The greys (0, 7, 8, 15) stay page-safe: kitty's are inverted for
+           a light terminal. 9 and 13 keep the site's orange and hot-pink
+           accent, since kitty's 9 is a pink and its 13 a purple. */
         --ansi-0: #262626;
-        --ansi-1: #e05661;
-        --ansi-2: #05a551;
-        --ansi-3: #fd971f;
+        --ansi-1: #ff1744;
+        --ansi-2: #00b300;
+        --ansi-3: #ff794e;
         --ansi-4: #0068fe;
         --ansi-5: #651fff;
-        --ansi-6: #00838f;
+        --ansi-6: #00b2ff;
         --ansi-7: #b5b5b5;
         --ansi-8: #767676;
         --ansi-9: #ff5722;
-        --ansi-10: #72c67e;
-        --ansi-11: #ffc35f;
+        --ansi-10: #00acb0;
+        --ansi-11: #ffd43b;
         --ansi-12: #2196f3;
         --ansi-13: #ff1a8f;
-        --ansi-14: #00b8d4;
+        --ansi-14: #25cac8;
         --ansi-15: #ffffff;
 
         --oklch-scale: 0.85;
@@ -103,7 +107,9 @@
         --blue: var(--ansi-4);
         --purple: var(--ansi-5);
         --teal: var(--ansi-6);
-        --pink: var(--ansi-13);
+        /* Ghostty cyberdream-light's pink (its slot 1). Not a slot here:
+           slot 13 stays the hot-pink --accent. */
+        --pink: #ff3bd3;
         /* --accent: oklch(from #f92672 l c h); */
         --accent: var(--ansi-13);
         --mauve: oklch(from #c6a0f6 l c h);
