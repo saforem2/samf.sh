@@ -415,16 +415,21 @@ function clampScale(scale: number) {
 
 // Width a diagram may take before pele flips it to a vertical layout: the
 // prose measure (--structured-measure) on pages, the column on slides.
+function svgWidth(svg: string): number {
+    const m = svg.match(/<svg[^>]*?\swidth="([\d.]+)"/)
+    return m ? Number.parseFloat(m[1]) : 0
+}
+
 function diagramBudget(node: HTMLElement): number {
-    const column = node.parentElement?.clientWidth || node.clientWidth
-    if (node.closest("[is-~='slide']")) return column
+    const own = node.clientWidth
+    if (node.closest("[is-~='slide']")) return own
     const probe = document.createElement('div')
     probe.style.cssText =
         'position:absolute;visibility:hidden;width:var(--structured-measure)'
-    node.parentElement?.append(probe)
+    node.append(probe)
     const measure = probe.getBoundingClientRect().width
     probe.remove()
-    return measure > 0 ? Math.min(measure, column) : column
+    return measure > 0 ? Math.min(measure, own) : own
 }
 
 async function copyMermaidSource(btn: HTMLButtonElement, source: string) {
@@ -950,29 +955,43 @@ export function initMermaid() {
                 const computedStyle = getComputedStyle(node)
                 const fontSize = Number.parseFloat(computedStyle.fontSize) || 16
                 try {
-                    const result = await renderPele(source, {
-                        fontFamily: computedStyle.fontFamily,
-                        fontFamilyMono: computedStyle.fontFamily,
-                        fontSize,
-                        // xychart thins out category labels that don't fit
-                        // their band at the measured size, and its bands are
-                        // narrow in a two-up grid: there the labels fit at
-                        // --font-size but would be dropped if measured at it.
-                        measurer: /^\s*xychart/.test(source)
-                            ? undefined
-                            : uniformSizeMeasurer(
-                                  computedStyle.fontFamily,
-                                  fontSize,
-                              ),
-                        // Leave room for the border the interactive frame
-                        // adds after render, so the SVG isn't scaled by it.
-                        // On pages the budget is the prose measure, so a
-                        // left-to-right flowchart wider than the text turns
-                        // top-to-bottom (autoDirection) instead of shrinking.
-                        maxWidth: Math.max(diagramBudget(node) - 4, 1),
-                        autoDirection: true,
-                        idPrefix: `pele-${++diagramSequence}`,
-                    })
+                    const render = (text: string) =>
+                        renderPele(text, {
+                            fontFamily: computedStyle.fontFamily,
+                            fontFamilyMono: computedStyle.fontFamily,
+                            fontSize,
+                            // xychart thins out category labels that don't fit
+                            // their band at the measured size, and its bands are
+                            // narrow in a two-up grid: there the labels fit at
+                            // --font-size but would be dropped if measured at it.
+                            measurer: /^\s*xychart/.test(source)
+                                ? undefined
+                                : uniformSizeMeasurer(
+                                      computedStyle.fontFamily,
+                                      fontSize,
+                                  ),
+                            // Leave room for the border the interactive frame
+                            // adds after render, so the SVG isn't scaled by it.
+                            // On pages the budget is the prose measure, so a
+                            // left-to-right flowchart wider than the text turns
+                            // top-to-bottom (autoDirection) instead of shrinking.
+                            maxWidth: Math.max(budget - 4, 1),
+                            autoDirection: true,
+                            idPrefix: `pele-${++diagramSequence}`,
+                        })
+                    const budget = diagramBudget(node)
+                    let result = await render(source)
+                    // pele's autoDirection doesn't always fire once text is
+                    // measured at --font-size, so check the result: a
+                    // sideways flowchart wider than the budget is drawn
+                    // top-to-bottom instead of being shrunk.
+                    const sideways = /^(\s*(?:flowchart|graph))\s+(?:LR|RL)\b/m
+                    if (
+                        sideways.test(source) &&
+                        svgWidth(result.svg) > budget - 4
+                    ) {
+                        result = await render(source.replace(sideways, '$1 TB'))
+                    }
                     // Diagram source comes from authored Markdown. Parse the
                     // renderer output as SVG XML and strip active content and
                     // non-local references before adding it to the document.
