@@ -430,40 +430,46 @@ not the ANSI role. In Custom Light slot 1 is a pink, so `--pink` is
 slot 1, `--red` is bright red (slot 9) and `--orange` keeps its own
 value (—).
 `--yellow` stays slot 3, kitty's coral "yellow" (slot 11's `#ffd43b` is
-unreadable as text on white). The `--bright-*` names are plain aliases for
-the bright slots 8–15; each one sits under the colour on its base slot,
-and orange has no bright slot.
+unreadable as text on white). Every colour has a `--bright-*` variant: the
+base lifted 0.06 in OKLCH lightness, same hue, with chroma trimmed only
+where sRGB runs out. They aren't ANSI slots (the slots' bright half
+doesn't line up with these names), except `--bright-black` (8) and
+`--bright-white` (15).
 
-| Name               | Slot (light / dark) | Custom Light                                                             | Custom Dark                                                              |
-| ------------------ | ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `--red`            | 9 / 1               | <span class="ansi-swatch" style={{ background: '#ff1744' }} /> `#ff1744` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
-| `--bright-red`     | 9                   | <span class="ansi-swatch" style={{ background: '#ff1744' }} /> `#ff1744` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
-| `--orange`         | — / 9               | <span class="ansi-swatch" style={{ background: '#ff5722' }} /> `#ff5722` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
-| `--yellow`         | 3                   | <span class="ansi-swatch" style={{ background: '#ff794e' }} /> `#ff794e` | <span class="ansi-swatch" style={{ background: '#ffe14d' }} /> `#ffe14d` |
-| `--bright-yellow`  | 11                  | <span class="ansi-swatch" style={{ background: '#ffd43b' }} /> `#ffd43b` | <span class="ansi-swatch" style={{ background: '#ffff00' }} /> `#ffff00` |
-| `--green`          | 2                   | <span class="ansi-swatch" style={{ background: '#00b300' }} /> `#00b300` | <span class="ansi-swatch" style={{ background: '#40c057' }} /> `#40c057` |
-| `--bright-green`   | 10                  | <span class="ansi-swatch" style={{ background: '#00acb0' }} /> `#00acb0` | <span class="ansi-swatch" style={{ background: '#82c91e' }} /> `#82c91e` |
-| `--teal`           | 6                   | <span class="ansi-swatch" style={{ background: '#00b2ff' }} /> `#00b2ff` | <span class="ansi-swatch" style={{ background: '#38d9a9' }} /> `#38d9a9` |
-| `--bright-cyan`    | 14                  | <span class="ansi-swatch" style={{ background: '#25cac8' }} /> `#25cac8` | <span class="ansi-swatch" style={{ background: '#00b8d4' }} /> `#00b8d4` |
-| `--aqua`           | 14                  | <span class="ansi-swatch" style={{ background: '#25cac8' }} /> `#25cac8` | <span class="ansi-swatch" style={{ background: '#00b8d4' }} /> `#00b8d4` |
-| `--blue`           | 4                   | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#29b6f6' }} /> `#29b6f6` |
-| `--bright-blue`    | 12                  | <span class="ansi-swatch" style={{ background: '#2196f3' }} /> `#2196f3` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
-| `--sky`            | 12                  | <span class="ansi-swatch" style={{ background: '#2196f3' }} /> `#2196f3` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
-| `--purple`         | 5                   | <span class="ansi-swatch" style={{ background: '#651fff' }} /> `#651fff` | <span class="ansi-swatch" style={{ background: '#ae81ff' }} /> `#ae81ff` |
-| `--bright-magenta` | 13                  | <span class="ansi-swatch" style={{ background: '#ff1a8f' }} /> `#ff1a8f` | <span class="ansi-swatch" style={{ background: '#f26eb4' }} /> `#f26eb4` |
-| `--pink`           | 1 / 13              | <span class="ansi-swatch" style={{ background: '#ff3bd3' }} /> `#ff3bd3` | <span class="ansi-swatch" style={{ background: '#f26eb4' }} /> `#f26eb4` |
-| `--accent`         | 13 / 11             | <span class="ansi-swatch" style={{ background: '#ff1a8f' }} /> `#ff1a8f` | <span class="ansi-swatch" style={{ background: '#ffff00' }} /> `#ffff00` |
-| `--url`            | 4 / 12              | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
-| `--foreground0`    | 0 / 15              | <span class="ansi-swatch" style={{ background: '#262626' }} /> `#262626` | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` |
-| `--foreground1`    | — / 7               | <span class="ansi-swatch" style={{ background: '#4c4c4c' }} /> `#4c4c4c` | <span class="ansi-swatch" style={{ background: '#b5b5b5' }} /> `#b5b5b5` |
-| `--foreground2`    | 8                   | <span class="ansi-swatch" style={{ background: '#767676' }} /> `#767676` | <span class="ansi-swatch" style={{ background: '#8c8c8c' }} /> `#8c8c8c` |
-| `--bright-black`   | 8                   | <span class="ansi-swatch" style={{ background: '#767676' }} /> `#767676` | <span class="ansi-swatch" style={{ background: '#8c8c8c' }} /> `#8c8c8c` |
-| `--foreground3`    | 7 / —               | <span class="ansi-swatch" style={{ background: '#a3a3a3' }} /> `#a3a3a3` | <span class="ansi-swatch" style={{ background: '#525252' }} /> `#525252` |
-| `--background0`    | 15 / 0              | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` | <span class="ansi-swatch" style={{ background: '#1c1c1c' }} /> `#1c1c1c` |
-| `--bright-white`   | 15                  | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` |
-| `--background1`    | —                   | <span class="ansi-swatch" style={{ background: '#f5f5f5' }} /> `#f5f5f5` | <span class="ansi-swatch" style={{ background: '#222222' }} /> `#222222` |
-| `--background2`    | —                   | <span class="ansi-swatch" style={{ background: '#ebebeb' }} /> `#ebebeb` | <span class="ansi-swatch" style={{ background: '#3a3a3a' }} /> `#3a3a3a` |
-| `--background3`    | —                   | <span class="ansi-swatch" style={{ background: '#e1e1e1' }} /> `#e1e1e1` | <span class="ansi-swatch" style={{ background: '#525252' }} /> `#525252` |
+| Name              | Slot (light / dark) | Custom Light                                                             | Custom Dark                                                              |
+| ----------------- | ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `--red`           | 9 / 1               | <span class="ansi-swatch" style={{ background: '#ff1744' }} /> `#ff1744` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
+| `--bright-red`    | —                   | <span class="ansi-swatch" style={{ background: '#ff6068' }} /> `#ff6068` | <span class="ansi-swatch" style={{ background: '#fe918d' }} /> `#fe918d` |
+| `--orange`        | — / 9               | <span class="ansi-swatch" style={{ background: '#ff5722' }} /> `#ff5722` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
+| `--bright-orange` | —                   | <span class="ansi-swatch" style={{ background: '#fe815e' }} /> `#fe815e` | <span class="ansi-swatch" style={{ background: '#feae74' }} /> `#feae74` |
+| `--yellow`        | 3                   | <span class="ansi-swatch" style={{ background: '#ff794e' }} /> `#ff794e` | <span class="ansi-swatch" style={{ background: '#ffe14d' }} /> `#ffe14d` |
+| `--bright-yellow` | —                   | <span class="ansi-swatch" style={{ background: '#fe9c7d' }} /> `#fe9c7d` | <span class="ansi-swatch" style={{ background: '#fff6cc' }} /> `#fff6cc` |
+| `--green`         | 2                   | <span class="ansi-swatch" style={{ background: '#00b300' }} /> `#00b300` | <span class="ansi-swatch" style={{ background: '#40c057' }} /> `#40c057` |
+| `--bright-green`  | —                   | <span class="ansi-swatch" style={{ background: '#30c72b' }} /> `#30c72b` | <span class="ansi-swatch" style={{ background: '#57d46a' }} /> `#57d46a` |
+| `--teal`          | 6                   | <span class="ansi-swatch" style={{ background: '#00b2ff' }} /> `#00b2ff` | <span class="ansi-swatch" style={{ background: '#38d9a9' }} /> `#38d9a9` |
+| `--bright-teal`   | —                   | <span class="ansi-swatch" style={{ background: '#66c4fe' }} /> `#66c4fe` | <span class="ansi-swatch" style={{ background: '#53edbc' }} /> `#53edbc` |
+| `--aqua`          | 14                  | <span class="ansi-swatch" style={{ background: '#25cac8' }} /> `#25cac8` | <span class="ansi-swatch" style={{ background: '#00b8d4' }} /> `#00b8d4` |
+| `--bright-aqua`   | —                   | <span class="ansi-swatch" style={{ background: '#45dedb' }} /> `#45dedb` | <span class="ansi-swatch" style={{ background: '#33cbe8' }} /> `#33cbe8` |
+| `--blue`          | 4                   | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#29b6f6' }} /> `#29b6f6` |
+| `--bright-blue`   | —                   | <span class="ansi-swatch" style={{ background: '#3881ff' }} /> `#3881ff` | <span class="ansi-swatch" style={{ background: '#62c8ff' }} /> `#62c8ff` |
+| `--sky`           | 12                  | <span class="ansi-swatch" style={{ background: '#2196f3' }} /> `#2196f3` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
+| `--bright-sky`    | —                   | <span class="ansi-swatch" style={{ background: '#4baaff' }} /> `#4baaff` | <span class="ansi-swatch" style={{ background: '#a2c5fe' }} /> `#a2c5fe` |
+| `--purple`        | 5                   | <span class="ansi-swatch" style={{ background: '#651fff' }} /> `#651fff` | <span class="ansi-swatch" style={{ background: '#ae81ff' }} /> `#ae81ff` |
+| `--bright-purple` | —                   | <span class="ansi-swatch" style={{ background: '#7151fe' }} /> `#7151fe` | <span class="ansi-swatch" style={{ background: '#bd9cff' }} /> `#bd9cff` |
+| `--pink`          | 1 / 13              | <span class="ansi-swatch" style={{ background: '#ff3bd3' }} /> `#ff3bd3` | <span class="ansi-swatch" style={{ background: '#f26eb4' }} /> `#f26eb4` |
+| `--bright-pink`   | —                   | <span class="ansi-swatch" style={{ background: '#fe77d9' }} /> `#fe77d9` | <span class="ansi-swatch" style={{ background: '#ff89c5' }} /> `#ff89c5` |
+| `--accent`        | 13 / 11             | <span class="ansi-swatch" style={{ background: '#ff1a8f' }} /> `#ff1a8f` | <span class="ansi-swatch" style={{ background: '#ffff00' }} /> `#ffff00` |
+| `--url`           | 4 / 12              | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
+| `--foreground0`   | 0 / 15              | <span class="ansi-swatch" style={{ background: '#262626' }} /> `#262626` | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` |
+| `--foreground1`   | — / 7               | <span class="ansi-swatch" style={{ background: '#4c4c4c' }} /> `#4c4c4c` | <span class="ansi-swatch" style={{ background: '#b5b5b5' }} /> `#b5b5b5` |
+| `--foreground2`   | 8                   | <span class="ansi-swatch" style={{ background: '#767676' }} /> `#767676` | <span class="ansi-swatch" style={{ background: '#8c8c8c' }} /> `#8c8c8c` |
+| `--bright-black`  | 8                   | <span class="ansi-swatch" style={{ background: '#767676' }} /> `#767676` | <span class="ansi-swatch" style={{ background: '#8c8c8c' }} /> `#8c8c8c` |
+| `--foreground3`   | 7 / —               | <span class="ansi-swatch" style={{ background: '#a3a3a3' }} /> `#a3a3a3` | <span class="ansi-swatch" style={{ background: '#525252' }} /> `#525252` |
+| `--background0`   | 15 / 0              | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` | <span class="ansi-swatch" style={{ background: '#1c1c1c' }} /> `#1c1c1c` |
+| `--bright-white`  | 15                  | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` |
+| `--background1`   | —                   | <span class="ansi-swatch" style={{ background: '#f5f5f5' }} /> `#f5f5f5` | <span class="ansi-swatch" style={{ background: '#222222' }} /> `#222222` |
+| `--background2`   | —                   | <span class="ansi-swatch" style={{ background: '#ebebeb' }} /> `#ebebeb` | <span class="ansi-swatch" style={{ background: '#3a3a3a' }} /> `#3a3a3a` |
+| `--background3`   | —                   | <span class="ansi-swatch" style={{ background: '#e1e1e1' }} /> `#e1e1e1` | <span class="ansi-swatch" style={{ background: '#525252' }} /> `#525252` |
 
 - `--background0` and `--foreground0` use slots 15 and 0 in light mode,
   switched in dark mode. `--foreground2` (dim text, comments) uses slot 8
@@ -477,8 +483,8 @@ and orange has no bright slot.
 - `--h1` follows `--accent` (slot 13 in light, slot 11 in dark);
   `--h2` through `--h6` use `--blue`, `--green`, `--purple`, `--orange`
   and `--red`.
-- In doc pages, `::selection` and keyboard focus are reverse video:
-  `--foreground0` on `--background0`, swapped.
+- In doc pages, `::selection` is an `--accent` tint behind the text, and
+  keyboard focus is a 1px `--accent` frame around the focused control.
 
 ## Theme Colors
 
