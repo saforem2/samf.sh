@@ -444,9 +444,9 @@ const fontFaceCss = [
         <style is:inline>
             .mermaid svg {
                 display: block;
-                /* Intrinsic size (1:1 text); shrink only to fit. */
+                /* Intrinsic size (1:1 text); wide ones scroll in the frame. */
                 width: auto;
-                max-width: 100%;
+                max-width: none;
                 height: auto !important;
                 min-height: 0;
             }
@@ -461,6 +461,10 @@ const fontFaceCss = [
                    or, on narrow columns, the column itself. */
                 width: fit-content;
                 max-width: min(var(--structured-measure), 100%);
+                /* Wider diagrams scroll sideways at full size rather than
+                   shrinking their text below the body size. */
+                overflow-x: auto;
+                scrollbar-width: thin;
             }
             /* On slides the slide-inner already provides the visual
                container, and the diagram is the dominant content of
