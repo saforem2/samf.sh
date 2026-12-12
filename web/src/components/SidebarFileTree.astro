@@ -386,6 +386,22 @@ const ICON_GUESTBOOK = '\u{f15b}'
             <a href="/" class="tree-root" data-slug="root"
                 ><span class="tree-icon root-icon">{ICON_FOLDER_OPEN}</span> samf.sh</a
             >
+            <a
+                href="/bookshelf"
+                class:list={[
+                    'tree-file',
+                    'tree-entry',
+                    'depth-1',
+                    { active: compareUrlPaths(urlPath, 'bookshelf') },
+                ]}
+                data-slug="bookshelf"
+                aria-current={compareUrlPaths(urlPath, 'bookshelf')
+                    ? 'page'
+                    : undefined}>
+                <span class="tree-line"></span>
+                <span class="tree-icon file-icon">{ICON_FILE}</span>
+                <span class="tree-label">bookshelf</span>
+            </a>
             {
                 categories.map(([slug, pages], catIdx) => {
                     const isLastCategory = catIdx === categories.length - 1
