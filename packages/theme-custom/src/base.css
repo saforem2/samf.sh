@@ -3,13 +3,13 @@
     [data-webtui-theme='sam-light'] {
         /* ANSI order: black, red, green, yellow, blue, magenta, cyan, white;
            then the eight bright slots. These are also the source hues for
-           the existing pastel fills. The colour slots (1-6, 10-12, 14) come
-           from the kitty light theme (kitty-config themes/theme-light.conf).
-           The greys (0, 7, 8, 15) stay page-safe: kitty's are inverted for
-           a light terminal. 9 and 13 keep the site's orange and hot-pink
-           accent, since kitty's 9 is a pink and its 13 a purple. */
+           the existing pastel fills. Slots 2-6, 10-12 and 14 come from the
+           kitty light theme (kitty-config themes/theme-light.conf); 1 and 9
+           are the ghostty cyberdream-light pinks. The greys (0, 7, 8, 15)
+           stay page-safe: kitty's are inverted for a light terminal. 13
+           keeps the hot-pink accent. */
         --ansi-0: #262626;
-        --ansi-1: #ff1744;
+        --ansi-1: #ff3bd3;
         --ansi-2: #00b300;
         --ansi-3: #ff794e;
         --ansi-4: #0068fe;
@@ -17,7 +17,7 @@
         --ansi-6: #00b2ff;
         --ansi-7: #b5b5b5;
         --ansi-8: #767676;
-        --ansi-9: #ff5722;
+        --ansi-9: #ff1a8f;
         --ansi-10: #00acb0;
         --ansi-11: #ffd43b;
         --ansi-12: #2196f3;
@@ -96,8 +96,10 @@
         --flamingo: oklch(from #f0c6c6 l c h);
         /* Red/orange taken from the lushify-light editor theme
            (ErrorMsg / lualine_a_visual hues). */
-        --red: var(--ansi-1);
-        --orange: var(--ansi-9);
+        /* Slots 1 and 9 follow ghostty cyberdream-light, where they are pinks;
+           red and orange keep their own values. */
+        --red: #ff1744;
+        --orange: #ff5722;
         --peach: oklch(from #ff794e l c h);
         --yellow: var(--ansi-3);
         --green: var(--ansi-2);
@@ -107,9 +109,7 @@
         --blue: var(--ansi-4);
         --purple: var(--ansi-5);
         --teal: var(--ansi-6);
-        /* Ghostty cyberdream-light's pink (its slot 1). Not a slot here:
-           slot 13 stays the hot-pink --accent. */
-        --pink: #ff3bd3;
+        --pink: var(--ansi-1);
         /* --accent: oklch(from #f92672 l c h); */
         --accent: var(--ansi-13);
         --mauve: oklch(from #c6a0f6 l c h);
