@@ -114,6 +114,15 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#FF1744',
             'italic',
         ],
+        // ...but not what's inside the brackets: Sequence[Any] keeps Any
+        // (and the brackets) plain; builtin types there still go amber.
+        [
+            [
+                'meta.function.parameters.python meta.item-access.arguments.python',
+            ],
+            '#444444',
+            'normal',
+        ],
         // function params: def f(<this>) — Lush @variable.parameter is #e05661
         [
             [
