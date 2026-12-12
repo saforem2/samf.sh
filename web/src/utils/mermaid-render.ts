@@ -336,28 +336,42 @@ function snapToThemePalette(
     palette: ReturnType<typeof themePalette>,
 ) {
     if (palette.length === 0) return
+    const pick = (rgb: number[], alpha: number) => {
+        const { chroma, hue } = hueOf(rgb)
+        if (chroma < MIN_CHROMA) return null
+        const angle = (h: number) => {
+            const d = Math.abs(h - hue) % (2 * Math.PI)
+            return d > Math.PI ? 2 * Math.PI - d : d
+        }
+        const best = palette.reduce((a, b) =>
+            angle(b.hue) < angle(a.hue) ? b : a,
+        )
+        const a =
+            alpha < 1
+                ? Math.round(alpha * 255)
+                      .toString(16)
+                      .padStart(2, '0')
+                : ''
+        return toHex(best.rgb) + a
+    }
+    // Inline styles (classDef, style, linkStyle) and literal fill/stroke
+    // attributes (markers that inherit a linkStyle colour). Attributes
+    // that hold var(--…) are pele's own theme hooks and stay as they are.
     for (const el of svg.querySelectorAll<SVGElement>(
-        '[style*="fill"], [style*="stroke"]',
+        '[style*="fill"], [style*="stroke"], [fill^="#"], [stroke^="#"], [fill^="rgb"], [stroke^="rgb"]',
     )) {
         for (const prop of ['fill', 'stroke']) {
-            const parsed = parseColor(el.style.getPropertyValue(prop))
-            if (!parsed) continue
-            const { chroma, hue } = hueOf(parsed.rgb)
-            if (chroma < MIN_CHROMA) continue
-            const angle = (h: number) => {
-                const d = Math.abs(h - hue) % (2 * Math.PI)
-                return d > Math.PI ? 2 * Math.PI - d : d
+            const inline = parseColor(el.style.getPropertyValue(prop))
+            if (inline) {
+                const out = pick(inline.rgb, inline.alpha)
+                if (out) el.style.setProperty(prop, out)
             }
-            const best = palette.reduce((a, b) =>
-                angle(b.hue) < angle(a.hue) ? b : a,
-            )
-            const alpha =
-                parsed.alpha < 1
-                    ? Math.round(parsed.alpha * 255)
-                          .toString(16)
-                          .padStart(2, '0')
-                    : ''
-            el.style.setProperty(prop, toHex(best.rgb) + alpha)
+            const attr = el.getAttribute(prop) ?? ''
+            if (/^(#|rgb)/i.test(attr)) {
+                const parsed = parseColor(attr)
+                const out = parsed && pick(parsed.rgb, parsed.alpha)
+                if (out) el.setAttribute(prop, out)
+            }
         }
     }
 }
