@@ -4,11 +4,11 @@
 // must stay installed on this repo with access to it.
 // Docs: https://giscus.app
 //
-// Theme: /themes/giscus/<mode>/<body-font>.css, generated per site mode and
+// Theme: /themes/giscus/<mode|editor-theme>/<body-font>.css, generated per site mode (or editor theme) and
 // body font (src/utils/giscus-theme.ts), so the iframe follows both the theme
 // and the font pickers.
 import { GISCUS_FONTS } from '@/utils/giscus-theme'
-import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
+import { DARK_EDITOR_THEME_IDS, EDITOR_THEMES } from '@/utils/theme-registry'
 ---
 
 <aside
@@ -28,7 +28,13 @@ import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
           host (tailnet, localhost, LAN) Chrome blocks the fetch, so borrow
           production's copy at https://samf.sh. */
     }
-    <script is:inline define:vars={{ darkEditorThemes: DARK_EDITOR_THEME_IDS }}>
+    <script
+        is:inline
+        define:vars={{
+            darkEditorThemes: DARK_EDITOR_THEME_IDS,
+            editorThemes: EDITOR_THEMES.map((t) => t.id),
+        }}
+    >
         ;(() => {
             const host = document.currentScript.parentElement
             const html = document.documentElement
@@ -45,6 +51,8 @@ import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
                 )
             const origin = isPrivate ? 'https://samf.sh' : location.origin
             const mode = dark ? 'dark' : 'light'
+            // Editor themes (GitHub, Ayu, ...) have their own stylesheet.
+            const sheet = editorThemes.includes(themeName) ? themeName : mode
             const s = document.createElement('script')
             s.src = 'https://giscus.app/client.js'
             for (const [k, v] of Object.entries({
@@ -59,7 +67,7 @@ import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
                 'data-input-position': 'bottom',
                 'data-theme':
                     location.protocol === 'https:'
-                        ? `${origin}/themes/giscus/${mode}/${font}.css`
+                        ? `${origin}/themes/giscus/${sheet}/${font}.css`
                         : mode,
                 'data-lang': 'en',
                 'data-loading': 'lazy',
@@ -81,7 +89,7 @@ import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
 </aside>
 
 <script>
-    import { isDarkThemeName } from '@/utils/theme-registry'
+    import { EDITOR_THEMES, isDarkThemeName } from '@/utils/theme-registry'
 
     // The giscus iframe is a separate document: it can't see the site's CSS,
     // and data-theme stays whatever the boot script chose. Keep it in step
@@ -100,15 +108,17 @@ import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
     const origin = isPrivate ? 'https://samf.sh' : window.location.origin
 
     const themeUrl = (): string => {
-        const mode = isDarkThemeName(html.getAttribute('data-webtui-theme'))
-            ? 'dark'
-            : 'light'
+        const themeName = html.getAttribute('data-webtui-theme') ?? ''
+        const mode = isDarkThemeName(themeName) ? 'dark' : 'light'
+        const sheet = EDITOR_THEMES.some((t) => t.id === themeName)
+            ? themeName
+            : mode
         // The iframe refuses http:// stylesheets (mixed content); the
         // postMessage API accepts giscus's built-in keywords instead.
         if (!onHttps) return mode
         const picked = html.getAttribute('data-mono-font') ?? ''
         const font = fonts.includes(picked) ? picked : 'miosevka-qp'
-        return `${origin}/themes/giscus/${mode}/${font}.css`
+        return `${origin}/themes/giscus/${sheet}/${font}.css`
     }
 
     const frame = (): HTMLIFrameElement | null =>

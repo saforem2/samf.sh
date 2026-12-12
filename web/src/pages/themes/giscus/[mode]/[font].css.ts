@@ -4,18 +4,16 @@
 import type { APIRoute, GetStaticPaths } from 'astro'
 import {
     GISCUS_FONTS,
-    GISCUS_MODES,
+    GISCUS_THEMES,
     giscusThemeCss,
-    type GiscusMode,
 } from '@/utils/giscus-theme'
 
 export const getStaticPaths: GetStaticPaths = () =>
-    GISCUS_MODES.flatMap((mode) =>
+    GISCUS_THEMES.flatMap((mode) =>
         GISCUS_FONTS.map((font) => ({ params: { mode, font } })),
     )
 
 export const GET: APIRoute = ({ params }) =>
-    new Response(
-        giscusThemeCss(params.mode as GiscusMode, params.font as string),
-        { headers: { 'Content-Type': 'text/css; charset=utf-8' } },
-    )
+    new Response(giscusThemeCss(params.mode as string, params.font as string), {
+        headers: { 'Content-Type': 'text/css; charset=utf-8' },
+    })

@@ -15,8 +15,117 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import editorPalettes from '../data/editor-palettes.json'
+
 export const GISCUS_MODES = ['light', 'dark'] as const
 export type GiscusMode = (typeof GISCUS_MODES)[number]
+
+type EditorPalette = {
+    dark: boolean
+    background: string[]
+    foreground: string[]
+    accent: string
+    url: string
+    red: string
+    green: string
+    yellow: string
+    code: Record<string, string>
+}
+const PALETTES = editorPalettes as Record<string, EditorPalette>
+
+// One giscus stylesheet per base mode, plus one per generated editor theme
+// (GitHub, Ayu, Dracula, One, Material) so the comment box takes that
+// theme's colours rather than custom-light/dark's. Other site themes use the
+// mode stylesheet.
+export const GISCUS_THEMES: string[] = [
+    ...GISCUS_MODES,
+    ...Object.keys(PALETTES),
+]
+
+// The editor theme's colours as overrides of the base theme's --color-*
+// variables (same names, so every rule in the base keeps working).
+function paletteOverrides(p: EditorPalette): string {
+    const [bg0, bg1, bg2, bg3] = p.background
+    const [fg0, fg1, fg2, fg3] = p.foreground
+    const c = p.code
+    const vars: Record<string, string> = {
+        'color-canvas-default': bg0,
+        'color-canvas-overlay': bg1,
+        'color-canvas-inset': bg1,
+        'color-canvas-subtle': bg1,
+        'color-fg-default': fg0,
+        'color-fg-muted': fg2,
+        'color-fg-subtle': fg3,
+        'color-border-default': bg3,
+        'color-border-muted': bg2,
+        'color-neutral-muted': `${bg2}66`,
+        'color-accent-fg': p.accent,
+        'color-accent-emphasis': p.accent,
+        'color-accent-muted': `${p.accent}55`,
+        'color-accent-subtle': `${p.accent}14`,
+        'color-btn-primary-text': bg0,
+        'color-btn-primary-bg': p.accent,
+        'color-btn-primary-border': p.accent,
+        'color-btn-primary-hover-bg': p.accent,
+        'color-btn-primary-hover-border': fg0,
+        'color-btn-primary-selected-bg': p.accent,
+        'color-btn-primary-disabled-text': `${bg0}99`,
+        'color-btn-primary-disabled-bg': `${p.accent}80`,
+        'color-btn-primary-disabled-border': `${p.accent}80`,
+        'color-btn-text': fg1,
+        'color-btn-bg': bg1,
+        'color-btn-border': bg2,
+        'color-btn-hover-bg': bg2,
+        'color-btn-hover-border': bg3,
+        'color-btn-active-bg': bg3,
+        'color-btn-active-border': fg3,
+        'color-btn-selected-bg': bg2,
+        'color-segmented-control-bg': bg1,
+        'color-segmented-control-button-bg': bg0,
+        'color-segmented-control-button-selected-border': fg3,
+        'color-action-list-item-default-hover-bg': bg2,
+        'color-social-reaction-bg-hover': bg2,
+        'color-scale-gray-7': bg2,
+        'color-scale-blue-8': `${p.accent}33`,
+        'color-success-fg': p.green,
+        'color-attention-fg': p.yellow,
+        'color-attention-muted': `${p.yellow}66`,
+        'color-attention-subtle': `${p.yellow}1a`,
+        'color-danger-fg': p.red,
+        'color-danger-muted': `${p.red}66`,
+        'color-danger-subtle': `${p.red}1a`,
+        'color-primer-shadow-inset': `inset 0 1px 0 ${bg2}33`,
+        'color-prettylights-syntax-comment': c.comment,
+        'color-prettylights-syntax-constant': c.number,
+        'color-prettylights-syntax-entity': c.function,
+        'color-prettylights-syntax-storage-modifier-import': fg0,
+        'color-prettylights-syntax-entity-tag': c.tag,
+        'color-prettylights-syntax-keyword': c.keyword,
+        'color-prettylights-syntax-string': c.string,
+        'color-prettylights-syntax-variable': fg0,
+        'color-prettylights-syntax-string-regexp': c.regex,
+        'color-prettylights-syntax-markup-heading': c.heading,
+        'color-prettylights-syntax-markup-list': p.yellow,
+        'color-prettylights-syntax-markup-italic': fg0,
+        'color-prettylights-syntax-markup-bold': fg0,
+        'color-prettylights-syntax-meta-diff-range': c.keyword,
+        'color-prettylights-syntax-constant-other-reference-link': p.url,
+    }
+    const body = Object.entries(vars)
+        .map(([k, v]) => `    --${k}: ${v};`)
+        .join('\n')
+    return `
+/* Editor-theme palette (src/data/editor-palettes.json). */
+main {
+    color-scheme: ${p.dark ? 'dark' : 'light'};
+${body}
+}
+.gsc-comment-content a,
+.gsc-reply-content a {
+    color: ${p.url} !important;
+}
+`
+}
 
 const root = process.cwd()
 const read = (...p: string[]) => readFileSync(join(root, ...p), 'utf8')
@@ -74,7 +183,16 @@ const CODE_FAMILY = 'mIosevka-Term Web'
 // The base theme's own font-family line on `main`.
 const BASE_FONT_RE = /(main\s*\{[\s\S]*?)font-family:\s*'mIosevka-QP Web'[^;]*;/
 
-export function giscusThemeCss(mode: GiscusMode, font: string): string {
+export function giscusThemeCss(theme: string, font: string): string {
+    const palette = PALETTES[theme]
+    const mode: GiscusMode = palette
+        ? palette.dark
+            ? 'dark'
+            : 'light'
+        : (theme as GiscusMode)
+    if (!GISCUS_MODES.includes(mode)) {
+        throw new Error(`giscus theme: unknown theme '${theme}'`)
+    }
     const stack = stacks.get(font)
     if (!stack) throw new Error(`giscus theme: unknown body font '${font}'`)
 
@@ -95,9 +213,9 @@ export function giscusThemeCss(mode: GiscusMode, font: string): string {
         .flatMap((family) => faces.get(family) ?? [])
         .join('\n')
 
-    return `/* samf.sh giscus theme: ${mode}, body font '${font}'.
+    return `/* samf.sh giscus theme: ${theme}, body font '${font}'.
  * Generated by src/utils/giscus-theme.ts from public/themes/giscus-${mode}.css. */
 ${faceCss}
 
-${themed}`
+${themed}${palette ? paletteOverrides(palette) : ''}`
 }
