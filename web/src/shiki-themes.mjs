@@ -77,8 +77,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     // color4 blue #0068FE, color5 purple #651FFF for keywords. Types
     // (float, bool, class names) are --orange #FF5722; subscripted
     // generics (List[...]) kitty color1 red #FF1744. Defs are blue; calls
-    // and builtins (sorted, len) are --pink #FF3BD3 (also self and string
-    // quotes); True/False/None use kitty color3 orange #FF794E; parameters
+    // and builtins (sorted, len) are --pink #FF3BD3 (also self); True/False/None use kitty color3 orange #FF794E; parameters
     // and members are cyan #00838F; docstrings are gray #8A8F98, a step
     // darker than comments. Defs, calls, builtins, parameters, types and
     // self are italic (as in catppuccin-latte).
@@ -97,7 +96,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'punctuation.definition.string.begin',
                 'punctuation.definition.string.end',
             ],
-            '#FF3BD3',
+            '#00B300',
         ],
         // @variable — Identifier-ish body text
         [['variable', 'variable.other.readwrite'], '#444444'],
@@ -163,9 +162,8 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @constant.builtin / True, False, None — orange, like builtins
         [['constant.language', 'constant.language.python'], '#FF794E'],
         [['constant.language.boolean', 'constant.language.null'], '#FF794E'],
-        // strings — theme --green (#00B300) for the literal body; the
-        // quote/backtick delimiters stay theme orange via the
-        // punctuation.definition.string.* override above.
+        // strings — theme --green (#00B300), quotes included (the
+        // punctuation.definition.string.* rule above uses the same green).
         [['string'], '#00B300'],
         [
             [
@@ -182,7 +180,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ['string.quoted.docstring', 'string.quoted.docstring.multi.python'],
             '#8A8F98',
         ],
-        // ...including the triple quotes, which otherwise take string-quote pink
+        // ...including the triple quotes, which otherwise take the string green
         [
             [
                 'string.quoted.docstring punctuation.definition.string.begin',
@@ -346,7 +344,15 @@ export const customDarkTheme = withOverrides(nvimLightRole, {
                 'punctuation.definition.string.begin',
                 'punctuation.definition.string.end',
             ],
-            '#FF8A5C',
+            '#45CE72',
+        ],
+        // ...but a docstring's triple quotes match its comment-grey body
+        [
+            [
+                'string.quoted.docstring punctuation.definition.string.begin',
+                'string.quoted.docstring punctuation.definition.string.end',
+            ],
+            '#9B9FA6',
         ],
         // @variable — body text
         [['variable', 'variable.other.readwrite'], '#E4E4E4'],
