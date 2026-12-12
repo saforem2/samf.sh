@@ -413,6 +413,20 @@ function clampScale(scale: number) {
     return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
 }
 
+// Width a diagram may take before pele flips it to a vertical layout: the
+// prose measure (--structured-measure) on pages, the column on slides.
+function diagramBudget(node: HTMLElement): number {
+    const column = node.parentElement?.clientWidth || node.clientWidth
+    if (node.closest("[is-~='slide']")) return column
+    const probe = document.createElement('div')
+    probe.style.cssText =
+        'position:absolute;visibility:hidden;width:var(--structured-measure)'
+    node.parentElement?.append(probe)
+    const measure = probe.getBoundingClientRect().width
+    probe.remove()
+    return measure > 0 ? Math.min(measure, column) : column
+}
+
 async function copyMermaidSource(btn: HTMLButtonElement, source: string) {
     if (!source) return
     try {
@@ -952,7 +966,10 @@ export function initMermaid() {
                               ),
                         // Leave room for the border the interactive frame
                         // adds after render, so the SVG isn't scaled by it.
-                        maxWidth: Math.max(node.clientWidth - 4, 1),
+                        // On pages the budget is the prose measure, so a
+                        // left-to-right flowchart wider than the text turns
+                        // top-to-bottom (autoDirection) instead of shrinking.
+                        maxWidth: Math.max(diagramBudget(node) - 4, 1),
                         autoDirection: true,
                         idPrefix: `pele-${++diagramSequence}`,
                     })
