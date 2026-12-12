@@ -1172,17 +1172,16 @@ const ICON_GUESTBOOK = '\u{f15b}'
                             data-heading-slug={h.slug}
                             data-depth={h.depth}
                             title={h.text}>
-                            <span class="toc-branch" aria-hidden="true">
-                                {splitBranch(h.treePrefix).map((part, i) =>
-                                    i === 0 ? (
-                                        part
-                                    ) : (
-                                        <span class="toc-branch-own">
-                                            {part}
-                                        </span>
-                                    ),
-                                )}
-                            </span>
+                            <span
+                                class="toc-branch"
+                                aria-hidden="true"
+                                set:text={splitBranch(h.treePrefix)[0]}
+                            />
+                            <span
+                                class="toc-branch toc-branch-own"
+                                aria-hidden="true"
+                                set:text={splitBranch(h.treePrefix)[1]}
+                            />
                             <span class="toc-text">{h.text}</span>
                         </a>
                     ))}
@@ -1726,25 +1725,12 @@ const ICON_GUESTBOOK = '\u{f15b}'
         --toc-fill: oklch(
             from var(--toc-ink) calc(l * var(--oklch-scale, 0.85)) c h / 0.1
         );
-        /* The "you are here" bar sits on the row's own ├/└ stroke rather
-           than the row's left edge: 2 cells per level past depth 2, then the
-           cell centre. */
         position: relative;
     }
-    /* The current row's own ├─/└─ connector takes the heading colour,
-       joining the "you are here" bar; ancestor │ columns stay grey. */
+    /* The current row's own ├─/└─ connector takes the heading colour and
+       marks "you are here"; ancestor │ columns stay grey. */
     .sidebar-toc .toc-heading[aria-current='location'] .toc-branch-own {
         color: var(--toc-ink);
-    }
-    /* Drawn above the row so it covers the grey glyph stroke under it. */
-    .sidebar-toc .toc-heading[aria-current='location']::before {
-        content: '';
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: calc(var(--toc-inset) + 0.5ch - 1px);
-        inline-size: 2px;
-        background: var(--toc-ink);
-        pointer-events: none;
     }
     .toc-heading.depth-3 {
         --toc-level: 1;
