@@ -271,6 +271,9 @@ const toHex = (rgb: number[]) =>
 // black and white are left alone. Diagrams then speak the theme's colours
 // in every theme, and re-render with the theme when it switches.
 const PALETTE_NAMES = [
+    // The accent is series 1 in charts: list it so an accent fill snaps to
+    // itself, not to the nearest of pink/red (light) or yellow (dark).
+    'accent',
     'red',
     'orange',
     'yellow',
