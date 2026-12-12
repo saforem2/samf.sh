@@ -286,9 +286,11 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // that file stays byte-identical to the upstream Lush export) ---
         // markdown / markup literals and fenced code
         [['string', 'markup.fenced_code', 'markup.inline'], '#00B300'],
+        // HTML/XML tag names get red, as in One Light, so <span> doesn't
+        // share the string green with the attribute values it carries.
+        [['entity.name.tag'], '#FF1744'],
         [
             [
-                'entity.name.tag',
                 'string.quoted',
                 'string.regexp',
                 'string.interpolated',
@@ -482,9 +484,11 @@ export const customDarkTheme = withOverrides(nvimLightRole, {
         ],
         // markdown / markup literals and fenced code — same green as strings
         [['string', 'markup.fenced_code', 'markup.inline'], '#45CE72'],
+        // HTML/XML tag names get red, as in One Light, so <span> doesn't
+        // share the string green with the attribute values it carries.
+        [['entity.name.tag'], '#FF6B6B'],
         [
             [
-                'entity.name.tag',
                 'string.quoted',
                 'string.regexp',
                 'string.interpolated',
