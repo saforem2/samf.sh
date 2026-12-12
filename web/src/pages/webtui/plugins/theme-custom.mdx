@@ -390,15 +390,15 @@ Adds variants to buttons matching all custom accent colors, plus `dim` and `brig
 ## CSS Variables
 
 Both variants define `--ansi-0` through `--ansi-15` in ANSI order. In
-Custom Light the colour slots (1–6, 10–12, 14) are the kitty light
-terminal theme's. The greys (0, 7, 8, 15) are the page's own, since
-kitty's are inverted for a light terminal, and slots 9 and 13 keep the
-site's orange and hot-pink accent (kitty's are a pink and a purple).
+Custom Light, slots 2–6, 10–12 and 14 are the kitty light terminal
+theme's, and slots 1 and 9 are the Ghostty light theme's two pinks. The
+greys (0, 7, 8, 15) are the page's own, since kitty's are inverted for
+a light terminal, and slot 13 keeps the hot-pink accent.
 
 | Slot | Role           | Custom Light                                                             | Custom Dark                                                              |
 | ---: | -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
 |    0 | Black          | <span class="ansi-swatch" style={{ background: '#262626' }} /> `#262626` | <span class="ansi-swatch" style={{ background: '#1c1c1c' }} /> `#1c1c1c` |
-|    1 | Red            | <span class="ansi-swatch" style={{ background: '#ff1744' }} /> `#ff1744` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
+|    1 | Red            | <span class="ansi-swatch" style={{ background: '#ff3bd3' }} /> `#ff3bd3` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
 |    2 | Green          | <span class="ansi-swatch" style={{ background: '#00b300' }} /> `#00b300` | <span class="ansi-swatch" style={{ background: '#40c057' }} /> `#40c057` |
 |    3 | Yellow         | <span class="ansi-swatch" style={{ background: '#ff794e' }} /> `#ff794e` | <span class="ansi-swatch" style={{ background: '#ffe14d' }} /> `#ffe14d` |
 |    4 | Blue           | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#29b6f6' }} /> `#29b6f6` |
@@ -406,7 +406,7 @@ site's orange and hot-pink accent (kitty's are a pink and a purple).
 |    6 | Cyan           | <span class="ansi-swatch" style={{ background: '#00b2ff' }} /> `#00b2ff` | <span class="ansi-swatch" style={{ background: '#38d9a9' }} /> `#38d9a9` |
 |    7 | White          | <span class="ansi-swatch" style={{ background: '#b5b5b5' }} /> `#b5b5b5` | <span class="ansi-swatch" style={{ background: '#b5b5b5' }} /> `#b5b5b5` |
 |    8 | Bright black   | <span class="ansi-swatch" style={{ background: '#767676' }} /> `#767676` | <span class="ansi-swatch" style={{ background: '#8c8c8c' }} /> `#8c8c8c` |
-|    9 | Bright red     | <span class="ansi-swatch" style={{ background: '#ff5722' }} /> `#ff5722` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
+|    9 | Bright red     | <span class="ansi-swatch" style={{ background: '#ff1a8f' }} /> `#ff1a8f` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
 |   10 | Bright green   | <span class="ansi-swatch" style={{ background: '#00acb0' }} /> `#00acb0` | <span class="ansi-swatch" style={{ background: '#82c91e' }} /> `#82c91e` |
 |   11 | Bright yellow  | <span class="ansi-swatch" style={{ background: '#ffd43b' }} /> `#ffd43b` | <span class="ansi-swatch" style={{ background: '#ffff00' }} /> `#ffff00` |
 |   12 | Bright blue    | <span class="ansi-swatch" style={{ background: '#2196f3' }} /> `#2196f3` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
@@ -425,17 +425,16 @@ site's orange and hot-pink accent (kitty's are a pink and a purple).
 `}</style>
 
 The named colours (the `variant-` values on badges and buttons, and the
-diagram palette) are all slots too. Their names follow the colour, not
-the ANSI role: `--orange` is slot 9. `--yellow` stays slot 3, which in
-Custom Light is kitty's own "yellow", a coral orange (slot 11's
-`#ffd43b` is unreadable as text on white). Light `--pink` is the one name
-that isn't a slot: it's the Ghostty light theme's pink, so slot 13 can
-stay the hot-pink `--accent`.
+diagram palette) are mostly slots too. Their names follow the colour,
+not the ANSI role. In Custom Light, slots 1 and 9 are pinks, so `--red`
+and `--orange` keep their own values (—) and `--pink` is slot 1.
+`--yellow` stays slot 3, kitty's coral "yellow" (slot 11's `#ffd43b` is
+unreadable as text on white).
 
 | Name       | Slot (light / dark) | Custom Light                                                             | Custom Dark                                                              |
 | ---------- | ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `--red`    | 1                   | <span class="ansi-swatch" style={{ background: '#ff1744' }} /> `#ff1744` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
-| `--orange` | 9                   | <span class="ansi-swatch" style={{ background: '#ff5722' }} /> `#ff5722` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
+| `--red`    | — / 1               | <span class="ansi-swatch" style={{ background: '#ff1744' }} /> `#ff1744` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
+| `--orange` | — / 9               | <span class="ansi-swatch" style={{ background: '#ff5722' }} /> `#ff5722` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
 | `--yellow` | 3                   | <span class="ansi-swatch" style={{ background: '#ff794e' }} /> `#ff794e` | <span class="ansi-swatch" style={{ background: '#ffe14d' }} /> `#ffe14d` |
 | `--green`  | 2                   | <span class="ansi-swatch" style={{ background: '#00b300' }} /> `#00b300` | <span class="ansi-swatch" style={{ background: '#40c057' }} /> `#40c057` |
 | `--teal`   | 6                   | <span class="ansi-swatch" style={{ background: '#00b2ff' }} /> `#00b2ff` | <span class="ansi-swatch" style={{ background: '#38d9a9' }} /> `#38d9a9` |
@@ -443,7 +442,7 @@ stay the hot-pink `--accent`.
 | `--blue`   | 4                   | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#29b6f6' }} /> `#29b6f6` |
 | `--sky`    | 12                  | <span class="ansi-swatch" style={{ background: '#2196f3' }} /> `#2196f3` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
 | `--purple` | 5                   | <span class="ansi-swatch" style={{ background: '#651fff' }} /> `#651fff` | <span class="ansi-swatch" style={{ background: '#ae81ff' }} /> `#ae81ff` |
-| `--pink`   | — / 13              | <span class="ansi-swatch" style={{ background: '#ff3bd3' }} /> `#ff3bd3` | <span class="ansi-swatch" style={{ background: '#f26eb4' }} /> `#f26eb4` |
+| `--pink`   | 1 / 13              | <span class="ansi-swatch" style={{ background: '#ff3bd3' }} /> `#ff3bd3` | <span class="ansi-swatch" style={{ background: '#f26eb4' }} /> `#f26eb4` |
 | `--accent` | 13 / 11             | <span class="ansi-swatch" style={{ background: '#ff1a8f' }} /> `#ff1a8f` | <span class="ansi-swatch" style={{ background: '#ffff00' }} /> `#ffff00` |
 | `--url`    | 4 / 12              | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
 
@@ -454,7 +453,8 @@ stay the hot-pink `--accent`.
   grays (`--background1`–`3`, `--foreground1`) stay literal.
 - `--url` uses slot 4 in light mode and slot 12 in dark mode.
 - `--h1` follows `--accent` (slot 13 in light, slot 11 in dark);
-  `--h2` through `--h6` use slots 4, 2, 5, 9, and 1.
+  `--h2` through `--h6` use `--blue`, `--green`, `--purple`, `--orange`
+  and `--red`.
 - In doc pages, `::selection` and keyboard focus are reverse video:
   `--foreground0` on `--background0`, swapped.
 
