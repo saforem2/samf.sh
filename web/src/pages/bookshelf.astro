@@ -129,7 +129,7 @@ const date = new Intl.DateTimeFormat('en-US', {
     .book {
         min-width: 0;
     }
-    #main-content .book a {
+    :global(#main-content) .book a {
         display: flex;
         flex-direction: column;
         gap: 0.3rem;
@@ -149,7 +149,7 @@ const date = new Intl.DateTimeFormat('en-US', {
     .book time {
         font-size: 0.85em;
     }
-    #main-content .book img {
+    :global(#main-content) .book img {
         display: block;
         padding: 0;
         border: 0;
@@ -157,6 +157,7 @@ const date = new Intl.DateTimeFormat('en-US', {
 
         width: 100%;
         height: auto;
+        max-width: 100%;
         aspect-ratio: 1;
         object-fit: contain;
         border-radius: 0.35rem;
