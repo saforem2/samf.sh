@@ -4,8 +4,8 @@
         /* ANSI order: black, red, green, yellow, blue, magenta, cyan, white;
            then the eight bright slots. These are also the source hues for
            the existing pastel fills. Slots 2-6, 10-12 and 14 come from the
-           kitty light theme (kitty-config themes/theme-light.conf); 1 and 9
-           are the ghostty cyberdream-light pinks. The greys (0, 7, 8, 15)
+           kitty light theme (kitty-config themes/theme-light.conf); 1 is
+           ghostty cyberdream-light's pink and 9 kitty's red. The greys (0, 7, 8, 15)
            stay page-safe: kitty's are inverted for a light terminal. 13
            keeps the hot-pink accent. */
         --ansi-0: #262626;
@@ -17,7 +17,7 @@
         --ansi-6: #00b2ff;
         --ansi-7: #b5b5b5;
         --ansi-8: #767676;
-        --ansi-9: #ff1a8f;
+        --ansi-9: #ff1744;
         --ansi-10: #00acb0;
         --ansi-11: #ffd43b;
         --ansi-12: #2196f3;
@@ -96,9 +96,8 @@
         --flamingo: oklch(from #f0c6c6 l c h);
         /* Red/orange taken from the lushify-light editor theme
            (ErrorMsg / lualine_a_visual hues). */
-        /* Slots 1 and 9 follow ghostty cyberdream-light, where they are pinks;
-           red and orange keep their own values. */
-        --red: #ff1744;
+        /* Slot 1 is ghostty cyberdream-light's pink, so red is bright red. */
+        --red: var(--ansi-9);
         --orange: #ff5722;
         --peach: oklch(from #ff794e l c h);
         --yellow: var(--ansi-3);
