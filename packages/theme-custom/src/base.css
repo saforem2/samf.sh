@@ -97,13 +97,13 @@
         --peach: oklch(from #ff794e l c h);
         --yellow: var(--ansi-3);
         --green: var(--ansi-2);
-        --sky: oklch(from #91d7e3 l c h);
+        --sky: var(--ansi-12);
         --aqua: var(--ansi-14);
         --sapphire: oklch(from #7dc4e4 l c h);
         --blue: var(--ansi-4);
         --purple: var(--ansi-5);
         --teal: var(--ansi-6);
-        --pink: #ef6292;
+        --pink: var(--ansi-13);
         /* --accent: oklch(from #f92672 l c h); */
         --accent: var(--ansi-13);
         --mauve: oklch(from #c6a0f6 l c h);
@@ -211,7 +211,7 @@
         --lime: var(--ansi-10);
         --green: var(--ansi-2);
         --teal: var(--ansi-6);
-        --sky: oklch(from #91d7e3 l c h);
+        --sky: var(--ansi-12);
         --sapphire: oklch(from #7dc4e4 l c h);
         --blue: var(--ansi-4);
         --purple: var(--ansi-5);
