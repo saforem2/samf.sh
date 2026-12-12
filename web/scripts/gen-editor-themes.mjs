@@ -6,6 +6,7 @@
 // Writes:
 //   src/styles/themes/editor-themes.css  palette + code-role variables
 //   src/data/editor-themes.json          id / label / dark, for the menus
+//   src/data/editor-palettes.json        resolved colours, for build-time use
 //
 // Each theme's palette comes from its own editor colours: background and
 // foreground from `editor.*`, the 16 ANSI slots from `terminal.ansi*`, and
@@ -31,26 +32,42 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const THEMES = [
     {
         id: 'github-light',
+        family: 'GitHub',
         shiki: 'github-light',
         label: 'GitHub Light',
         accent: '#0366d6',
     },
     {
         id: 'github-dark',
+        family: 'GitHub',
         shiki: 'github-dark',
         label: 'GitHub Dark',
         accent: '#79b8ff',
     },
     {
         id: 'ayu-light',
+        family: 'Ayu',
         shiki: 'ayu-light',
         label: 'Ayu Light',
         accent: '#f29718',
     },
-    { id: 'ayu-dark', shiki: 'ayu-dark', label: 'Ayu Dark', accent: '#e6b450' },
-    { id: 'dracula', shiki: 'dracula', label: 'Dracula', accent: '#ff79c6' },
+    {
+        id: 'ayu-dark',
+        family: 'Ayu',
+        shiki: 'ayu-dark',
+        label: 'Ayu Dark',
+        accent: '#e6b450',
+    },
+    {
+        id: 'dracula',
+        family: 'Dracula',
+        shiki: 'dracula',
+        label: 'Dracula',
+        accent: '#ff79c6',
+    },
     {
         id: 'one-light',
+        family: 'One',
         shiki: 'one-light',
         label: 'One Light',
         accent: '#526fff',
@@ -75,18 +92,21 @@ const THEMES = [
     },
     {
         id: 'one-dark',
+        family: 'One',
         shiki: 'one-dark-pro',
         label: 'One Dark',
         accent: '#61afef',
     },
     {
         id: 'material',
+        family: 'Material',
         shiki: 'material-theme',
         label: 'Material',
         accent: '#80cbc4',
     },
     {
         id: 'material-light',
+        family: 'Material',
         shiki: 'material-theme-lighter',
         label: 'Material Light',
         accent: '#39adb5',
@@ -306,6 +326,7 @@ const h = await createHighlighter({
 })
 
 const registry = []
+const palettes = {}
 const blocks = []
 
 for (const t of THEMES) {
@@ -382,7 +403,20 @@ for (const t of THEMES) {
         code[role] = withContrast(raw, bg0, role === 'comment' ? 3 : 4.5, dark)
     }
 
-    registry.push({ id: t.id, label: t.label, dark })
+    // Resolved colours for build-time consumers that can't read CSS
+    // variables (the giscus iframe theme: src/utils/giscus-theme.ts).
+    palettes[t.id] = {
+        dark,
+        background: bgs,
+        foreground: [fg0, fg1, fg2, fg3],
+        accent,
+        url,
+        red: named.red,
+        green: named.green,
+        yellow: named.yellow,
+        code,
+    }
+    registry.push({ id: t.id, label: t.label, family: t.family, dark })
 
     const v = (name, value) => `    --${name}: ${value};`
     const lines = [
@@ -524,5 +558,9 @@ writeFileSync(
 writeFileSync(
     join(ROOT, 'src/data/editor-themes.json'),
     JSON.stringify(registry, null, 4) + '\n',
+)
+writeFileSync(
+    join(ROOT, 'src/data/editor-palettes.json'),
+    JSON.stringify(palettes, null, 4) + '\n',
 )
 console.log(registry.map((r) => `${r.id}${r.dark ? ' (dark)' : ''}`).join(', '))

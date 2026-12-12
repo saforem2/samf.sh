@@ -1830,6 +1830,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
 </style>
 
 <script>
+    import { applyTheme, THEME_STORAGE_KEY } from '@/utils/theme-picker'
     import { applyVimNavigation, isUserTyping } from '@/utils/vim'
 
     // ── Inline TOC: clone the page's heading outline (rendered into
@@ -1986,39 +1987,14 @@ const ICON_GUESTBOOK = '\u{f15b}'
         )
     }
 
-    // Theme management (moved from NavbarMinimal)
-    const root = document.documentElement
-    const themeStorageKey = 'webtui-theme'
+    // Theme management: shared with the command window's dropdown
+    // (src/utils/theme-picker.ts).
+    const themeStorageKey = THEME_STORAGE_KEY
     const themeButtons = Array.from(
         document.querySelectorAll('[data-theme-option]'),
     ) as HTMLButtonElement[]
     const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
-
-    const resolveTheme = (theme: string) =>
-        theme === 'auto'
-            ? colorSchemeQuery.matches
-                ? 'custom-dark'
-                : 'custom-light'
-            : theme
-
-    const setTheme = (theme: string) => {
-        // Apply the resolved theme to the DOM (so CSS selectors keep
-        // working) but remember the user's literal choice in storage —
-        // including 'auto' — so the picker can show the right active
-        // pill and live-follow OS preference flips.
-        const resolved = resolveTheme(theme)
-        if (root.getAttribute('data-webtui-theme') !== resolved) {
-            root.setAttribute('data-webtui-theme', resolved)
-        }
-        themeButtons.forEach((button) => {
-            const value = button.getAttribute('data-theme-option')
-            const isActive = value === theme
-            button.setAttribute('aria-selected', String(isActive))
-            button.setAttribute('variant-', 'background1')
-            button.setAttribute('data-active', String(isActive))
-        })
-        localStorage.setItem(themeStorageKey, theme)
-    }
+    const setTheme = applyTheme
 
     const storedTheme = localStorage.getItem(themeStorageKey)
     if (storedTheme) {

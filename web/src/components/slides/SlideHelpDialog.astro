@@ -8,21 +8,9 @@
  *    heading; clicking a TOC entry jumps to that slide
  *  - Keybinds reference
  */
-import { EDITOR_THEME_OPTIONS } from '@/utils/theme-registry'
-const themeOptions = {
-    // `auto` was missing here while Filter.astro (which this claims to
-    // mirror) has had it all along -- and the runtime below already
-    // handles it, including the prefers-color-scheme listener that
-    // re-applies on system change. Only the chip was absent.
-    auto: 'Auto (system)',
-    'custom-light': 'Light',
-    'custom-dark': 'Dark',
-    catppuccin: 'Catppuccin Mocha',
-    'catppuccin-latte': 'Catppuccin Latte',
-    ...EDITOR_THEME_OPTIONS,
-    doe: 'DOE',
-    alcf: 'ALCF',
-}
+import { THEME_OPTIONS } from '@/utils/theme-registry'
+// Mirrors the command window: same themes, same order.
+const themeOptions = THEME_OPTIONS
 // Body font chips for decks: IBM Plex first (the deck default), then
 // mIosevka, the proportional Iosevka cuts, then the generic system stacks.
 const fontRows: { options: [string, string][] }[] = [
