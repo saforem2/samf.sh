@@ -466,5 +466,8 @@
 
        Component-scoped scrollers that deliberately want a persistent thin bar
        (e.g. the landing-page widget panes) set their own scrollbar-color
-       locally — those are unaffected by this. */
+       locally — those are unaffected by this.
+
+       The samf.sh site does opt in (web/src/styles/global.css), trading the
+       overlay behaviour for scrollbars in the theme's colours. */
 }
