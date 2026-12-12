@@ -1,0 +1,47 @@
+[
+    {
+        "id": "github-light",
+        "label": "GitHub Light",
+        "dark": false
+    },
+    {
+        "id": "github-dark",
+        "label": "GitHub Dark",
+        "dark": true
+    },
+    {
+        "id": "ayu-light",
+        "label": "Ayu Light",
+        "dark": false
+    },
+    {
+        "id": "ayu-dark",
+        "label": "Ayu Dark",
+        "dark": true
+    },
+    {
+        "id": "dracula",
+        "label": "Dracula",
+        "dark": true
+    },
+    {
+        "id": "one-light",
+        "label": "One Light",
+        "dark": false
+    },
+    {
+        "id": "one-dark",
+        "label": "One Dark",
+        "dark": true
+    },
+    {
+        "id": "material",
+        "label": "Material",
+        "dark": true
+    },
+    {
+        "id": "material-light",
+        "label": "Material Light",
+        "dark": false
+    }
+]

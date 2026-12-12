@@ -3,6 +3,7 @@
 // Discussions are enabled on saforem2/samf.sh; the giscus GitHub App
 // must stay installed on this repo with access to it.
 // Docs: https://giscus.app
+import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
 ---
 
 <aside class="giscus-comments" aria-labelledby="comments-heading">
@@ -13,14 +14,15 @@
         (preview host on PRs, samf.sh in production). Off https the iframe
         refuses the stylesheet, so fall back to giscus's built-in light/dark. */
     }
-    <script is:inline>
+    <script is:inline define:vars={{ darkEditorThemes: DARK_EDITOR_THEME_IDS }}>
         ;(() => {
             const onHttps = location.protocol === 'https:'
             const base = `${location.origin}/themes`
-            const dark = /dark|mocha|alcf/i.test(
-                document.documentElement.getAttribute('data-webtui-theme') ??
-                    '',
-            )
+            const themeName =
+                document.documentElement.getAttribute('data-webtui-theme') ?? ''
+            const dark =
+                /dark|mocha|alcf/i.test(themeName) ||
+                darkEditorThemes.includes(themeName)
             const s = document.createElement('script')
             s.src = 'https://giscus.app/client.js'
             for (const [k, v] of Object.entries({
@@ -58,6 +60,7 @@
 </aside>
 
 <script>
+    import { isDarkThemeName } from '@/utils/theme-registry'
     // The giscus iframe is a separate document: it can't see the site's CSS,
     // and data-theme stays whatever it was baked to at build time. Keep it in
     // step with the site's theme (the [data-webtui-theme] attribute the theme
@@ -75,7 +78,7 @@
     const pick = (light: string, dark: string, isDark: boolean) =>
         isDark ? dark : light
     const themeFor = (name: string | null): string => {
-        const isDark = /dark|mocha|alcf/i.test(name ?? '')
+        const isDark = isDarkThemeName(name)
         if (!onHttps) return pick('light', 'dark', isDark)
         return pick(
             `${base}/giscus-light.css`,

@@ -4,6 +4,7 @@ import {
     customDarkTheme,
     customLightTheme,
     catppuccinMocha,
+    paletteTheme,
 } from '@/shiki-themes.mjs'
 type LineHighlight = 'add' | 'remove' | 'change'
 
@@ -31,6 +32,7 @@ const shikiThemes = {
     'custom-dark': customDarkTheme,
     'custom-light': customLightTheme,
     catppuccin: catppuccinMocha,
+    palette: paletteTheme,
 } as const
 
 const highlighter = await getSingletonHighlighter({

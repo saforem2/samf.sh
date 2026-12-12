@@ -45,6 +45,8 @@
 @import '@/styles/themes/doe.css';
 @import '@/styles/themes/alcf.css';
 @import '@/styles/themes/pytorch.css';
+/* Generated: GitHub, Ayu, Dracula, One, Material (scripts/gen-editor-themes.mjs). */
+@import '@/styles/themes/editor-themes.css';
 @import '@/styles/pele.css';
 
 .flex-container.icon-flex a {
