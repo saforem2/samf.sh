@@ -62,10 +62,10 @@ const pageIndex = sortedPages.findIndex((page) =>
     compareUrlPaths(page.id, Astro.url.pathname),
 )
 const nextDoc =
-    pageIndex === sortedPages.length - 1
+    pageIndex < 0 || pageIndex === sortedPages.length - 1
         ? undefined
         : sortedPages.at(pageIndex + 1)
-const prevDoc = pageIndex === 0 ? undefined : sortedPages.at(pageIndex - 1)
+const prevDoc = pageIndex <= 0 ? undefined : sortedPages.at(pageIndex - 1)
 
 const allTocHeadings: DocHeading[] = [
     { depth: 1, text: frontmatter.title, slug: 'toc-page-title' },
