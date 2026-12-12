@@ -74,13 +74,14 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     foreground: '#444444',
     background: '#FFFFFF',
     // New kitty light palette (kitty-config themes/theme-light.conf):
-    // color4 blue #0068FE, color5 purple #651FFF. Types are purple like
-    // the keywords, subscripted generics (List[...]) kitty color1 red
-    // #FF1744. Defs are blue; calls and builtins (sorted, len) are pink
-    // #FF4BD3 (also self and string quotes); True/False/None use kitty
-    // color3 orange #FF794E; parameters and members are cyan #00838F; docstrings
-    // are comment gray #9B9FA6. Defs, calls, builtins, parameters, types
-    // and self are italic (as in catppuccin-latte).
+    // color4 blue #0068FE, color5 purple #651FFF for keywords. Types
+    // (float, bool, class names) are OneLight amber #C18401; subscripted
+    // generics (List[...]) kitty color1 red #FF1744. Defs are blue; calls
+    // and builtins (sorted, len) are pink #FF4BD3 (also self and string
+    // quotes); True/False/None use kitty color3 orange #FF794E; parameters
+    // and members are cyan #00838F; docstrings are gray #8A8F98, a step
+    // darker than comments. Defs, calls, builtins, parameters, types and
+    // self are italic (as in catppuccin-latte).
     remap: { '#9A77CF': '#651FFF', '#118DC3': '#0068FE' },
     rules: [
         // comments / punctuation — Comment / Delimiter
@@ -167,7 +168,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // docstrings read as comments: gray
         [
             ['string.quoted.docstring', 'string.quoted.docstring.multi.python'],
-            '#9B9FA6',
+            '#8A8F98',
         ],
         // ...including the triple quotes, which otherwise take string-quote pink
         [
@@ -175,7 +176,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'string.quoted.docstring punctuation.definition.string.begin',
                 'string.quoted.docstring punctuation.definition.string.end',
             ],
-            '#9B9FA6',
+            '#8A8F98',
         ],
         [
             ['string.unquoted.argument.shell', 'string.unquoted.argument'],
@@ -208,7 +209,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.primitive',
                 'support.type.python',
             ],
-            '#651FFF',
+            '#C18401',
             'italic',
         ],
         // @module — #0068fe, kitty light color4. Shiki's TextMate
