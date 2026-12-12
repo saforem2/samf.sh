@@ -65,12 +65,16 @@ export const THEME_OPTIONS: Record<string, string> = Object.fromEntries(
     THEME_GROUPS.flatMap((g) => g.options),
 )
 
-// Every pickable theme (no 'auto'), with its appearance, for the theme
-// dialog's Light / Dark card grids. Order follows THEME_GROUPS.
+// Deck templates: offered in the slide help dialog, not on normal pages.
+export const SLIDE_ONLY_THEMES = ['doe', 'alcf']
+
+// Every theme pickable on a normal page (no 'auto', no deck templates),
+// with its appearance, for the Light / Dark card grids. Order follows
+// THEME_GROUPS.
 const DARK_SITE_THEMES = ['custom-dark', 'catppuccin']
 export const THEME_LIST: { id: string; label: string; dark: boolean }[] =
     THEME_GROUPS.flatMap((g) => g.options)
-        .filter(([id]) => id !== 'auto')
+        .filter(([id]) => id !== 'auto' && !SLIDE_ONLY_THEMES.includes(id))
         .map(([id, label]) => ({
             id,
             label,
