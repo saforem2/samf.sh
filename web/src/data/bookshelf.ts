@@ -16,7 +16,7 @@ export const books: Audiobook[] = [
         lastListened: '2026-12-12',
     },
     {
-        title: 'Listen history                                                Children of Memory',
+        title: 'Children of Memory',
         author: 'Adrian Tchaikovsky',
         asin: 'B0B8446C65',
         cover: '/bookshelf/B0B8446C65.webp',
