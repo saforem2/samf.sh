@@ -1867,7 +1867,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
 </style>
 
 <script>
-    import { applyTheme, THEME_STORAGE_KEY } from '@/utils/theme-picker'
+    import { applyTheme, initTheme } from '@/utils/theme-picker'
     import { applyVimNavigation, isUserTyping } from '@/utils/vim'
 
     // ── Inline TOC: clone the page's heading outline (rendered into
@@ -2020,26 +2020,12 @@ const ICON_GUESTBOOK = '\u{f15b}'
         )
     }
 
-    // Theme management: shared with the command window's dropdown
-    // (src/utils/theme-picker.ts).
-    const themeStorageKey = THEME_STORAGE_KEY
+    // Theme switching lives in src/utils/theme-picker.ts.
     const themeButtons = Array.from(
         document.querySelectorAll('[data-theme-option]'),
     ) as HTMLButtonElement[]
-    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const setTheme = applyTheme
-
-    const storedTheme = localStorage.getItem(themeStorageKey)
-    if (storedTheme) {
-        setTheme(storedTheme)
-    }
-
-    // If the user is on 'auto', re-resolve when the OS preference flips.
-    colorSchemeQuery.addEventListener('change', () => {
-        if (localStorage.getItem(themeStorageKey) === 'auto') {
-            setTheme('auto')
-        }
-    })
+    initTheme()
 
     themeButtons.forEach((button) => {
         button.addEventListener('click', () => {

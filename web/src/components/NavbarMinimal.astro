@@ -41,6 +41,11 @@ import Filter from '@/components/Filter.astro'
 </style>
 
 <script>
+    import {
+        applyTheme,
+        initTheme,
+        watchThemeDropdowns,
+    } from '@/utils/theme-picker'
     import { isUserTyping } from '@/utils/vim'
 
     const searchDialog = document.getElementById(
@@ -50,85 +55,17 @@ import Filter from '@/components/Filter.astro'
         'theme-dialog',
     ) as HTMLDialogElement
 
-    const root = document.documentElement
-    const themeStorageKey = 'webtui-theme'
-    const themeDropdowns = Array.from(
-        document.querySelectorAll('[data-theme-dropdown="true"]'),
-    ) as HTMLElement[]
+    // Theme switching lives in src/utils/theme-picker.ts.
     const themeButtons = Array.from(
         document.querySelectorAll('[data-theme-option]'),
     ) as HTMLButtonElement[]
-    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
-
-    const resolveTheme = (theme: string) =>
-        theme === 'auto'
-            ? colorSchemeQuery.matches
-                ? 'custom-dark'
-                : 'custom-light'
-            : theme
-
-    const setTheme = (theme: string) => {
-        // Apply the resolved theme to the DOM (so CSS selectors keep
-        // working) but remember the user's literal choice in storage —
-        // including 'auto' — so the picker can show the right active
-        // pill and live-follow OS preference flips.
-        const resolved = resolveTheme(theme)
-        if (root.getAttribute('data-webtui-theme') !== resolved) {
-            root.setAttribute('data-webtui-theme', resolved)
-        }
-
-        themeDropdowns.forEach((dropdown) => {
-            if (dropdown.getAttribute('data-value') !== theme) {
-                dropdown.setAttribute('data-value', theme)
-            }
-        })
-
-        themeButtons.forEach((button) => {
-            const value = button.getAttribute('data-theme-option')
-            const isActive = value === theme
-            button.setAttribute('aria-selected', String(isActive))
-            button.setAttribute('variant-', 'background1')
-            button.setAttribute('data-active', String(isActive))
-        })
-
-        localStorage.setItem(themeStorageKey, theme)
-    }
-
-    const storedTheme = localStorage.getItem(themeStorageKey)
-    if (storedTheme) {
-        setTheme(storedTheme)
-    } else {
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-            .matches
-            ? 'custom-dark'
-            : 'custom-light'
-        setTheme(systemTheme)
-    }
-
-    // Live-follow OS preference flips when the user chose 'auto'.
-    colorSchemeQuery.addEventListener('change', () => {
-        if (localStorage.getItem(themeStorageKey) === 'auto') {
-            setTheme('auto')
-        }
-    })
-
-    themeDropdowns.forEach((dropdown) => {
-        new MutationObserver(() => {
-            const value = dropdown.getAttribute('data-value')
-            if (value && root.getAttribute('data-webtui-theme') !== value) {
-                setTheme(value)
-            }
-        }).observe(dropdown, {
-            attributes: true,
-            attributeFilter: ['data-value'],
-        })
-    })
-
+    initTheme()
+    watchThemeDropdowns()
     themeButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const value = button.getAttribute('data-theme-option')
             if (!value) return
-            setTheme(value)
+            applyTheme(value)
             themeDialog.close()
         })
     })

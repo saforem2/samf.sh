@@ -2,6 +2,11 @@
 import webtuiBase from '@webtui/css/base.css?raw'
 import customTheme from '@webtui/theme-custom?raw'
 import catppuccinTheme from '@webtui/theme-catppuccin?raw'
+// Linked, not inlined: one cached file instead of a copy per example.
+import editorThemesUrl from '@/styles/themes/editor-themes.css?url'
+import doeThemeUrl from '@/styles/themes/doe.css?url'
+import alcfThemeUrl from '@/styles/themes/alcf.css?url'
+import { THEME_OPTIONS } from '@/utils/theme-registry'
 
 import Dropdown from '@/components/ui/Dropdown.astro'
 import Tabs from '@/components/ui/Tabs.astro'
@@ -19,9 +24,18 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 }
 
 const { html, css, stylesheets, themes, ...rest } = Astro.props as Props
+
+// The page's own themes first, then every site theme (the preview follows
+// the page theme, so it has to be able to render all of them).
+const siteThemes = Object.fromEntries(
+    Object.entries(THEME_OPTIONS).filter(([id]) => id !== 'auto'),
+)
+const themeItems = { ...themes, ...siteThemes }
 ---
 
-<doc-example {...rest}>
+<doc-example
+    {...rest}
+    data-own-themes={themes ? Object.keys(themes).join(' ') : undefined}>
     <div id="container">
         <div id="content">
             <iframe
@@ -32,6 +46,9 @@ const { html, css, stylesheets, themes, ...rest } = Astro.props as Props
 <style>${webtuiBase}</style>
 <style>${customTheme}</style>
 <style>${catppuccinTheme}</style>
+<link rel="stylesheet" href="${editorThemesUrl}">
+<link rel="stylesheet" href="${doeThemeUrl}">
+<link rel="stylesheet" href="${alcfThemeUrl}">
 ${stylesheets ? stylesheets.map((stylesheet) => `<style>${stylesheet}</style>`).join('') : ''}
 <style>
 @layer base {
@@ -90,11 +107,7 @@ ${css ? `<style>${css}</style>` : ''}
             </Tabs>
             <Dropdown
                 label="󰏘 Theme "
-                items={{
-                    ...themes,
-                    'custom-dark': 'Dark',
-                    'custom-light': 'Light',
-                }}
+                items={themeItems}
                 data-value={rest['data-initial-theme']}
                 id="theme-dropdown"
                 position="bottom baseline-right"
@@ -299,14 +312,22 @@ ${css ? `<style>${css}</style>` : ''}
                 previewHtml.style.letterSpacing = pageFont.letterSpacing
             }
 
-            // The preview follows the reader's active page theme by default.
-            // Picking from this example's own dropdown is a sticky LOCAL
-            // override: once set, this preview stops following the page.
+            // The preview follows the reader's active page theme when it is
+            // one of this example's own themes (or the example names none);
+            // otherwise it shows its initial theme, so a theme's docs page
+            // demos that theme. Picking from this example's own dropdown is
+            // a sticky LOCAL override: once set, this preview stops
+            // following the page.
             let overridden = false
-            const pageTheme = () =>
-                html.getAttribute('data-webtui-theme') ??
-                initialTheme ??
-                'custom-light'
+            const ownThemes = (self.getAttribute('data-own-themes') ?? '')
+                .split(' ')
+                .filter(Boolean)
+            const pageTheme = () => {
+                const page = html.getAttribute('data-webtui-theme')
+                if (page && (!ownThemes.length || ownThemes.includes(page)))
+                    return page
+                return initialTheme ?? page ?? 'custom-light'
+            }
 
             // The srcdoc bakes in data-initial-theme, so wait until that
             // document has actually parsed before overriding it with the
