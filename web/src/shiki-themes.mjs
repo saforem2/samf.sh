@@ -75,14 +75,17 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     background: '#FFFFFF',
     // New kitty light palette (kitty-config themes/theme-light.conf):
     // color4 blue #0068FE, color5 purple #651FFF for keywords. Types
-    // (float, bool, class names) are OneLight amber #C18401; subscripted
+    // (float, bool, class names) are --orange #FF5722; subscripted
     // generics (List[...]) kitty color1 red #FF1744. Defs are blue; calls
-    // and builtins (sorted, len) are pink #FF4BD3 (also self and string
+    // and builtins (sorted, len) are --pink #FF3BD3 (also self and string
     // quotes); True/False/None use kitty color3 orange #FF794E; parameters
     // and members are cyan #00838F; docstrings are gray #8A8F98, a step
     // darker than comments. Defs, calls, builtins, parameters, types and
     // self are italic (as in catppuccin-latte).
-    remap: { '#9A77CF': '#651FFF', '#118DC3': '#0068FE' },
+    remap: {
+        '#9A77CF': '#651FFF',
+        '#118DC3': '#0068FE',
+    },
     rules: [
         // comments / punctuation — Comment / Delimiter
         // comment body is italic; the delimiter ('#', '//') is not
@@ -94,13 +97,13 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'punctuation.definition.string.begin',
                 'punctuation.definition.string.end',
             ],
-            '#FF4BD3',
+            '#FF3BD3',
         ],
         // @variable — Identifier-ish body text
         [['variable', 'variable.other.readwrite'], '#444444'],
         // @variable.member / @property
         [['variable.other.member', 'variable.other.property'], '#00838F'],
-        // @variable.parameter — Lush @variable.parameter is #e05661
+        // @variable.parameter — Lush @variable.parameter is #FF1744
         [['variable.parameter'], '#00838F', 'italic'],
         // List[float] in an annotation: TextMate scopes the callee name as
         // meta.indexed-name.python under meta.item-access.python (not as a type).
@@ -123,7 +126,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#444444',
             'normal',
         ],
-        // function params: def f(<this>) — Lush @variable.parameter is #e05661
+        // function params: def f(<this>) — Lush @variable.parameter is #FF1744
         [
             [
                 'variable.parameter.function',
@@ -143,7 +146,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#651FFF',
         ],
         // @variable.builtin (self/this) — now theme orange
-        [['variable.language'], '#FF4BD3', 'italic'],
+        [['variable.language'], '#FF3BD3', 'italic'],
         // numbers — @number; blue, matching the theme's module/def blue
         [
             [
@@ -160,10 +163,10 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // @constant.builtin / True, False, None — orange, like builtins
         [['constant.language', 'constant.language.python'], '#FF794E'],
         [['constant.language.boolean', 'constant.language.null'], '#FF794E'],
-        // strings — theme --green (#05a551) for the literal body; the
+        // strings — theme --green (#00B300) for the literal body; the
         // quote/backtick delimiters stay theme orange via the
         // punctuation.definition.string.* override above.
-        [['string'], '#05A551'],
+        [['string'], '#00B300'],
         [
             [
                 'string.quoted',
@@ -171,9 +174,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'string.interpolated',
                 'storage.type.string.python',
             ],
-            '#05A551',
+            '#00B300',
         ],
-        [['string.regexp', 'string.regexp.python'], '#05A551'],
+        [['string.regexp', 'string.regexp.python'], '#00B300'],
         // docstrings read as comments: gray
         [
             ['string.quoted.docstring', 'string.quoted.docstring.multi.python'],
@@ -218,7 +221,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'support.type.primitive',
                 'support.type.python',
             ],
-            '#C18401',
+            '#FF5722',
             'italic',
         ],
         // @module — #0068fe, kitty light color4. Shiki's TextMate
@@ -254,7 +257,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'meta.method-call',
                 'meta.method-call.python',
             ],
-            '#FF4BD3',
+            '#FF3BD3',
         ],
         [
             [
@@ -262,13 +265,13 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'entity.name.function.call',
                 'variable.function',
             ],
-            '#FF4BD3',
+            '#FF3BD3',
             'italic',
         ],
         // @function.builtin — pink italic, like calls
         [
             ['support.function.builtin', 'support.function.builtin.python'],
-            '#FF4BD3',
+            '#FF3BD3',
             'italic',
         ],
         // @attribute / decorators — Attribute #651fff (kitty light color5)
@@ -282,7 +285,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
         // --- base-role overrides (moved out of nvim-light-role.json so
         // that file stays byte-identical to the upstream Lush export) ---
         // markdown / markup literals and fenced code
-        [['string', 'markup.fenced_code', 'markup.inline'], '#05A551'],
+        [['string', 'markup.fenced_code', 'markup.inline'], '#00B300'],
         [
             [
                 'entity.name.tag',
@@ -293,7 +296,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'string.unquoted.plain.out.yaml',
                 'keyword.other.template',
             ],
-            '#05A551',
+            '#00B300',
         ],
         // markdown links + markdown metadata delimiters
         [
@@ -301,7 +304,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'markup.underline.link',
                 'punctuation.definition.metadata.markdown',
             ],
-            '#FF4BD3',
+            '#FF3BD3',
         ],
     ],
 })
