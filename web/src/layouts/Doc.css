@@ -1479,19 +1479,23 @@ h6::before {
         :is(ul, ol):has(> li > pre.astro-code) > li {
             max-width: var(--prose-measure);
         }
-        /* …and let the code block use the full column despite that cap.
-           The <li> is capped at the prose measure, so the block escapes it
-           by sizing against the LIST (which runs the full column) rather
-           than its parent: `100cqw` with the list as the query container.
-           Bounded, not unbounded — `max-width: none` + `width: max-content`
-           let long-line blocks run up to 353px past the column, where
-           #main-content silently clipped them. */
+        /* …and let the code block grow past that cap to the structured
+           measure, like every other code block. The <li> is capped at the
+           prose measure, so the block escapes it by sizing against the
+           LIST rather than its parent: `100cqw` with the list as the query
+           container keeps it inside the column when the column is
+           narrower than the measure. Bounded, not unbounded —
+           `max-width: none` + `width: max-content` let long-line blocks
+           run up to 353px past the column, where #main-content silently
+           clipped them. */
         :is(ul, ol):has(> li > pre.astro-code) {
             container-type: inline-size;
         }
         :is(ul, ol):has(> li > pre.astro-code) > li > pre.astro-code {
-            max-width: 100cqw;
-            width: min(max-content, 100cqw);
+            /* max-content clamped by max-width; `min(max-content, …)` is
+               invalid CSS and was silently dropped. */
+            width: max-content;
+            max-width: min(var(--structured-measure), 100cqw);
         }
 
         strong {
