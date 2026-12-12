@@ -331,3 +331,19 @@
     --pele-series-7: var(--gb-red);
     --pele-series-8: var(--foreground2);
 }
+
+/* ---------- TUI ground rules (every theme) -----------------------------
+   A terminal has one text size and square cells, so diagrams follow suit:
+   every label at --font-size (pele draws titles, edge labels and axis
+   ticks at mixed sizes), and no rounded corners (--pele-radius only
+   reaches some shapes; rounded and stadium nodes and bars bake rx in). */
+.pele text,
+.pele tspan,
+.pele foreignObject * {
+    font-size: var(--font-size) !important;
+}
+
+.pele rect {
+    rx: 0 !important;
+    ry: 0 !important;
+}

@@ -1,4 +1,5 @@
 import { PeleError, renderAsync as renderPele } from 'pele/lazy'
+import type { TextMeasurer } from 'pele/core'
 
 const PAN_STEP = 40
 const ZOOM_STEP = 1.2
@@ -163,6 +164,35 @@ function parseSafePeleSvg(markup: string): SVGSVGElement {
     }
 
     return document.importNode(root, true) as SVGSVGElement
+}
+
+// pele lays secondary text (edge labels, notes, axis ticks, legends) out
+// at 0.875x and 0.75x of fontSize, with no option to change that. The site
+// is a TUI with one text size, and styles/pele.css pins every label to
+// --font-size, so measure every run at that one size: pele then reserves
+// room for the text as it will actually be drawn. Bold/italic still count.
+const STYLE_BOLD = 1
+const STYLE_ITALIC = 2
+function uniformSizeMeasurer(
+    family: string,
+    size: number,
+): TextMeasurer | undefined {
+    const ctx = document.createElement('canvas').getContext('2d')
+    if (!ctx) return undefined
+    const cache = new Map<string, number>()
+    return {
+        width(text, _requested, style) {
+            const key = `${style}\u0000${text}`
+            const hit = cache.get(key)
+            if (hit !== undefined) return hit
+            const italic = style & STYLE_ITALIC ? 'italic ' : ''
+            const bold = style & STYLE_BOLD ? 'bold ' : ''
+            ctx.font = `${italic}${bold}${size}px ${family}`
+            const w = ctx.measureText(text).width
+            cache.set(key, w)
+            return w
+        },
+    }
 }
 
 function applyTransform(svg: SVGElement, state: ViewportState) {
@@ -512,7 +542,15 @@ function stabilizeMermaidSvgLayout() {
         node.setAttribute('width', String(widthRaw))
         node.setAttribute('height', String(heightRaw))
         node.style.setProperty('display', 'block', 'important')
-        node.style.setProperty('width', '100%', 'important')
+        // Draw at 1:1 so diagram text matches --font-size like the rest of
+        // the page: only shrink when the diagram is wider than its column,
+        // never stretch a narrow one up. Slides still fill their column.
+        const onSlide = node.closest("[is-~='slide']") !== null
+        node.style.setProperty(
+            'width',
+            onSlide ? '100%' : `${widthRaw}px`,
+            'important',
+        )
         node.style.setProperty('max-width', '100%', 'important')
 
         const renderedWidth =
@@ -526,12 +564,16 @@ function stabilizeMermaidSvgLayout() {
             .trim()
         const parsedMax = Number.parseFloat(requestedMax)
         const unit = requestedMax.replace(/^[0-9.]+/, '').trim()
+        // On pages, a tall diagram scrolls like any other content instead
+        // of shrinking its text; only slides (or an explicit cap) clamp it.
         const maxHeight =
             Number.isFinite(parsedMax) && unit.startsWith('vh')
                 ? (window.innerHeight * parsedMax) / 100
                 : Number.isFinite(parsedMax) && unit === 'px'
                   ? parsedMax
-                  : window.innerHeight * 0.5
+                  : onSlide
+                    ? window.innerHeight * 0.5
+                    : Infinity
         const naturalHeight = (renderedWidth * heightRaw) / widthRaw
         const resolvedHeight =
             Number.isFinite(naturalHeight) && naturalHeight > 0
@@ -541,7 +583,9 @@ function stabilizeMermaidSvgLayout() {
         node.style.setProperty('height', `${resolvedHeight}px`, 'important')
         node.style.setProperty(
             'max-height',
-            'var(--mermaid-max-height, 50vh)',
+            onSlide
+                ? 'var(--mermaid-max-height, 50vh)'
+                : 'var(--mermaid-max-height, none)',
             'important',
         )
         node.style.setProperty(
@@ -683,13 +727,25 @@ export function initMermaid() {
                 const source = node.dataset.mermaid ?? ''
                 if (!source.trim()) continue
                 const computedStyle = getComputedStyle(node)
+                const fontSize = Number.parseFloat(computedStyle.fontSize) || 16
                 try {
                     const result = await renderPele(source, {
                         fontFamily: computedStyle.fontFamily,
                         fontFamilyMono: computedStyle.fontFamily,
-                        fontSize:
-                            Number.parseFloat(computedStyle.fontSize) || 16,
-                        maxWidth: Math.max(node.clientWidth, 1),
+                        fontSize,
+                        // xychart thins out category labels that don't fit
+                        // their band at the measured size, and its bands are
+                        // narrow in a two-up grid: there the labels fit at
+                        // --font-size but would be dropped if measured at it.
+                        measurer: /^\s*xychart/.test(source)
+                            ? undefined
+                            : uniformSizeMeasurer(
+                                  computedStyle.fontFamily,
+                                  fontSize,
+                              ),
+                        // Leave room for the border the interactive frame
+                        // adds after render, so the SVG isn't scaled by it.
+                        maxWidth: Math.max(node.clientWidth - 4, 1),
                         autoDirection: true,
                         idPrefix: `pele-${++diagramSequence}`,
                     })
