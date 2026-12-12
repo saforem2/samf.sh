@@ -204,7 +204,7 @@ function availableWidth(block: HTMLElement): number {
 // out on a light page. Keep each label's hue and chroma but move its
 // OKLCH lightness away from the background until it clears WCAG AA, so the
 // same source reads in every theme. Labels that already pass are untouched.
-const LABEL_MIN_CONTRAST = 5
+const LABEL_MIN_CONTRAST = 4.5
 let colorProbe: CanvasRenderingContext2D | null | undefined
 function cssToRgb(color: string): [number, number, number] | null {
     colorProbe ??= document
@@ -264,6 +264,103 @@ const toHex = (rgb: number[]) =>
                 .padStart(2, '0'),
         )
         .join('')
+
+// classDef colours are hard-coded hex, usually Catppuccin Mocha. Snap each
+// chromatic fill and stroke to the nearest hue in the active theme's own
+// palette (keeping the source alpha, so 30% tints stay tints); greys,
+// black and white are left alone. Diagrams then speak the theme's colours
+// in every theme, and re-render with the theme when it switches.
+const PALETTE_NAMES = [
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'teal',
+    'aqua',
+    'blue',
+    'purple',
+    'pink',
+]
+const MIN_CHROMA = 0.04
+
+function parseColor(value: string): { rgb: number[]; alpha: number } | null {
+    const hex = value
+        .trim()
+        .match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i)
+    if (hex) {
+        let h = hex[1]
+        if (h.length <= 4) h = [...h].map((c) => c + c).join('')
+        const n = (i: number) => parseInt(h.slice(i, i + 2), 16) / 255
+        return { rgb: [n(0), n(2), n(4)], alpha: h.length === 8 ? n(6) : 1 }
+    }
+    // Inline styles read back normalised, e.g. rgba(250, 179, 135, 0.19).
+    const fn = value.match(
+        /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i,
+    )
+    if (fn) {
+        const a = fn[4]
+            ? fn[4].endsWith('%')
+                ? parseFloat(fn[4]) / 100
+                : parseFloat(fn[4])
+            : 1
+        return {
+            rgb: [fn[1], fn[2], fn[3]].map((c) => Number(c) / 255),
+            alpha: a,
+        }
+    }
+    const rgb = cssToRgb(value)
+    return rgb ? { rgb, alpha: 1 } : null
+}
+
+const hueOf = (rgb: number[]) => {
+    const [, a, b] = rgbToOklab(rgb)
+    return { chroma: Math.hypot(a, b), hue: Math.atan2(b, a) }
+}
+
+function themePalette(style: CSSStyleDeclaration) {
+    const seen = new Set<string>()
+    return PALETTE_NAMES.flatMap((name) => {
+        const value = style.getPropertyValue(`--${name}`).trim()
+        const rgb = value ? cssToRgb(value) : null
+        if (!rgb) return []
+        const hex = toHex(rgb)
+        if (seen.has(hex)) return []
+        seen.add(hex)
+        const { chroma, hue } = hueOf(rgb)
+        return chroma < MIN_CHROMA ? [] : [{ rgb, hue }]
+    })
+}
+
+function snapToThemePalette(
+    svg: SVGSVGElement,
+    palette: ReturnType<typeof themePalette>,
+) {
+    if (palette.length === 0) return
+    for (const el of svg.querySelectorAll<SVGElement>(
+        '[style*="fill"], [style*="stroke"]',
+    )) {
+        for (const prop of ['fill', 'stroke']) {
+            const parsed = parseColor(el.style.getPropertyValue(prop))
+            if (!parsed) continue
+            const { chroma, hue } = hueOf(parsed.rgb)
+            if (chroma < MIN_CHROMA) continue
+            const angle = (h: number) => {
+                const d = Math.abs(h - hue) % (2 * Math.PI)
+                return d > Math.PI ? 2 * Math.PI - d : d
+            }
+            const best = palette.reduce((a, b) =>
+                angle(b.hue) < angle(a.hue) ? b : a,
+            )
+            const alpha =
+                parsed.alpha < 1
+                    ? Math.round(parsed.alpha * 255)
+                          .toString(16)
+                          .padStart(2, '0')
+                    : ''
+            el.style.setProperty(prop, toHex(best.rgb) + alpha)
+        }
+    }
+}
 
 function ensureLabelContrast(svg: SVGSVGElement, background: string) {
     const bg = cssToRgb(background)
@@ -845,6 +942,7 @@ export function initMermaid() {
                     // renderer output as SVG XML and strip active content and
                     // non-local references before adding it to the document.
                     const svg = parseSafePeleSvg(result.svg)
+                    snapToThemePalette(svg, themePalette(computedStyle))
                     ensureLabelContrast(
                         svg,
                         computedStyle
