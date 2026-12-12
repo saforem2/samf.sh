@@ -64,3 +64,17 @@ export const THEME_GROUPS: ThemeGroup[] = [
 export const THEME_OPTIONS: Record<string, string> = Object.fromEntries(
     THEME_GROUPS.flatMap((g) => g.options),
 )
+
+// Every pickable theme (no 'auto'), with its appearance, for the theme
+// dialog's Light / Dark card grids. Order follows THEME_GROUPS.
+const DARK_SITE_THEMES = ['custom-dark', 'catppuccin']
+export const THEME_LIST: { id: string; label: string; dark: boolean }[] =
+    THEME_GROUPS.flatMap((g) => g.options)
+        .filter(([id]) => id !== 'auto')
+        .map(([id, label]) => ({
+            id,
+            label,
+            dark:
+                DARK_SITE_THEMES.includes(id) ||
+                DARK_EDITOR_THEME_IDS.includes(id),
+        }))

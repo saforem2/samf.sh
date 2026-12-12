@@ -1729,6 +1729,22 @@ html[data-webtui-theme='alcf'] .nb-out > .nb-prompt {
     scrollbar-color: var(--foreground2) transparent;
 }
 
+/* Scrollbars follow the active theme: a thin --foreground3 thumb on a
+   clear track, inherited by every scroller. color-scheme makes the rest of
+   the native chrome (form controls, the scrollbar corner) match light or
+   dark. Trade-off: on macOS any scrollbar-color opts out of the auto-hiding
+   overlay scrollbar, so bars stay visible (see the note in theme-custom's
+   base.css). Editor themes set color-scheme in editor-themes.css. */
+html {
+    color-scheme: light;
+    scrollbar-width: thin;
+    scrollbar-color: var(--foreground3) transparent;
+}
+
+html:is([data-webtui-theme='custom-dark'], [data-webtui-theme='catppuccin']) {
+    color-scheme: dark;
+}
+
 /* Every block in a notebook cell spans the full column.
    pre.astro-code is shrink-to-fit upstream, which is right for a lone code
    block in prose but wrong in a stacked run: the 17 input blocks on the 4D
