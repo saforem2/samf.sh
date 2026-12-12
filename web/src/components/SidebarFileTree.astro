@@ -397,9 +397,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                 ><span class="tree-icon root-icon">{ICON_FOLDER_OPEN}</span> samf.sh</a
             >
             {
-                categories.map(([slug, pages], catIdx) => {
-                    const isLastCategory = catIdx === categories.length - 1
-
+                categories.map(([slug, pages]) => {
                     /* ── landing: single file entry ── */
                     if (slug === 'landing') {
                         const landingPage =
@@ -412,8 +410,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                                 href={`/${landingPage.id}`}
                                 class="tree-file tree-entry depth-1"
                                 aria-current={pageCurrent(landingPage.id)}
-                                data-slug={landingPage.id}
-                                data-last={isLastCategory ? '' : undefined}>
+                                data-slug={landingPage.id}>
                                 <span class="tree-line" />
                                 <span class="tree-icon file-icon">
                                     {ICON_FILE}
@@ -433,8 +430,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                                 href="/about"
                                 class="tree-file tree-entry depth-1"
                                 aria-current={pageCurrent('about')}
-                                data-slug="about"
-                                data-last={isLastCategory ? '' : undefined}>
+                                data-slug="about">
                                 <span class="tree-line" />
                                 <span class="tree-icon file-icon">
                                     {ICON_ABOUT}
@@ -455,8 +451,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                                 href="/guestbook"
                                 class="tree-file tree-entry depth-1"
                                 aria-current={pageCurrent('guestbook')}
-                                data-slug="guestbook"
-                                data-last={isLastCategory ? '' : undefined}>
+                                data-slug="guestbook">
                                 <span class="tree-line" />
                                 <span class="tree-icon file-icon">
                                     {ICON_GUESTBOOK}
@@ -484,8 +479,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                                 open={
                                     Boolean(pageCurrent('more')) || isMoreActive
                                 }
-                                class="tree-folder depth-1"
-                                data-last={isLastCategory ? '' : undefined}>
+                                class="tree-folder depth-1">
                                 <summary class="tree-entry">
                                     <span class="tree-line" />
                                     <span class="tree-chevron" />
@@ -711,8 +705,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                         return (
                             <details
                                 open={isCategoryActive}
-                                class="tree-folder depth-1"
-                                data-last={isLastCategory ? '' : undefined}>
+                                class="tree-folder depth-1">
                                 <summary class="tree-entry">
                                     <span class="tree-line" />
                                     <span class="tree-chevron" />
@@ -943,8 +936,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                                 href={`/${slug}`}
                                 class="tree-file tree-entry depth-1"
                                 aria-current={pageCurrent(slug)}
-                                data-slug={slug}
-                                data-last={isLastCategory ? '' : undefined}>
+                                data-slug={slug}>
                                 <span class="tree-line" />
                                 <span class="tree-icon file-icon">
                                     {ICON_FILE}
@@ -963,8 +955,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                                 href={`/${page.id}`}
                                 class="tree-file tree-entry depth-1"
                                 aria-current={pageCurrent(page.id)}
-                                data-slug={page.id}
-                                data-last={isLastCategory ? '' : undefined}>
+                                data-slug={page.id}>
                                 <span class="tree-line" />
                                 <span class="tree-icon file-icon">
                                     {ICON_FILE}
@@ -987,8 +978,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
                     return (
                         <details
                             open={isCategoryActive}
-                            class="tree-folder depth-1"
-                            data-last={isLastCategory ? '' : undefined}>
+                            class="tree-folder depth-1">
                             <summary class="tree-entry">
                                 <span class="tree-line" />
                                 <span class="tree-chevron" />
@@ -1152,6 +1142,16 @@ const ICON_GUESTBOOK = '\u{f15b}'
                     )
                 })
             }
+            <a
+                href="/bookshelf"
+                class="tree-file tree-entry depth-1"
+                aria-current={pageCurrent('bookshelf')}
+                data-slug="bookshelf"
+                data-last="">
+                <span class="tree-line"></span>
+                <span class="tree-icon file-icon">{ICON_FILE}</span>
+                <span class="tree-label">bookshelf</span>
+            </a>
         </div>
     </div>
     {
