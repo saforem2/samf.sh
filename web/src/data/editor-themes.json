@@ -48,6 +48,12 @@
         "dark": true
     },
     {
+        "id": "carbonfox",
+        "label": "Carbonfox",
+        "family": "Carbonfox",
+        "dark": true
+    },
+    {
         "id": "material-light",
         "label": "Material Light",
         "family": "Material",
