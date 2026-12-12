@@ -89,22 +89,37 @@
             '.giscus-comments iframe.giscus-frame',
         )
 
-    const applyTheme = (name: string | null) => {
-        const iframe = frame()
-        if (!iframe?.contentWindow) return
-        iframe.contentWindow.postMessage(
+    // The iframe is created by giscus.js as an empty element that is
+    // navigated to giscus.app afterwards. A postMessage sent before that
+    // navigation commits is refused (target origin mismatch, since
+    // about:blank inherits this origin), so track readiness explicitly:
+    // send on load, and replay the pending theme once loaded.
+    const sendToFrame = (iframe: HTMLIFrameElement, name: string | null) =>
+        iframe.contentWindow?.postMessage(
             { giscus: { setConfig: { theme: themeFor(name) } } },
             'https://giscus.app',
         )
-    }
 
     const current = () =>
         document.documentElement.getAttribute('data-webtui-theme')
 
-    // data-loading="lazy" means the iframe may not exist yet when the user
-    // flips the theme; a theme sent to a missing frame is dropped. Re-apply
-    // to any giscus iframe we see appear too.
     let lastTheme = current()
+    const wire = (iframe: HTMLIFrameElement) => {
+        if (iframe.dataset.themeSyncWired) return
+        iframe.dataset.themeSyncWired = '1'
+        iframe.addEventListener('load', () => {
+            iframe.dataset.themeSyncReady = '1'
+            sendToFrame(iframe, current())
+        })
+    }
+
+    const applyTheme = (name: string | null) => {
+        const iframe = frame()
+        if (!iframe) return
+        wire(iframe)
+        if (iframe.dataset.themeSyncReady) sendToFrame(iframe, name)
+    }
+
     const sync = () => {
         const next = current()
         if (next === lastTheme) return
@@ -115,10 +130,17 @@
         attributes: true,
         attributeFilter: ['data-webtui-theme'],
     })
+
+    // data-loading="lazy": the iframe may not exist until the reader scrolls
+    // to the comment box. Watch for it being inserted, wire it, and let its
+    // load handler push the current theme.
     const host = document.querySelector('.giscus-comments')
     if (host) {
+        const existing = frame()
+        if (existing) wire(existing)
         new MutationObserver(() => {
-            if (frame()) applyTheme(current())
+            const iframe = frame()
+            if (iframe) wire(iframe)
         }).observe(host, { childList: true, subtree: true })
     }
 </script>
