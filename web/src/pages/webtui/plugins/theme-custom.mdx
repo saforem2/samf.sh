@@ -393,31 +393,41 @@ Both variants define `--ansi-0` through `--ansi-15` in ANSI order. The
 slots carry the theme's existing hex values, so the accent hues, pastel
 fills and their transitions are unchanged.
 
-| Slot | Role           | Custom Light          | Custom Dark |
-| ---: | -------------- | --------------------- | ----------- |
-|    0 | Black          | `#262626`             | `#1c1c1c`   |
-|    1 | Red            | `#e05661`             | `#ff6b6b`   |
-|    2 | Green          | `#05a551`             | `#40c057`   |
-|    3 | Yellow         | `#fd971f`             | `#ffe14d`   |
-|    4 | Blue           | `#2196f3`             | `#29b6f6`   |
-|    5 | Magenta        | `#9373d6`             | `#ae81ff`   |
-|    6 | Cyan           | `#00838f`             | `#38d9a9`   |
-|    7 | White          | `#b5b5b5`             | `#b5b5b5`   |
-|    8 | Bright black   | `#767676`             | `#8c8c8c`   |
-|    9 | Bright red     | `#ff5722`             | `#ff8f2b`   |
-|   10 | Bright green   | `#72c67e`             | `#82c91e`   |
-|   11 | Bright yellow  | `#ffc35f`             | `#ffff00`   |
-|   12 | Bright blue    | `oklch(56% 0.25 262)` | `#82b1ff`   |
-|   13 | Bright magenta | `#ff1a8f`             | `#f26eb4`   |
-|   14 | Bright cyan    | `#00b8d4`             | `#00b8d4`   |
-|   15 | Bright white   | `#ffffff`             | `#ffffff`   |
+| Slot | Role           | Custom Light                                                             | Custom Dark                                                              |
+| ---: | -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+|    0 | Black          | <span class="ansi-swatch" style={{ background: '#262626' }} /> `#262626` | <span class="ansi-swatch" style={{ background: '#1c1c1c' }} /> `#1c1c1c` |
+|    1 | Red            | <span class="ansi-swatch" style={{ background: '#e05661' }} /> `#e05661` | <span class="ansi-swatch" style={{ background: '#ff6b6b' }} /> `#ff6b6b` |
+|    2 | Green          | <span class="ansi-swatch" style={{ background: '#05a551' }} /> `#05a551` | <span class="ansi-swatch" style={{ background: '#40c057' }} /> `#40c057` |
+|    3 | Yellow         | <span class="ansi-swatch" style={{ background: '#fd971f' }} /> `#fd971f` | <span class="ansi-swatch" style={{ background: '#ffe14d' }} /> `#ffe14d` |
+|    4 | Blue           | <span class="ansi-swatch" style={{ background: '#0068fe' }} /> `#0068fe` | <span class="ansi-swatch" style={{ background: '#29b6f6' }} /> `#29b6f6` |
+|    5 | Magenta        | <span class="ansi-swatch" style={{ background: '#651fff' }} /> `#651fff` | <span class="ansi-swatch" style={{ background: '#ae81ff' }} /> `#ae81ff` |
+|    6 | Cyan           | <span class="ansi-swatch" style={{ background: '#00838f' }} /> `#00838f` | <span class="ansi-swatch" style={{ background: '#38d9a9' }} /> `#38d9a9` |
+|    7 | White          | <span class="ansi-swatch" style={{ background: '#b5b5b5' }} /> `#b5b5b5` | <span class="ansi-swatch" style={{ background: '#b5b5b5' }} /> `#b5b5b5` |
+|    8 | Bright black   | <span class="ansi-swatch" style={{ background: '#767676' }} /> `#767676` | <span class="ansi-swatch" style={{ background: '#8c8c8c' }} /> `#8c8c8c` |
+|    9 | Bright red     | <span class="ansi-swatch" style={{ background: '#ff5722' }} /> `#ff5722` | <span class="ansi-swatch" style={{ background: '#ff8f2b' }} /> `#ff8f2b` |
+|   10 | Bright green   | <span class="ansi-swatch" style={{ background: '#72c67e' }} /> `#72c67e` | <span class="ansi-swatch" style={{ background: '#82c91e' }} /> `#82c91e` |
+|   11 | Bright yellow  | <span class="ansi-swatch" style={{ background: '#ffc35f' }} /> `#ffc35f` | <span class="ansi-swatch" style={{ background: '#ffff00' }} /> `#ffff00` |
+|   12 | Bright blue    | <span class="ansi-swatch" style={{ background: '#2196f3' }} /> `#2196f3` | <span class="ansi-swatch" style={{ background: '#82b1ff' }} /> `#82b1ff` |
+|   13 | Bright magenta | <span class="ansi-swatch" style={{ background: '#ff1a8f' }} /> `#ff1a8f` | <span class="ansi-swatch" style={{ background: '#f26eb4' }} /> `#f26eb4` |
+|   14 | Bright cyan    | <span class="ansi-swatch" style={{ background: '#00b8d4' }} /> `#00b8d4` | <span class="ansi-swatch" style={{ background: '#00b8d4' }} /> `#00b8d4` |
+|   15 | Bright white   | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` |
+
+<style>{`
+.ansi-swatch {
+    display: inline-block;
+    width: 2ch;
+    height: 1em;
+    vertical-align: -0.125em;
+    box-shadow: inset 0 0 0 0.125ch var(--foreground3);
+}
+`}</style>
 
 - `--background0` and `--foreground0` use slots 15 and 0 in light mode,
   switched in dark mode. `--foreground2` (dim text, comments) uses slot 8
   in both; `--foreground3` uses slot 7 in light mode. Dark `--dim-text`
   stays the literal `#999999`. The intermediate panel
   grays (`--background1`–`3`, `--foreground1`) stay literal.
-- `--url` uses slot 12.
+- `--url` uses slot 4.
 - `--h1` follows `--accent` (slot 13 in light, slot 11 in dark);
   `--h2` through `--h6` use slots 4, 2, 5, 9, and 1.
 - In doc pages, `::selection` and keyboard focus are reverse video:
