@@ -76,9 +76,9 @@ export const customLightTheme = withOverrides(nvimLightRole, {
     // New kitty light palette (kitty-config themes/theme-light.conf):
     // color4 blue #0068FE, color5 purple #651FFF. Types are purple like
     // the keywords, subscripted generics (List[...]) kitty color1 red
-    // #FF1744. Defs and calls are pink #FF4BD3 (also self and string
-    // quotes); builtins (sorted, len) and True/False/None use kitty color3
-    // orange #FF794E; parameters and members are cyan #00838F; docstrings
+    // #FF1744. Defs are blue; calls and builtins (sorted, len) are pink
+    // #FF4BD3 (also self and string quotes); True/False/None use kitty
+    // color3 orange #FF794E; parameters and members are cyan #00838F; docstrings
     // are comment gray #9B9FA6. Defs, calls, builtins, parameters, types
     // and self are italic (as in catppuccin-latte).
     remap: { '#9A77CF': '#651FFF', '#118DC3': '#0068FE' },
@@ -222,7 +222,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             ],
             '#0068FE',
         ],
-        // @function / defs — pink italic (kitty color9), like calls
+        // @function / defs — Function #0068fe (kitty light color4), italic
         [
             [
                 'entity.name.function',
@@ -231,7 +231,7 @@ export const customLightTheme = withOverrides(nvimLightRole, {
                 'entity.name.function.method.python',
                 'support.function',
             ],
-            '#FF4BD3',
+            '#0068FE',
             'italic',
         ],
         // @function.call / @function.method.call — pink. The meta.* scopes
@@ -255,10 +255,10 @@ export const customLightTheme = withOverrides(nvimLightRole, {
             '#FF4BD3',
             'italic',
         ],
-        // @function.builtin — kitty color3 orange, apart from call pink
+        // @function.builtin — pink italic, like calls
         [
             ['support.function.builtin', 'support.function.builtin.python'],
-            '#FF794E',
+            '#FF4BD3',
             'italic',
         ],
         // @attribute / decorators — Attribute #651fff (kitty light color5)
