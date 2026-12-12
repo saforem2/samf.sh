@@ -39,29 +39,26 @@ const date = new Intl.DateTimeFormat('en-US', {
         {!books.length && <p>No listens published yet.</p>}
         <div class="covers" role="list">
             {
-                books.map(
-                    ({ title, author, asin, cover, lastListened }, index) => (
-                        <div class="book" role="listitem">
-                            <a href={'https://www.audible.com/pd/' + asin}>
-                                <img
-                                    src={cover}
-                                    alt=""
-                                    width="400"
-                                    height="400"
-                                    loading={index < 6 ? 'eager' : 'lazy'}
-                                />
-                                <strong>{title}</strong>
-                                <span>{author}</span>
-                                {lastListened && (
-                                    <time datetime={lastListened}>
-                                        {date.format(new Date(lastListened))}
-                                    </time>
-                                )}
-                                <small>View on Audible ↗</small>
-                            </a>
+                books.map(({ title, author, cover, lastListened }, index) => (
+                    <div class="book" role="listitem">
+                        <div class="book-details">
+                            <img
+                                src={cover}
+                                alt=""
+                                width="400"
+                                height="400"
+                                loading={index < 6 ? 'eager' : 'lazy'}
+                            />
+                            <strong>{title}</strong>
+                            <span>{author}</span>
+                            {lastListened && (
+                                <time datetime={lastListened}>
+                                    {date.format(new Date(lastListened))}
+                                </time>
+                            )}
                         </div>
-                    ),
-                )
+                    </div>
+                ))
             }
         </div>
         <p id="empty" hidden>No matching titles.</p>
@@ -129,7 +126,7 @@ const date = new Intl.DateTimeFormat('en-US', {
     .book {
         min-width: 0;
     }
-    :global(#main-content) .book a {
+    :global(#main-content) .book-details {
         display: flex;
         flex-direction: column;
         gap: 0.3rem;
@@ -140,11 +137,6 @@ const date = new Intl.DateTimeFormat('en-US', {
         background-image: none;
         line-height: 1.3;
         overflow-wrap: anywhere;
-    }
-    .book small {
-        margin-top: auto;
-        padding-top: 0.7rem;
-        color: var(--orange, currentColor);
     }
     .book time {
         font-size: 0.85em;
@@ -162,9 +154,6 @@ const date = new Intl.DateTimeFormat('en-US', {
         object-fit: contain;
         border-radius: 0.35rem;
         box-shadow: 0 2px 7px #0002;
-    }
-    .book a:is(:hover, :focus-visible) strong {
-        text-decoration: underline;
     }
     [hidden] {
         display: none;
