@@ -25,6 +25,16 @@
         --ansi-14: #25cac8;
         --ansi-15: #ffffff;
 
+        /* Bright variants: names for the ANSI bright slots 8-15. */
+        --bright-black: var(--ansi-8);
+        --bright-red: var(--ansi-9);
+        --bright-green: var(--ansi-10);
+        --bright-yellow: var(--ansi-11);
+        --bright-blue: var(--ansi-12);
+        --bright-magenta: var(--ansi-13);
+        --bright-cyan: var(--ansi-14);
+        --bright-white: var(--ansi-15);
+
         --oklch-scale: 0.85;
         --pre-line-height: 1.3;
         --text: var(--foreground1);
@@ -143,6 +153,16 @@
         --ansi-14: #00b8d4;
         --ansi-15: #ffffff;
 
+        /* Bright variants: names for the ANSI bright slots 8-15. */
+        --bright-black: var(--ansi-8);
+        --bright-red: var(--ansi-9);
+        --bright-green: var(--ansi-10);
+        --bright-yellow: var(--ansi-11);
+        --bright-blue: var(--ansi-12);
+        --bright-magenta: var(--ansi-13);
+        --bright-cyan: var(--ansi-14);
+        --bright-white: var(--ansi-15);
+
         --oklch-scale: 1.15;
         --pre-background: transparent;
         --pre-line-height: 1.3;
@@ -196,7 +216,6 @@
 
         --rosewater: oklch(from #f4dbd6 l c h);
         --flamingo: oklch(from #f0c6c6 l c h);
-        --bright-red: oklch(from #fa5252 l c h);
         /* Accents harmonized to a common band (oklch L≈0.71–0.85, C≈0.13–0.18)
            so the row reads as one set:
              - yellow was #fcc419 to stay in-band; restored to pure #ffff00
