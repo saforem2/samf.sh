@@ -25,14 +25,21 @@
         --ansi-14: #25cac8;
         --ansi-15: #ffffff;
 
-        /* Bright variants: names for the ANSI bright slots 8-15. */
+        /* Bright variants: each named colour lifted +0.06 in OKLCH
+           lightness, same hue, chroma trimmed only to stay inside sRGB.
+           Not ANSI slots: the slots' bright half doesn't line up with
+           these names. */
+        --bright-red: #ff6068;
+        --bright-orange: #fe815e;
+        --bright-yellow: #fe9c7d;
+        --bright-green: #30c72b;
+        --bright-teal: #66c4fe;
+        --bright-aqua: #45dedb;
+        --bright-blue: #3881ff;
+        --bright-sky: #4baaff;
+        --bright-purple: #7151fe;
+        --bright-pink: #fe77d9;
         --bright-black: var(--ansi-8);
-        --bright-red: var(--ansi-9);
-        --bright-green: var(--ansi-10);
-        --bright-yellow: var(--ansi-11);
-        --bright-blue: var(--ansi-12);
-        --bright-magenta: var(--ansi-13);
-        --bright-cyan: var(--ansi-14);
         --bright-white: var(--ansi-15);
 
         --oklch-scale: 0.85;
@@ -156,14 +163,21 @@
         --ansi-14: #00b8d4;
         --ansi-15: #ffffff;
 
-        /* Bright variants: names for the ANSI bright slots 8-15. */
+        /* Bright variants: each named colour lifted +0.06 in OKLCH
+           lightness, same hue, chroma trimmed only to stay inside sRGB.
+           Not ANSI slots: the slots' bright half doesn't line up with
+           these names. */
+        --bright-red: #fe918d;
+        --bright-orange: #feae74;
+        --bright-yellow: #fff6cc;
+        --bright-green: #57d46a;
+        --bright-teal: #53edbc;
+        --bright-aqua: #33cbe8;
+        --bright-blue: #62c8ff;
+        --bright-sky: #a2c5fe;
+        --bright-purple: #bd9cff;
+        --bright-pink: #ff89c5;
         --bright-black: var(--ansi-8);
-        --bright-red: var(--ansi-9);
-        --bright-green: var(--ansi-10);
-        --bright-yellow: var(--ansi-11);
-        --bright-blue: var(--ansi-12);
-        --bright-magenta: var(--ansi-13);
-        --bright-cyan: var(--ansi-14);
         --bright-white: var(--ansi-15);
 
         --oklch-scale: 1.15;
