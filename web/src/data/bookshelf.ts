@@ -72,6 +72,20 @@ export const books: Audiobook[] = [
         lastListened: '2026-05-31',
     },
     {
+        title: 'The Fourth Consort',
+        author: 'Edward Ashton',
+        asin: 'B0D48FNVV3',
+        cover: '/bookshelf/B0D48FNVV3.webp',
+        lastListened: '2026-05-22',
+    },
+    {
+        title: 'The Crypt: Shakedown',
+        author: 'Scott Sigler',
+        asin: 'B0C5N8LQGF',
+        cover: '/bookshelf/B0C5N8LQGF.webp',
+        lastListened: '2026-05-22',
+    },
+    {
         title: 'House of Suns',
         author: 'Alastair Reynolds',
         asin: 'B002V8LCH4',
