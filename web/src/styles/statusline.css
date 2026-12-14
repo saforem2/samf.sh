@@ -178,7 +178,7 @@ a.vsl-crumb:focus-visible {
 .vsl-clock {
     /* Faintest chip: lowest tint, dimmest (foreground3) text. */
     margin-inline-end: 1px;
-    color: var(--text-meta, var(--foreground3));
+    color: oklch(from var(--foreground3) l c h);
     background-color: oklch(
         from var(--foreground2) calc(l * var(--oklch-scale, 1.15)) c h / 0.04
     );
@@ -196,7 +196,7 @@ a.vsl-crumb:focus-visible {
 .vsl-pos {
     margin-inline-end: 1px;
     background-color: var(--vsl-cap-soft);
-    color: var(--text-meta, var(--foreground2));
+    color: oklch(from var(--foreground2) l c h);
     font-variant-numeric: tabular-nums;
 }
 
