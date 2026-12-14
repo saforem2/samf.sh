@@ -65,7 +65,7 @@ export const books: Audiobook[] = [
         lastListened: '2026-06-07',
     },
     {
-        title: 'Harry Potter and the Goblet of Fire (Full-Cast Edition)',
+        title: 'Harry Potter and the Goblet of Fire',
         author: 'J.K. Rowling',
         asin: 'B0F14PB6WN',
         cover: '/bookshelf/B0F14PB6WN.webp',
@@ -107,7 +107,7 @@ export const books: Audiobook[] = [
         lastListened: '2026-05-22',
     },
     {
-        title: 'Harry Potter and the Prisoner of Azkaban (Full-Cast Edition)',
+        title: 'Harry Potter and the Prisoner of Azkaban',
         author: 'J.K. Rowling',
         asin: 'B0F14PK33J',
         cover: '/bookshelf/B0F14PK33J.webp',
@@ -135,7 +135,7 @@ export const books: Audiobook[] = [
         lastListened: '2026-03-15',
     },
     {
-        title: 'Harry Potter and the Chamber of Secrets (Full-Cast Edition)',
+        title: 'Harry Potter and the Chamber of Secrets',
         author: 'J.K. Rowling',
         asin: 'B0F154ZCSN',
         cover: '/bookshelf/B0F154ZCSN.webp',

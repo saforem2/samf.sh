@@ -226,8 +226,10 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
         margin: 0 0 0.4rem;
 
         width: 100%;
+        aspect-ratio: 2 / 3;
         height: auto;
-        aspect-ratio: auto;
+        object-fit: contain;
+        background: color-mix(in srgb, var(--foreground0) 6%, transparent);
         border-radius: 0.35rem;
         box-shadow: 0 2px 7px #0002;
     }
