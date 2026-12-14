@@ -1,6 +1,7 @@
 // Shared per-reload exclusive shuffle for widget accents.
 // Imported as a plain module (not is:inline) so it deduplicates if multiple
 // widgets include it — idempotent guard on window.__wAcReady.
+import { DARK_EDITOR_THEME_IDS } from '@/utils/theme-registry'
 
 export type ShuffleOpts = {
     pool?: string[]
@@ -199,6 +200,7 @@ function solveLightness(
 
 function isLightTheme(): boolean {
     const t = document.documentElement.getAttribute('data-webtui-theme') ?? ''
+    if (DARK_EDITOR_THEME_IDS.includes(t)) return false
     if (/dark|mocha|black|nord|gruvbox-dark|vitesse-dark/.test(t)) return false
     if (/light|latte|doe|alcf|vitesse-light|gruvbox-light/.test(t)) return true
     // Unknown theme: fall back to the page background luminance.

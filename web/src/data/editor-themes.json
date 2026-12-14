@@ -1,0 +1,86 @@
+[
+    {
+        "id": "github-light",
+        "label": "GitHub Light",
+        "family": "GitHub",
+        "dark": false
+    },
+    {
+        "id": "github-dark",
+        "label": "GitHub Dark",
+        "family": "GitHub",
+        "dark": true
+    },
+    {
+        "id": "ayu-light",
+        "label": "Ayu Light",
+        "family": "Ayu",
+        "dark": false
+    },
+    {
+        "id": "ayu-dark",
+        "label": "Ayu Dark",
+        "family": "Ayu",
+        "dark": true
+    },
+    {
+        "id": "dracula",
+        "label": "Dracula",
+        "family": "Dracula",
+        "dark": true
+    },
+    {
+        "id": "one-light",
+        "label": "One Light",
+        "family": "One",
+        "dark": false
+    },
+    {
+        "id": "one-dark",
+        "label": "One Dark",
+        "family": "One",
+        "dark": true
+    },
+    {
+        "id": "material",
+        "label": "Material",
+        "family": "Material",
+        "dark": true
+    },
+    {
+        "id": "oxocarbon-dark",
+        "label": "Oxocarbon Dark",
+        "family": "Oxocarbon",
+        "dark": true
+    },
+    {
+        "id": "oxocarbon-light",
+        "label": "Oxocarbon Light",
+        "family": "Oxocarbon",
+        "dark": false
+    },
+    {
+        "id": "cyberdream-dark",
+        "label": "Cyberdream Dark",
+        "family": "Cyberdream",
+        "dark": true
+    },
+    {
+        "id": "cyberdream-light",
+        "label": "Cyberdream Light",
+        "family": "Cyberdream",
+        "dark": false
+    },
+    {
+        "id": "carbonfox",
+        "label": "Carbonfox",
+        "family": "Carbonfox",
+        "dark": true
+    },
+    {
+        "id": "material-light",
+        "label": "Material Light",
+        "family": "Material",
+        "dark": false
+    }
+]

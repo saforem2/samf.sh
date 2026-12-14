@@ -1,0 +1,175 @@
+---
+// Theme cards: every theme drawn in its own colours, grouped Light / Dark,
+// plus an Auto row. Used by the command window and the ⌘X theme dialog;
+// Filter.astro's script paints, previews and applies them.
+import { THEME_LIST } from '@/utils/theme-registry'
+const DOTS = [
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'teal',
+    'blue',
+    'purple',
+    'pink',
+]
+---
+
+<div class="theme-cards">
+    <button
+        class="theme-option theme-auto"
+        data-theme-option="auto"
+        aria-selected="false">
+        ◐ Auto (system): follow the OS light / dark setting
+    </button>
+    {
+        [false, true].map((dark) => (
+            <section class="theme-mode">
+                <span class="theme-group-label">{dark ? 'Dark' : 'Light'}</span>
+                <div class="theme-grid">
+                    {THEME_LIST.filter((t) => t.dark === dark).map((t) => (
+                        <button
+                            class="theme-option theme-card"
+                            data-theme-option={t.id}
+                            aria-selected="false">
+                            <span class="theme-card-swatch">
+                                <span class="theme-card-row">
+                                    <span class="theme-card-aa">Aa</span>
+                                    <span class="theme-card-chip">~/</span>
+                                </span>
+                                <span class="theme-card-dots">
+                                    {DOTS.map((c) => (
+                                        <i style={`color: var(--${c})`}>●</i>
+                                    ))}
+                                </span>
+                            </span>
+                            <span class="theme-card-name">{t.label}</span>
+                        </button>
+                    ))}
+                </div>
+            </section>
+        ))
+    }
+    <p class="theme-hint">
+        Hover or move onto a theme to try it; click or Enter keeps it. Esc puts
+        the old one back.
+    </p>
+</div>
+
+<style>
+    .theme-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 1lh;
+    }
+
+    /* Light / Dark headings above the card grids (not focusable: the keys
+       move between .theme-option buttons only). */
+    .theme-group-label {
+        display: block;
+        color: var(--foreground2);
+        margin-bottom: 0.5lh;
+    }
+
+    .theme-option {
+        all: unset;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .theme-auto {
+        padding: 0 1ch;
+        border: 1px solid var(--background3);
+        color: var(--foreground1);
+
+        &[aria-selected='true'] {
+            border-color: var(--accent);
+            color: var(--foreground0);
+        }
+    }
+
+    .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(22ch, 1fr));
+        gap: 0.5lh 1ch;
+    }
+
+    /* A card's swatch is drawn in its own theme: the script copies that
+       theme's custom properties onto the swatch when the dialog opens. */
+    .theme-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25lh;
+    }
+
+    .theme-card-swatch {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5lh 1ch;
+        background: var(--background0);
+        color: var(--foreground0);
+        border: 1px solid var(--background3);
+        outline: 2px solid transparent;
+        outline-offset: 1px;
+    }
+
+    .theme-card-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .theme-card-aa {
+        font-weight: var(--font-weight-bold);
+        font-size: 1.2em;
+    }
+
+    .theme-card-chip {
+        padding: 0 0.5ch;
+        background: var(--accent);
+        color: var(--background0);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .theme-card-dots {
+        letter-spacing: -0.1ch;
+        white-space: nowrap;
+        overflow: hidden;
+
+        i {
+            font-style: normal;
+        }
+    }
+
+    .theme-card-name {
+        color: var(--foreground2);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .theme-card:is(:hover, :focus-visible) .theme-card-swatch {
+        outline-color: var(--foreground3);
+    }
+
+    .theme-card[aria-selected='true'] {
+        .theme-card-swatch {
+            outline-color: var(--accent);
+        }
+        .theme-card-name {
+            color: var(--foreground0);
+            font-weight: var(--font-weight-bold);
+
+            &::after {
+                content: ' ✓';
+                color: var(--accent);
+            }
+        }
+    }
+
+    .theme-hint {
+        margin: 0;
+        color: var(--foreground2);
+        font-size: 0.9em;
+    }
+</style>
