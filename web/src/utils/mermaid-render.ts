@@ -379,16 +379,35 @@ function snapToThemePalette(
     }
 }
 
+// What a label actually sits on: its node's own fill when the node has
+// one (blended over the page if translucent), else the page background.
+// Without this, a label written dark for a bright box gets lightened to
+// suit the dark page and ends up grey on that bright box.
+function labelSurface(text: SVGElement, page: number[]): number[] {
+    const shape = text
+        .closest('.pele-node')
+        ?.querySelector<SVGElement>('rect, polygon, path, circle, ellipse')
+    const fill = shape && parseColor(shape.style.getPropertyValue('fill'))
+    if (!fill) return page
+    const opacity = Number.parseFloat(
+        shape.style.getPropertyValue('fill-opacity') || '1',
+    )
+    const a = fill.alpha * (Number.isFinite(opacity) ? opacity : 1)
+    return fill.rgb.map((c, i) => c * a + page[i] * (1 - a))
+}
+
 function ensureLabelContrast(svg: SVGSVGElement, background: string) {
-    const bg = cssToRgb(background)
-    if (!bg) return
-    const darken = luminance(bg) > 0.18
+    const page = cssToRgb(background)
+    if (!page) return
     for (const text of svg.querySelectorAll<SVGElement>(
         'text[style*="fill"]',
     )) {
         const fill = text.style.getPropertyValue('fill')
         const rgb = cssToRgb(fill)
-        if (!rgb || contrast(rgb, bg) >= LABEL_MIN_CONTRAST) continue
+        if (!rgb) continue
+        const bg = labelSurface(text, page)
+        if (contrast(rgb, bg) >= LABEL_MIN_CONTRAST) continue
+        const darken = luminance(bg) > 0.18
         const [L, A, B] = rgbToOklab(rgb)
         let out = rgb
         for (let step = 1; step <= 40; step++) {
