@@ -517,12 +517,6 @@ export const books: Audiobook[] = [
         cover: '/bookshelf/B09S52J27H.webp',
     },
     {
-        title: 'Mysteries of Modern Physics: Time',
-        author: 'Sean Carroll, The Great Courses',
-        asin: 'B00DDXP9YI',
-        cover: '/bookshelf/B00DDXP9YI.webp',
-    },
-    {
         title: 'Our Mathematical Universe',
         author: 'Max Tegmark',
         asin: 'B00HJX0952',
