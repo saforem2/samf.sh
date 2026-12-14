@@ -1657,12 +1657,23 @@ const ICON_GUESTBOOK = '\u{f15b}'
         white-space: pre;
         user-select: none;
     }
+    /* The ancestor span opens every row with half a cell, so its │ columns
+       sit on the same stroke as the parent's ├/└. Text starts 0.5ch past
+       the 2-cell ├─, at the centre of the next cell, which is where a child
+       row's ├/└ stroke sits. */
+    .sidebar-toc .toc-branch:not(.toc-branch-own) {
+        padding-inline-start: 0.5ch;
+    }
+    .sidebar-toc .toc-heading .toc-text {
+        margin-inline-start: 0.5ch;
+    }
     .sidebar-toc .toc-heading {
         display: flex;
         align-items: baseline;
-        /* Text starts 0.5ch past the 2-cell ├─, i.e. at the centre of the
-           next cell, which is where a child row's ├/└ stroke sits. */
-        gap: 0.5ch;
+        /* No flex gap: a gap would also sit between the ancestor │ span and
+           the row's own ├─, pushing a nested row's connector 0.5ch right of
+           where its parent's text starts. Spacing is set per span below. */
+        gap: 0;
         padding-block: 0;
         padding-inline: 0;
         color: var(--foreground2);
