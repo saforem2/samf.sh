@@ -92,69 +92,229 @@ const CARBONFOX = {
     })),
 }
 
-// Carbonfox Light: nightfox ships no light Carbonfox, but every Carbonfox
-// colour is an IBM Carbon palette step (blue 40, purple 40, teal 40, ...).
-// This mirrors it on Carbon's white theme: the same hues at the 60 steps
-// Carbon uses on white, with the 50 steps as brights, and gray 100 text.
-const CARBONFOX_LIGHT = {
-    name: 'carbonfox-light',
-    type: 'light',
+// Themes shiki doesn't bundle, written out from their own sources.
+// ansi: the 16 terminal colours in slot order; tokens: [scopes, colour,
+// fontStyle?] rules for the code colours.
+const ANSI_NAMES = [
+    'Black',
+    'Red',
+    'Green',
+    'Yellow',
+    'Blue',
+    'Magenta',
+    'Cyan',
+    'White',
+    'BrightBlack',
+    'BrightRed',
+    'BrightGreen',
+    'BrightYellow',
+    'BrightBlue',
+    'BrightMagenta',
+    'BrightCyan',
+    'BrightWhite',
+]
+const inlineTheme = (name, type, bg, fg, ansi, tokens) => ({
+    name,
+    type,
     colors: {
-        'editor.background': '#ffffff',
-        'editor.foreground': '#161616',
+        'editor.background': bg,
+        'editor.foreground': fg,
         ...Object.fromEntries(
-            [
-                ['Black', '#393939'],
-                ['Red', '#d02670'],
-                ['Green', '#198038'],
-                ['Yellow', '#007d79'],
-                ['Blue', '#0f62fe'],
-                ['Magenta', '#8a3ffc'],
-                ['Cyan', '#0072c3'],
-                ['White', '#6f6f6f'],
-                ['BrightBlack', '#525252'],
-                ['BrightRed', '#ee5396'],
-                ['BrightGreen', '#24a148'],
-                ['BrightYellow', '#009d9a'],
-                ['BrightBlue', '#4589ff'],
-                ['BrightMagenta', '#a56eff'],
-                ['BrightCyan', '#1192e8'],
-                ['BrightWhite', '#8d8d8d'],
-            ].map(([k, v]) => [`terminal.ansi${k}`, v]),
+            ansi.map((v, i) => [`terminal.ansi${ANSI_NAMES[i]}`, v]),
         ),
     },
-    tokenColors: [
-        ['comment, punctuation.definition.comment', '#6f6f6f', 'italic'],
-        ['keyword, storage.type, storage.modifier', '#8a3ffc'],
-        ['keyword.control', '#6929c4'],
-        ['keyword.operator, punctuation', '#525252'],
-        ['string, punctuation.definition.string', '#198038'],
-        ['string.regexp', '#005d5d'],
-        ['constant.numeric', '#007d79'],
-        ['constant.language, constant.character', '#005d5d'],
-        [
-            'entity.name.type, entity.name.class, support.type, support.class',
-            '#007d79',
-        ],
-        [
-            'entity.name.function, support.function, meta.function-call',
-            '#0043ce',
-        ],
-        ['support.function.builtin, variable.language', '#d02670'],
-        ['variable, variable.other.readwrite', '#262626'],
-        ['variable.parameter', '#0072c3'],
-        [
-            'variable.other.property, variable.other.member, support.type.property-name, meta.property-name',
-            '#0f62fe',
-        ],
-        ['entity.name.tag', '#8a3ffc'],
-        ['entity.other.attribute-name', '#0f62fe'],
-        ['meta.decorator, entity.name.function.decorator', '#9f1853'],
-    ].map(([scope, foreground, fontStyle]) => ({
+    tokenColors: tokens.map(([scope, foreground, fontStyle]) => ({
         scope: scope.split(/,\s*/),
         settings: { foreground, ...(fontStyle ? { fontStyle } : {}) },
     })),
+})
+// Scope groups shared by the inline themes' token lists.
+const S = {
+    comment: 'comment, punctuation.definition.comment',
+    keyword: 'keyword, storage.type, storage.modifier, keyword.control',
+    operator: 'keyword.operator',
+    punct: 'punctuation',
+    string: 'string, punctuation.definition.string',
+    escape: 'constant.character.escape, string.regexp',
+    number: 'constant.numeric',
+    constant: 'constant.language, constant.character',
+    type: 'entity.name.type, entity.name.class, support.type, support.class',
+    func: 'entity.name.function, support.function, meta.function-call',
+    builtin: 'support.function.builtin, variable.language',
+    variable: 'variable, variable.other.readwrite',
+    param: 'variable.parameter',
+    property:
+        'variable.other.property, variable.other.member, support.type.property-name, meta.property-name',
+    tag: 'entity.name.tag',
+    attr: 'entity.other.attribute-name',
 }
+const tokens = (m) =>
+    Object.entries(m).map(([k, v]) =>
+        Array.isArray(v) ? [S[k], ...v] : [S[k], v],
+    )
+
+// Oxocarbon (nyoom-engineering/oxocarbon.nvim): terminal colours from the
+// superset-themes oxocarbon-{dark,light}.json, code colours from
+// oxocarbon.nvim's highlight groups (String base14, Function base08, ...).
+const OXOCARBON_DARK = inlineTheme(
+    'oxocarbon-dark',
+    'dark',
+    '#161616',
+    '#f2f4f8',
+    [
+        '#262626',
+        '#ff7eb6',
+        '#42be65',
+        '#82cfff',
+        '#33b1ff',
+        '#be95ff',
+        '#3ddbd9',
+        '#dde1e6',
+        '#525252',
+        '#ff7eb6',
+        '#42be65',
+        '#82cfff',
+        '#33b1ff',
+        '#be95ff',
+        '#3ddbd9',
+        '#f2f4f8',
+    ],
+    tokens({
+        comment: ['#6f6f6f', 'italic'],
+        keyword: '#78a9ff',
+        operator: '#78a9ff',
+        punct: '#c6c6c6',
+        string: '#be95ff',
+        escape: '#82cfff',
+        number: '#82cfff',
+        constant: '#78a9ff',
+        type: '#78a9ff',
+        func: '#3ddbd9',
+        builtin: '#ff7eb6',
+        variable: '#dde1e6',
+        param: '#dde1e6',
+        property: '#ee5396',
+        tag: '#78a9ff',
+        attr: '#82cfff',
+    }),
+)
+const OXOCARBON_LIGHT = inlineTheme(
+    'oxocarbon-light',
+    'light',
+    '#ffffff',
+    '#161616',
+    [
+        '#161616',
+        '#da1e28',
+        '#198038',
+        '#f1c21b',
+        '#0f62fe',
+        '#8a3ffc',
+        '#1192e8',
+        '#dde1e6',
+        '#525252',
+        '#fa4d56',
+        '#24a148',
+        '#fddc69',
+        '#4589ff',
+        '#a56eff',
+        '#33b1ff',
+        '#ffffff',
+    ],
+    tokens({
+        comment: ['#6f6f6f', 'italic'],
+        keyword: '#ee5396',
+        operator: '#ee5396',
+        punct: '#525252',
+        string: '#be95ff',
+        escape: '#ffab91',
+        number: '#ffab91',
+        constant: '#ee5396',
+        type: '#ee5396',
+        func: '#ff7eb6',
+        builtin: '#673ab7',
+        variable: '#37474f',
+        param: '#37474f',
+        property: '#ff6f00',
+        tag: '#ee5396',
+        attr: '#ffab91',
+    }),
+)
+
+// Cyberdream (scottmckendry/cyberdream.nvim): palette from its colors.lua.
+const cyberdream = (name, type, c) =>
+    inlineTheme(
+        name,
+        type,
+        c.bg,
+        c.fg,
+        [
+            type === 'dark' ? c.bgAlt : c.fg,
+            c.red,
+            c.green,
+            c.yellow,
+            c.blue,
+            c.purple,
+            c.cyan,
+            type === 'dark' ? c.fg : c.grey,
+            c.grey,
+            c.pink,
+            c.green,
+            c.orange,
+            c.blue,
+            c.magenta,
+            c.cyan,
+            type === 'dark' ? c.fg : c.bgAlt,
+        ],
+        tokens({
+            comment: [c.grey, 'italic'],
+            keyword: c.orange,
+            operator: c.purple,
+            punct: c.grey,
+            string: c.green,
+            escape: c.magenta,
+            number: c.pink,
+            constant: c.pink,
+            type: c.purple,
+            func: c.blue,
+            builtin: c.cyan,
+            variable: c.fg,
+            param: c.magenta,
+            property: c.cyan,
+            tag: c.blue,
+            attr: c.orange,
+        }),
+    )
+const CYBERDREAM_DARK = cyberdream('cyberdream-dark', 'dark', {
+    bg: '#16181a',
+    bgAlt: '#1e2124',
+    fg: '#ffffff',
+    grey: '#7b8496',
+    blue: '#5ea1ff',
+    green: '#5eff6c',
+    cyan: '#5ef1ff',
+    red: '#ff6e5e',
+    yellow: '#f1ff5e',
+    magenta: '#ff5ef1',
+    pink: '#ff5ea0',
+    orange: '#ffbd5e',
+    purple: '#bd5eff',
+})
+const CYBERDREAM_LIGHT = cyberdream('cyberdream-light', 'light', {
+    bg: '#ffffff',
+    bgAlt: '#eaeaea',
+    fg: '#16181a',
+    grey: '#7b8496',
+    blue: '#0057d1',
+    green: '#008b0c',
+    cyan: '#008c99',
+    red: '#d11500',
+    yellow: '#997b00',
+    magenta: '#d100bf',
+    pink: '#f40064',
+    orange: '#d17c00',
+    purple: '#a018ff',
+})
 
 const THEMES = [
     {
@@ -232,13 +392,40 @@ const THEMES = [
         accent: '#80cbc4',
     },
     {
-        id: 'carbonfox-light',
-        family: 'Carbonfox',
-        shiki: 'carbonfox-light',
-        theme: CARBONFOX_LIGHT,
-        source: 'IBM Carbon (a light mirror of nightfox.nvim Carbonfox)',
-        label: 'Carbonfox Light',
+        id: 'oxocarbon-dark',
+        family: 'Oxocarbon',
+        shiki: 'oxocarbon-dark',
+        theme: OXOCARBON_DARK,
+        source: 'oxocarbon.nvim',
+        label: 'Oxocarbon Dark',
+        accent: '#33b1ff',
+    },
+    {
+        id: 'oxocarbon-light',
+        family: 'Oxocarbon',
+        shiki: 'oxocarbon-light',
+        theme: OXOCARBON_LIGHT,
+        source: 'oxocarbon.nvim',
+        label: 'Oxocarbon Light',
         accent: '#0f62fe',
+    },
+    {
+        id: 'cyberdream-dark',
+        family: 'Cyberdream',
+        shiki: 'cyberdream-dark',
+        theme: CYBERDREAM_DARK,
+        source: 'cyberdream.nvim',
+        label: 'Cyberdream Dark',
+        accent: '#5ef1ff',
+    },
+    {
+        id: 'cyberdream-light',
+        family: 'Cyberdream',
+        shiki: 'cyberdream-light',
+        theme: CYBERDREAM_LIGHT,
+        source: 'cyberdream.nvim',
+        label: 'Cyberdream Light',
+        accent: '#008c99',
     },
     {
         id: 'carbonfox',
@@ -691,7 +878,7 @@ ${all(' .pele')} {
 
 const header = `/* GENERATED by scripts/gen-editor-themes.mjs -- do not edit by hand.
    Site themes derived from editor themes (shiki's bundled ones, plus
-   Carbonfox from nightfox.nvim, Carbonfox Light from IBM Carbon). */
+   Carbonfox, Oxocarbon and Cyberdream from their own repos). */
 `
 // Format with the repo's prettier settings so `format:check` passes as-is.
 const cssPath = join(ROOT, 'src/styles/themes/editor-themes.css')

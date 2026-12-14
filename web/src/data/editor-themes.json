@@ -48,9 +48,27 @@
         "dark": true
     },
     {
-        "id": "carbonfox-light",
-        "label": "Carbonfox Light",
-        "family": "Carbonfox",
+        "id": "oxocarbon-dark",
+        "label": "Oxocarbon Dark",
+        "family": "Oxocarbon",
+        "dark": true
+    },
+    {
+        "id": "oxocarbon-light",
+        "label": "Oxocarbon Light",
+        "family": "Oxocarbon",
+        "dark": false
+    },
+    {
+        "id": "cyberdream-dark",
+        "label": "Cyberdream Dark",
+        "family": "Cyberdream",
+        "dark": true
+    },
+    {
+        "id": "cyberdream-light",
+        "label": "Cyberdream Light",
+        "family": "Cyberdream",
         "dark": false
     },
     {
