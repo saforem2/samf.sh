@@ -32,6 +32,11 @@ const groups: ShelfGroup[] = (() => {
 })()
 
 const total = books.length
+const shelfHeadings = groups.map((group) => ({
+    depth: 2,
+    text: group.label,
+    slug: `shelf-${group.year ?? 'earlier'}`,
+}))
 
 // Flatten year groups to a display order so the first row loads eagerly.
 const displayOrder = groups.flatMap((group) => group.items)
@@ -44,7 +49,7 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
         title: 'Bookshelf',
         description: "A living index of recent books I've read",
     }}
-    headings={[]}>
+    headings={shelfHeadings}>
     <div class="bookshelf">
         <header>
             <div>
@@ -69,7 +74,9 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
         {
             groups.map((group) => (
                 <section class="shelf" data-year={group.year ?? 'undated'}>
-                    <h2 class="shelf-title">{group.label}</h2>
+                    <h2 id={`shelf-${group.year ?? 'earlier'}`}>
+                        {group.label}
+                    </h2>
                     <div class="covers" role="list">
                         {group.items.map(({ title, author, cover, asin }) => (
                             <div class="book" role="listitem">
@@ -162,17 +169,6 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
         border-radius: 0.4rem;
         padding: 0.6rem 0.8rem;
         width: min(100%, 28ch);
-    }
-    .shelf {
-        margin: 0 0 2rem;
-    }
-    .shelf-title {
-        font-size: 1.1em;
-        letter-spacing: 0.02em;
-        margin: 0 0 0.8rem;
-        padding-bottom: 0.35rem;
-        border-bottom: 1px solid var(--foreground2);
-        color: var(--foreground1);
     }
     .covers {
         display: grid;
