@@ -132,9 +132,10 @@ const id = `about-${kind}-pane`
 
     /* No visible chrome around the table. The head row stays for screen
        readers (its title names the scroll region; `/` still opens the
-       filter, which shows only while open), and the foot row appears only
-       when one of its buttons has keyboard focus. */
-    .about-pane-head,
+       filter, which shows only while open). Head and foot rows both appear
+       while one of their buttons has keyboard focus, so Tab never lands on
+       an invisible control. */
+    .about-pane-head:not(:focus-within),
     .about-pane-foot:not(:focus-within) {
         position: absolute;
         inline-size: 1px;
