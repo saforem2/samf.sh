@@ -150,7 +150,17 @@ const hasSiblingAfter = (items: DocHeading[], index: number) => {
     return false
 }
 
-const ancestorHasSibling = new Map<number, boolean>()
+// Does a later row still hang off the level-`level` stem? True when a
+// heading of that depth follows before anything shallower closes it. Read
+// straight from the list, so a skipped level (H3 → H5 → H4) still draws
+// the │ that carries the H3's stem down to its H4.
+const stemContinues = (items: DocHeading[], index: number, level: number) => {
+    for (let next = index + 1; next < items.length; next += 1) {
+        if (items[next].depth === level) return true
+        if (items[next].depth < level) return false
+    }
+    return false
+}
 const tocLines: TocLine[] = tocHeadings.map((heading, index) => {
     const isLastSibling = !hasSiblingAfter(tocHeadings, index)
 
@@ -161,14 +171,12 @@ const tocLines: TocLine[] = tocHeadings.map((heading, index) => {
         // ├/└ stroke runs straight down from its parent's first letter.
         // U+2007 FIGURE SPACE, not ' ': the sidebar's quasi-proportional
         // font sets a plain space narrower than 1ch, which skewed the stems.
-        ancestorPrefix += ancestorHasSibling.get(level)
+        ancestorPrefix += stemContinues(tocHeadings, index, level)
             ? '│\u2007'
             : '\u2007\u2007'
     }
 
     const branchPrefix = heading.depth === 1 ? '' : isLastSibling ? '└─' : '├─'
-
-    ancestorHasSibling.set(heading.depth, !isLastSibling)
 
     return {
         ...heading,
