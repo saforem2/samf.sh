@@ -1,6 +1,9 @@
 ---
 import Doc from '@/layouts/Doc.astro'
 import { books } from '@/data/bookshelf'
+import sharp from 'sharp'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 interface ShelfGroup {
     label: string
@@ -32,6 +35,16 @@ const groups: ShelfGroup[] = (() => {
 })()
 
 const total = books.length
+// Cover files live in web/public/bookshelf/<asin>.webp at native aspect
+// ratio; read their dimensions here so each <img> carries intrinsic
+// width/height and the grid never letterboxes or shifts on load.
+const dims = new Map<string, { width: number; height: number }>()
+for (const book of books) {
+    const file = join(process.cwd(), 'public', book.cover)
+    const meta = await sharp(readFileSync(file)).metadata()
+    if (meta.width && meta.height)
+        dims.set(book.asin, { width: meta.width, height: meta.height })
+}
 const shelfHeadings = groups.map((group) => ({
     depth: 2,
     text: group.label,
@@ -84,8 +97,8 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
                                     <img
                                         src={cover}
                                         alt=""
-                                        width="240"
-                                        height="360"
+                                        width={dims.get(asin)?.width ?? 480}
+                                        height={dims.get(asin)?.height ?? 480}
                                         loading={
                                             eagerAsins.has(asin)
                                                 ? 'eager'
@@ -172,8 +185,9 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
     }
     .covers {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(160px, 45%), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(170px, 45%), 1fr));
         gap: 2rem clamp(0.8rem, 1.4vw, 1.3rem);
+        align-items: end;
         list-style: none;
         padding: 0;
         margin: 0;
@@ -201,9 +215,7 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
 
         width: 100%;
         height: auto;
-        max-width: 100%;
-        aspect-ratio: 2 / 3;
-        object-fit: cover;
+        aspect-ratio: auto;
         border-radius: 0.35rem;
         box-shadow: 0 2px 7px #0002;
     }
