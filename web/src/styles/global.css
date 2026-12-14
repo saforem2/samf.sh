@@ -1154,9 +1154,9 @@
         /* Breathing room inside the box so the title/body aren't cramped
            against the border/edges. */
         padding: 0.25lh 1ch;
-        /* One line-box of outer margin above, matching paragraphs + inline
-           callouts. */
-        margin-block-start: 1lh;
+        /* One line-box of outer margin above and below, matching paragraphs
+           and inline callouts. */
+        margin-block: 1lh;
         /* Small right margin so the hover down-right box-shadow (2px
            offset) renders instead of being clipped: callouts are otherwise
            flush with #main-content's right edge (overflow-x: hidden). */

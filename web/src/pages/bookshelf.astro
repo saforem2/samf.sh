@@ -1,13 +1,60 @@
 ---
 import Doc from '@/layouts/Doc.astro'
 import { books } from '@/data/bookshelf'
+import sharp from 'sharp'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const date = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-})
+interface ShelfGroup {
+    label: string
+    year: string | null
+    items: typeof books
+}
+
+// Group by listen year (most recent first); entries without a listen date
+// (backfilled from the library export) land in a trailing shelf.
+const groups: ShelfGroup[] = (() => {
+    const byYear = new Map<string, typeof books>()
+    const undated: typeof books = []
+    for (const book of books) {
+        const year = book.lastListened?.slice(0, 4)
+        if (year) {
+            const list = byYear.get(year) ?? []
+            list.push(book)
+            byYear.set(year, list)
+        } else {
+            undated.push(book)
+        }
+    }
+    const dated = [...byYear.entries()]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([year, items]) => ({ label: year, year, items }))
+    return undated.length
+        ? [...dated, { label: 'Earlier', year: null, items: undated }]
+        : dated
+})()
+
+const total = books.length
+// Cover files live in web/public/bookshelf/<asin>.webp at native aspect
+// ratio; read their dimensions here so each <img> carries intrinsic
+// width/height and the grid never letterboxes or shifts on load.
+const dims = new Map<string, { width: number; height: number }>()
+for (const book of books) {
+    const file = join(process.cwd(), 'public', book.cover)
+    const meta = await sharp(readFileSync(file)).metadata()
+    if (meta.width && meta.height)
+        dims.set(book.asin, { width: meta.width, height: meta.height })
+}
+const shelfHeadings = groups.map((group) => ({
+    depth: 2,
+    text: group.label,
+    slug: `shelf-${group.year ?? 'earlier'}`,
+}))
+
+// Flatten year groups to a display order so the first row loads eagerly.
+const displayOrder = groups.flatMap((group) => group.items)
+const eagerCount = 12
+const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
 ---
 
 <Doc
@@ -15,19 +62,19 @@ const date = new Intl.DateTimeFormat('en-US', {
         title: 'Bookshelf',
         description: "A living index of recent books I've read",
     }}
-    headings={[]}>
+    headings={shelfHeadings}>
     <div class="bookshelf">
         <header>
             <div>
                 <p
                     ><span aria-live="polite" id="count"
-                        >{books.length}
-                        {books.length === 1 ? 'title' : 'titles'}</span
+                        >{total}
+                        {total === 1 ? 'title' : 'titles'}</span
                     >
                 </p>
             </div>
             {
-                books.length > 1 && (
+                total > 1 && (
                     <input
                         type="search"
                         placeholder="Search titles or authors"
@@ -36,32 +83,43 @@ const date = new Intl.DateTimeFormat('en-US', {
                 )
             }
         </header>
-        {!books.length && <p>No listens published yet.</p>}
-        <div class="covers" role="list">
-            {
-                books.map(({ title, author, cover, lastListened }, index) => (
-                    <div class="book" role="listitem">
-                        <div class="book-details">
-                            <img
-                                src={cover}
-                                alt=""
-                                width="400"
-                                height="400"
-                                loading={index < 6 ? 'eager' : 'lazy'}
-                            />
-                            <strong>{title}</strong>
-                            <span>{author}</span>
-                            {lastListened && (
-                                <time datetime={lastListened}>
-                                    {date.format(new Date(lastListened))}
-                                </time>
-                            )}
-                        </div>
+        {!total && <p>No listens published yet.</p>}
+        {
+            groups.map((group) => (
+                <section class="shelf" data-year={group.year ?? 'undated'}>
+                    <h2 id={`shelf-${group.year ?? 'earlier'}`}>
+                        {group.label}
+                    </h2>
+                    <div class="covers" role="list">
+                        {group.items.map(({ title, author, cover, asin }) => (
+                            <div class="book" role="listitem">
+                                <div class="book-details">
+                                    <img
+                                        src={cover}
+                                        alt=""
+                                        width={dims.get(asin)?.width ?? 480}
+                                        height={dims.get(asin)?.height ?? 480}
+                                        loading={
+                                            eagerAsins.has(asin)
+                                                ? 'eager'
+                                                : 'lazy'
+                                        }
+                                        fetchpriority={
+                                            eagerAsins.has(asin)
+                                                ? 'high'
+                                                : 'auto'
+                                        }
+                                    />
+                                    <strong>{title}</strong>
+                                    <span>{author}</span>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                ))
-            }
-        </div>
-        <p id="empty" hidden>No matching titles.</p>
+                </section>
+            ))
+        }
+        <p id="empty" hidden> No matching titles. </p>
     </div>
 </Doc>
 
@@ -69,7 +127,12 @@ const date = new Intl.DateTimeFormat('en-US', {
     const search = document.querySelector<HTMLInputElement>(
         '.bookshelf input[type=search]',
     )
-    const items = Array.from(document.querySelectorAll('.bookshelf .book'))
+    const items = Array.from(
+        document.querySelectorAll<HTMLElement>('.bookshelf .book'),
+    )
+    const shelves = Array.from(
+        document.querySelectorAll<HTMLElement>('.bookshelf .shelf'),
+    )
     search?.addEventListener('input', () => {
         const query = search.value.trim().toLowerCase()
         let count = 0
@@ -80,6 +143,12 @@ const date = new Intl.DateTimeFormat('en-US', {
             const match = text.toLowerCase().includes(query)
             item.toggleAttribute('hidden', !match)
             if (match) count++
+        }
+        for (const shelf of shelves) {
+            const anyVisible = Array.from(
+                shelf.querySelectorAll<HTMLElement>('.book'),
+            ).some((el) => !el.hasAttribute('hidden'))
+            shelf.toggleAttribute('hidden', !anyVisible)
         }
         document.getElementById('count')!.textContent =
             count + (count === 1 ? ' title' : ' titles')
@@ -98,11 +167,23 @@ const date = new Intl.DateTimeFormat('en-US', {
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        margin: 2rem 0 1.5rem;
+        margin: 0 0 1.5rem;
+    }
+    /* The site's stacked margins don't collapse inside the article flex
+       column, so the empty action row (2ch top margin) + description
+       (1lh) + this header's old 2rem stacked into a dead zone above the
+       shelf. Pull the column up and keep the shelf heading tight. */
+    :global(#doc-article):has(.bookshelf) .post-meta-empty {
+        margin-block-start: 0;
+    }
+    :global(#doc-article):has(.bookshelf) .post-description {
+        margin-block: 0.5lh 0;
+    }
+    :global(#main-content) .shelf > h2 {
+        margin-block: 1lh 1.25lh;
     }
     p,
-    span,
-    time {
+    span {
         margin: 0;
         color: var(--foreground1);
     }
@@ -117,7 +198,7 @@ const date = new Intl.DateTimeFormat('en-US', {
     }
     .covers {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(175px, 45%), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(170px, 45%), 1fr));
         gap: 2rem clamp(0.8rem, 1.4vw, 1.3rem);
         list-style: none;
         padding: 0;
@@ -138,9 +219,6 @@ const date = new Intl.DateTimeFormat('en-US', {
         line-height: 1.3;
         overflow-wrap: anywhere;
     }
-    .book time {
-        font-size: 0.85em;
-    }
     :global(#main-content) .book img {
         display: block;
         padding: 0;
@@ -149,9 +227,6 @@ const date = new Intl.DateTimeFormat('en-US', {
 
         width: 100%;
         height: auto;
-        max-width: 100%;
-        aspect-ratio: 1;
-        object-fit: contain;
         border-radius: 0.35rem;
         box-shadow: 0 2px 7px #0002;
     }
