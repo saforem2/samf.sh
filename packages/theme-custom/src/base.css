@@ -66,6 +66,13 @@
         --foreground0: var(--ansi-0);
         --foreground1: #4c4c4c;
         --foreground2: var(--ansi-8);
+        /* Text-only tokens for the home widgets (WCAG 4.5:1 on the page and
+           panel greys down to #ebebeb). --text-meta is the dates/years grey;
+           --ink-max-l caps an accent's OKLCH lightness when it is used as
+           text; --dim-opacity turns off opacity dimming of small text. */
+        --text-meta: #696969;
+        --ink-max-l: 0.52;
+        --dim-opacity: 1;
         --foreground3: var(--ansi-7);
         /* Pure gray: light → dark (0 = lightest base) */
         --background0: var(--ansi-15);

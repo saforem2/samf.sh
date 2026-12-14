@@ -285,7 +285,7 @@
 
 <style>
     #progress-bar {
-        color: var(--wbl-accent, var(--blue));
+        color: var(--wbl-ink, var(--wbl-accent, var(--blue)));
         margin-top: 0.25lh;
         --progress-h: 2px;
         /* Inset content off the rounded border — brackets + track don't kiss the edge (Image #14) */
@@ -463,7 +463,10 @@
     }
     #playing {
         --box-border-color: var(--background1);
-        color: var(--widget-accent, var(--red));
+        color: oklch(
+            from var(--widget-accent, var(--red)) min(l, var(--ink-max-l, 1)) c
+                h
+        );
         line-height: 1.2;
         gap: 0;
         padding-inline: 1ch;
@@ -519,8 +522,8 @@
         padding: 0 1ch 0.4lh 1ch;
         margin-bottom: 0.15lh;
         letter-spacing: 0.06em;
-        color: var(--foreground2);
-        opacity: 0.55;
+        color: var(--text-meta, var(--foreground2));
+        opacity: var(--dim-opacity, 0.55);
         text-transform: uppercase;
         min-width: 0;
         box-sizing: border-box;
@@ -563,14 +566,14 @@
             color: inherit;
             white-space: nowrap;
             font-size: 0.85em;
-            opacity: 0.85;
+            opacity: var(--dim-opacity, 0.85);
         }
     }
     :global(.song) {
         display: grid;
         grid-template-columns: var(--history-grid);
         gap: 1ch;
-        padding: 0 1.5ch;
+        padding: max(0px, calc((24px - 1lh) / 2)) 1.5ch;
         margin-inline: -0.5ch;
         color: var(--foreground1);
         text-decoration: none;
@@ -635,7 +638,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
-        color: var(--foreground2);
+        color: var(--text-meta, var(--foreground2));
     }
 
     :global(.album) {
@@ -643,6 +646,6 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
-        color: var(--foreground2);
+        color: var(--text-meta, var(--foreground2));
     }
 </style>

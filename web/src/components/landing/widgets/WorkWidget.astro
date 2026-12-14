@@ -244,7 +244,8 @@ const works = [
         white-space: nowrap;
         min-width: 0;
         flex-shrink: 0;
-        padding: 0 0.5ch;
+        /* 24px tall: the WCAG 2.5.8 minimum touch target. */
+        padding: max(0px, calc((24px - 1lh) / 2)) 0.5ch;
         margin-inline: -0.5ch;
         border-radius: 2px;
 
@@ -282,7 +283,7 @@ const works = [
     }
 
     .ww-year {
-        color: var(--foreground2);
+        color: var(--text-meta, var(--foreground2));
         flex-shrink: 0;
         width: 4ch;
     }
@@ -296,7 +297,7 @@ const works = [
     }
 
     .ww-badge {
-        color: var(--wbl-accent);
+        color: var(--wbl-ink, var(--wbl-accent));
         margin-left: 1ch;
         font-size: 0.85em;
     }

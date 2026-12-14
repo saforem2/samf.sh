@@ -196,6 +196,18 @@
    Idle: flat surface so the keybind underline reads cleanly. Hover: layered
    oklch tint + visible border + accent shadow, matching pre.astro-code's
    language chip. */
+/* Accent as text. Light themes cap its lightness (--ink-max-l) so small
+   text clears 4.5:1; fills and borders keep the full --wbl-accent. */
+#widgets-grid.home-grid > [data-widget-card] {
+    --wbl-ink: oklch(
+        from var(--wbl-accent, var(--foreground2)) min(l, var(--ink-max-l, 1)) c
+            h
+    );
+}
+#widgets-grid.home-grid #intro-widget details > summary {
+    color: var(--text-meta, var(--foreground2));
+}
+
 #widgets-grid.home-grid .wbl-frame-badge {
     position: absolute;
     top: 0;
@@ -213,7 +225,7 @@
     user-select: none;
     pointer-events: auto;
     text-decoration: none;
-    color: var(--wbl-accent);
+    color: var(--wbl-ink, var(--wbl-accent));
     background: var(--background0);
     border: none;
     border-radius: 0;

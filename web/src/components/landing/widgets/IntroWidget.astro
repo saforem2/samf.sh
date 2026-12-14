@@ -415,7 +415,7 @@ const { variant, total, home = false } = Astro.props
     .iw-tagline {
         /* Dimmer than --foreground2, scoped to the tagline only. */
         --foreground3: oklch(from #999 l c h);
-        color: var(--foreground3);
+        color: var(--text-meta, var(--foreground3));
         /* border-bottom: 1pt solid var(--background2); */
         /* border-bottom-width: clamp(1px, 0.1vw, 2px); */
     }
