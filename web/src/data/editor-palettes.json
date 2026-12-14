@@ -311,7 +311,46 @@
             "punctuation": "#89ddff"
         }
     },
-    "carbonfox-light": {
+    "oxocarbon-dark": {
+        "dark": true,
+        "background": [
+            "#161616",
+            "#1e1e1e",
+            "#262626",
+            "#2f2f2f"
+        ],
+        "foreground": [
+            "#f2f4f8",
+            "#dee0e4",
+            "#9c9ea2",
+            "#7a7b7f"
+        ],
+        "accent": "#33b1ff",
+        "url": "#33b1ff",
+        "red": "#ff7eb6",
+        "green": "#42be65",
+        "yellow": "#82cfff",
+        "code": {
+            "comment": "#6f6f6f",
+            "string": "#be95ff",
+            "regex": "#f2f4f8",
+            "escape": "#82cfff",
+            "keyword": "#78a9ff",
+            "operator": "#78a9ff",
+            "function": "#3ddbd9",
+            "type": "#78a9ff",
+            "parameter": "#dde1e6",
+            "property": "#ee5396",
+            "number": "#82cfff",
+            "constant": "#78a9ff",
+            "tag": "#78a9ff",
+            "attribute": "#82cfff",
+            "link": "#f2f4f8",
+            "heading": "#f2f4f8",
+            "punctuation": "#c6c6c6"
+        }
+    },
+    "oxocarbon-light": {
         "dark": false,
         "background": [
             "#ffffff",
@@ -327,27 +366,105 @@
         ],
         "accent": "#0f62fe",
         "url": "#0f62fe",
-        "red": "#d02670",
+        "red": "#da1e28",
         "green": "#198038",
-        "yellow": "#007d79",
+        "yellow": "#b49000",
         "code": {
             "comment": "#6f6f6f",
-            "string": "#198038",
+            "string": "#8a61c6",
             "regex": "#161616",
-            "escape": "#005d5d",
-            "keyword": "#8a3ffc",
-            "operator": "#525252",
-            "function": "#0043ce",
-            "type": "#007d79",
-            "parameter": "#0072c3",
-            "property": "#0f62fe",
-            "number": "#007d79",
-            "constant": "#005d5d",
-            "tag": "#8a3ffc",
-            "attribute": "#0f62fe",
+            "escape": "#ae614a",
+            "keyword": "#d3397f",
+            "operator": "#d3397f",
+            "function": "#c34882",
+            "type": "#d3397f",
+            "parameter": "#37474f",
+            "property": "#c55400",
+            "number": "#ae614a",
+            "constant": "#d3397f",
+            "tag": "#d3397f",
+            "attribute": "#ae614a",
             "link": "#161616",
             "heading": "#161616",
             "punctuation": "#525252"
+        }
+    },
+    "cyberdream-dark": {
+        "dark": true,
+        "background": [
+            "#16181a",
+            "#1e2022",
+            "#26292b",
+            "#2f3133"
+        ],
+        "foreground": [
+            "#ffffff",
+            "#eaeaea",
+            "#a5a5a5",
+            "#818181"
+        ],
+        "accent": "#5ef1ff",
+        "url": "#5ea1ff",
+        "red": "#ff6e5e",
+        "green": "#5eff6c",
+        "yellow": "#f1ff5e",
+        "code": {
+            "comment": "#7b8496",
+            "string": "#5eff6c",
+            "regex": "#ffffff",
+            "escape": "#ff5ef1",
+            "keyword": "#ffbd5e",
+            "operator": "#bd5eff",
+            "function": "#5ea1ff",
+            "type": "#bd5eff",
+            "parameter": "#ff5ef1",
+            "property": "#5ef1ff",
+            "number": "#ff5ea0",
+            "constant": "#ff5ea0",
+            "tag": "#5ea1ff",
+            "attribute": "#ffbd5e",
+            "link": "#ffffff",
+            "heading": "#ffffff",
+            "punctuation": "#7b8496"
+        }
+    },
+    "cyberdream-light": {
+        "dark": false,
+        "background": [
+            "#ffffff",
+            "#f3f3f3",
+            "#e8e8e8",
+            "#dcdcdc"
+        ],
+        "foreground": [
+            "#16181a",
+            "#252729",
+            "#5d5f62",
+            "#7f8284"
+        ],
+        "accent": "#008c99",
+        "url": "#0057d1",
+        "red": "#d11500",
+        "green": "#008b0c",
+        "yellow": "#997b00",
+        "code": {
+            "comment": "#7b8496",
+            "string": "#00890b",
+            "regex": "#16181a",
+            "escape": "#d100bf",
+            "keyword": "#ac6500",
+            "operator": "#a018ff",
+            "function": "#0057d1",
+            "type": "#a018ff",
+            "parameter": "#d100bf",
+            "property": "#00828e",
+            "number": "#ea005f",
+            "constant": "#ea005f",
+            "tag": "#0057d1",
+            "attribute": "#ac6500",
+            "link": "#16181a",
+            "heading": "#16181a",
+            "punctuation": "#6e7788"
         }
     },
     "carbonfox": {
