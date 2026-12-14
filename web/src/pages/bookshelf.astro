@@ -167,7 +167,20 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        margin: 2rem 0 1.5rem;
+        margin: 0 0 1.5rem;
+    }
+    /* The site's stacked margins don't collapse inside the article flex
+       column, so the empty action row (2ch top margin) + description
+       (1lh) + this header's old 2rem stacked into a dead zone above the
+       shelf. Pull the column up and keep the shelf heading tight. */
+    :global(#doc-article):has(.bookshelf) .post-meta-empty {
+        margin-block-start: 0;
+    }
+    :global(#doc-article):has(.bookshelf) .post-description {
+        margin-block: 0.5lh 0;
+    }
+    :global(#main-content) .shelf > h2 {
+        margin-block: 1lh 1.25lh;
     }
     p,
     span {
@@ -187,7 +200,6 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(170px, 45%), 1fr));
         gap: 2rem clamp(0.8rem, 1.4vw, 1.3rem);
-        align-items: end;
         list-style: none;
         padding: 0;
         margin: 0;
