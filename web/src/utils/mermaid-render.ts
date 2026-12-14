@@ -1057,6 +1057,25 @@ export function initMermaid() {
 
     void render()
 
+    // render() skips hidden blocks, so a diagram inside a collapsed fold
+    // misses theme and font changes. Opening a fold doesn't change its
+    // width, so the observer above won't catch it: re-render when a
+    // <details> holding a diagram opens. `toggle` doesn't bubble, hence
+    // the capture listener.
+    document.addEventListener(
+        'toggle',
+        (e) => {
+            const el = e.target
+            if (
+                el instanceof HTMLDetailsElement &&
+                el.open &&
+                Array.from(mermaidBlocks).some((block) => el.contains(block))
+            )
+                scheduleRender()
+        },
+        true,
+    )
+
     new MutationObserver(() => scheduleRender()).observe(
         document.documentElement,
         {
