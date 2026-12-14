@@ -311,6 +311,45 @@
             "punctuation": "#89ddff"
         }
     },
+    "carbonfox-light": {
+        "dark": false,
+        "background": [
+            "#ffffff",
+            "#f3f3f3",
+            "#e8e8e8",
+            "#dcdcdc"
+        ],
+        "foreground": [
+            "#161616",
+            "#252525",
+            "#5d5d5d",
+            "#808080"
+        ],
+        "accent": "#0f62fe",
+        "url": "#0f62fe",
+        "red": "#d02670",
+        "green": "#198038",
+        "yellow": "#007d79",
+        "code": {
+            "comment": "#6f6f6f",
+            "string": "#198038",
+            "regex": "#161616",
+            "escape": "#005d5d",
+            "keyword": "#8a3ffc",
+            "operator": "#525252",
+            "function": "#0043ce",
+            "type": "#007d79",
+            "parameter": "#0072c3",
+            "property": "#0f62fe",
+            "number": "#007d79",
+            "constant": "#005d5d",
+            "tag": "#8a3ffc",
+            "attribute": "#0f62fe",
+            "link": "#161616",
+            "heading": "#161616",
+            "punctuation": "#525252"
+        }
+    },
     "carbonfox": {
         "dark": true,
         "background": [

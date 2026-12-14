@@ -48,6 +48,12 @@
         "dark": true
     },
     {
+        "id": "carbonfox-light",
+        "label": "Carbonfox Light",
+        "family": "Carbonfox",
+        "dark": false
+    },
+    {
         "id": "carbonfox",
         "label": "Carbonfox",
         "family": "Carbonfox",

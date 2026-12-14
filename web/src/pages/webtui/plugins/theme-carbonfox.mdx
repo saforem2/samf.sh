@@ -10,16 +10,17 @@ import typographyStyle from '@webtui/css/components/typography.css?raw'
 import badgeStyle from '@webtui/css/components/badge.css?raw'
 import buttonStyle from '@webtui/css/components/button.css?raw'
 
-The Carbonfox theme, generated from nightfox.nvim. Pick it from the theme menu (`:` or `^P`) to use it site-wide.
+The Carbonfox themes, generated from IBM Carbon (a light mirror of nightfox.nvim Carbonfox), nightfox.nvim. Pick them from the theme menu (`:` or `^P`) to use them site-wide.
 
 ## Theme
 
 <Example
     stylesheets={[typographyStyle, badgeStyle, buttonStyle]}
     themes={{
+        'carbonfox-light': 'Carbonfox Light',
         'carbonfox': 'Carbonfox',
     }}
-    data-initial-theme="carbonfox"
+    data-initial-theme="carbonfox-light"
     html={`
 <h1>Heading 1</h1>
 <h2>Heading 2</h2>
@@ -66,57 +67,57 @@ The Carbonfox theme, generated from nightfox.nvim. Pick it from the theme menu (
 
 ## Palette
 
-| Variable | Carbonfox |
-|---|---|
-| `--background0` | <span class="ansi-swatch" style={{ background: '#161616' }} /> `#161616` |
-| `--background1` | <span class="ansi-swatch" style={{ background: '#1e1e1e' }} /> `#1e1e1e` |
-| `--background2` | <span class="ansi-swatch" style={{ background: '#262626' }} /> `#262626` |
-| `--background3` | <span class="ansi-swatch" style={{ background: '#2f2f2f' }} /> `#2f2f2f` |
-| `--foreground0` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
-| `--foreground1` | <span class="ansi-swatch" style={{ background: '#dee0e4' }} /> `#dee0e4` |
-| `--foreground2` | <span class="ansi-swatch" style={{ background: '#9c9ea2' }} /> `#9c9ea2` |
-| `--foreground3` | <span class="ansi-swatch" style={{ background: '#7a7b7f' }} /> `#7a7b7f` |
-| `--accent` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
-| `--url` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
-| `--red` | <span class="ansi-swatch" style={{ background: '#ee5396' }} /> `#ee5396` |
-| `--bright-red` | <span class="ansi-swatch" style={{ background: '#ff6da8' }} /> `#ff6da8` |
-| `--orange` | <span class="ansi-swatch" style={{ background: '#e77d21' }} /> `#e77d21` |
-| `--bright-orange` | <span class="ansi-swatch" style={{ background: '#fc903b' }} /> `#fc903b` |
-| `--yellow` | <span class="ansi-swatch" style={{ background: '#08bdba' }} /> `#08bdba` |
-| `--bright-yellow` | <span class="ansi-swatch" style={{ background: '#36d1cd' }} /> `#36d1cd` |
-| `--green` | <span class="ansi-swatch" style={{ background: '#25be6a' }} /> `#25be6a` |
-| `--bright-green` | <span class="ansi-swatch" style={{ background: '#43d27c' }} /> `#43d27c` |
-| `--teal` | <span class="ansi-swatch" style={{ background: '#33b1ff' }} /> `#33b1ff` |
-| `--bright-teal` | <span class="ansi-swatch" style={{ background: '#70c3ff' }} /> `#70c3ff` |
-| `--aqua` | <span class="ansi-swatch" style={{ background: '#52bdff' }} /> `#52bdff` |
-| `--bright-aqua` | <span class="ansi-swatch" style={{ background: '#87ceff' }} /> `#87ceff` |
-| `--blue` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
-| `--bright-blue` | <span class="ansi-swatch" style={{ background: '#97bdff' }} /> `#97bdff` |
-| `--sky` | <span class="ansi-swatch" style={{ background: '#8cb6ff' }} /> `#8cb6ff` |
-| `--bright-sky` | <span class="ansi-swatch" style={{ background: '#abcaff' }} /> `#abcaff` |
-| `--purple` | <span class="ansi-swatch" style={{ background: '#be95ff' }} /> `#be95ff` |
-| `--bright-purple` | <span class="ansi-swatch" style={{ background: '#cdb0ff' }} /> `#cdb0ff` |
-| `--pink` | <span class="ansi-swatch" style={{ background: '#f16da6' }} /> `#f16da6` |
-| `--bright-pink` | <span class="ansi-swatch" style={{ background: '#ff87b8' }} /> `#ff87b8` |
+| Variable | Carbonfox Light | Carbonfox |
+|---|---|---|
+| `--background0` | <span class="ansi-swatch" style={{ background: '#ffffff' }} /> `#ffffff` | <span class="ansi-swatch" style={{ background: '#161616' }} /> `#161616` |
+| `--background1` | <span class="ansi-swatch" style={{ background: '#f3f3f3' }} /> `#f3f3f3` | <span class="ansi-swatch" style={{ background: '#1e1e1e' }} /> `#1e1e1e` |
+| `--background2` | <span class="ansi-swatch" style={{ background: '#e8e8e8' }} /> `#e8e8e8` | <span class="ansi-swatch" style={{ background: '#262626' }} /> `#262626` |
+| `--background3` | <span class="ansi-swatch" style={{ background: '#dcdcdc' }} /> `#dcdcdc` | <span class="ansi-swatch" style={{ background: '#2f2f2f' }} /> `#2f2f2f` |
+| `--foreground0` | <span class="ansi-swatch" style={{ background: '#161616' }} /> `#161616` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
+| `--foreground1` | <span class="ansi-swatch" style={{ background: '#252525' }} /> `#252525` | <span class="ansi-swatch" style={{ background: '#dee0e4' }} /> `#dee0e4` |
+| `--foreground2` | <span class="ansi-swatch" style={{ background: '#5d5d5d' }} /> `#5d5d5d` | <span class="ansi-swatch" style={{ background: '#9c9ea2' }} /> `#9c9ea2` |
+| `--foreground3` | <span class="ansi-swatch" style={{ background: '#808080' }} /> `#808080` | <span class="ansi-swatch" style={{ background: '#7a7b7f' }} /> `#7a7b7f` |
+| `--accent` | <span class="ansi-swatch" style={{ background: '#0f62fe' }} /> `#0f62fe` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
+| `--url` | <span class="ansi-swatch" style={{ background: '#0f62fe' }} /> `#0f62fe` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
+| `--red` | <span class="ansi-swatch" style={{ background: '#d02670' }} /> `#d02670` | <span class="ansi-swatch" style={{ background: '#ee5396' }} /> `#ee5396` |
+| `--bright-red` | <span class="ansi-swatch" style={{ background: '#e63f82' }} /> `#e63f82` | <span class="ansi-swatch" style={{ background: '#ff6da8' }} /> `#ff6da8` |
+| `--orange` | <span class="ansi-swatch" style={{ background: '#ac5800' }} /> `#ac5800` | <span class="ansi-swatch" style={{ background: '#e77d21' }} /> `#e77d21` |
+| `--bright-orange` | <span class="ansi-swatch" style={{ background: '#c06a22' }} /> `#c06a22` | <span class="ansi-swatch" style={{ background: '#fc903b' }} /> `#fc903b` |
+| `--yellow` | <span class="ansi-swatch" style={{ background: '#007d79' }} /> `#007d79` | <span class="ansi-swatch" style={{ background: '#08bdba' }} /> `#08bdba` |
+| `--bright-yellow` | <span class="ansi-swatch" style={{ background: '#278f8b' }} /> `#278f8b` | <span class="ansi-swatch" style={{ background: '#36d1cd' }} /> `#36d1cd` |
+| `--green` | <span class="ansi-swatch" style={{ background: '#198038' }} /> `#198038` | <span class="ansi-swatch" style={{ background: '#25be6a' }} /> `#25be6a` |
+| `--bright-green` | <span class="ansi-swatch" style={{ background: '#329249' }} /> `#329249` | <span class="ansi-swatch" style={{ background: '#43d27c' }} /> `#43d27c` |
+| `--teal` | <span class="ansi-swatch" style={{ background: '#0072c3' }} /> `#0072c3` | <span class="ansi-swatch" style={{ background: '#33b1ff' }} /> `#33b1ff` |
+| `--bright-teal` | <span class="ansi-swatch" style={{ background: '#2485d7' }} /> `#2485d7` | <span class="ansi-swatch" style={{ background: '#70c3ff' }} /> `#70c3ff` |
+| `--aqua` | <span class="ansi-swatch" style={{ background: '#1192e8' }} /> `#1192e8` | <span class="ansi-swatch" style={{ background: '#52bdff' }} /> `#52bdff` |
+| `--bright-aqua` | <span class="ansi-swatch" style={{ background: '#32a5fd' }} /> `#32a5fd` | <span class="ansi-swatch" style={{ background: '#87ceff' }} /> `#87ceff` |
+| `--blue` | <span class="ansi-swatch" style={{ background: '#0f62fe' }} /> `#0f62fe` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
+| `--bright-blue` | <span class="ansi-swatch" style={{ background: '#397cff' }} /> `#397cff` | <span class="ansi-swatch" style={{ background: '#97bdff' }} /> `#97bdff` |
+| `--sky` | <span class="ansi-swatch" style={{ background: '#4589ff' }} /> `#4589ff` | <span class="ansi-swatch" style={{ background: '#8cb6ff' }} /> `#8cb6ff` |
+| `--bright-sky` | <span class="ansi-swatch" style={{ background: '#679fff' }} /> `#679fff` | <span class="ansi-swatch" style={{ background: '#abcaff' }} /> `#abcaff` |
+| `--purple` | <span class="ansi-swatch" style={{ background: '#8a3ffc' }} /> `#8a3ffc` | <span class="ansi-swatch" style={{ background: '#be95ff' }} /> `#be95ff` |
+| `--bright-purple` | <span class="ansi-swatch" style={{ background: '#9863ff' }} /> `#9863ff` | <span class="ansi-swatch" style={{ background: '#cdb0ff' }} /> `#cdb0ff` |
+| `--pink` | <span class="ansi-swatch" style={{ background: '#ee5396' }} /> `#ee5396` | <span class="ansi-swatch" style={{ background: '#f16da6' }} /> `#f16da6` |
+| `--bright-pink` | <span class="ansi-swatch" style={{ background: '#ff6da8' }} /> `#ff6da8` | <span class="ansi-swatch" style={{ background: '#ff87b8' }} /> `#ff87b8` |
 
 ## Code colours
 
-| Variable | Carbonfox |
-|---|---|
-| `--code-comment` | <span class="ansi-swatch" style={{ background: '#6e6f70' }} /> `#6e6f70` |
-| `--code-string` | <span class="ansi-swatch" style={{ background: '#25be6a' }} /> `#25be6a` |
-| `--code-regex` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
-| `--code-escape` | <span class="ansi-swatch" style={{ background: '#5ae0df' }} /> `#5ae0df` |
-| `--code-keyword` | <span class="ansi-swatch" style={{ background: '#be95ff' }} /> `#be95ff` |
-| `--code-operator` | <span class="ansi-swatch" style={{ background: '#b6b8bb' }} /> `#b6b8bb` |
-| `--code-function` | <span class="ansi-swatch" style={{ background: '#8cb6ff' }} /> `#8cb6ff` |
-| `--code-type` | <span class="ansi-swatch" style={{ background: '#08bdba' }} /> `#08bdba` |
-| `--code-parameter` | <span class="ansi-swatch" style={{ background: '#33b1ff' }} /> `#33b1ff` |
-| `--code-property` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
-| `--code-number` | <span class="ansi-swatch" style={{ background: '#3ddbd9' }} /> `#3ddbd9` |
-| `--code-constant` | <span class="ansi-swatch" style={{ background: '#5ae0df' }} /> `#5ae0df` |
-| `--code-tag` | <span class="ansi-swatch" style={{ background: '#be95ff' }} /> `#be95ff` |
-| `--code-attribute` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
-| `--code-link` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
-| `--code-heading` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
-| `--code-punctuation` | <span class="ansi-swatch" style={{ background: '#b6b8bb' }} /> `#b6b8bb` |
+| Variable | Carbonfox Light | Carbonfox |
+|---|---|---|
+| `--code-comment` | <span class="ansi-swatch" style={{ background: '#6f6f6f' }} /> `#6f6f6f` | <span class="ansi-swatch" style={{ background: '#6e6f70' }} /> `#6e6f70` |
+| `--code-string` | <span class="ansi-swatch" style={{ background: '#198038' }} /> `#198038` | <span class="ansi-swatch" style={{ background: '#25be6a' }} /> `#25be6a` |
+| `--code-regex` | <span class="ansi-swatch" style={{ background: '#161616' }} /> `#161616` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
+| `--code-escape` | <span class="ansi-swatch" style={{ background: '#005d5d' }} /> `#005d5d` | <span class="ansi-swatch" style={{ background: '#5ae0df' }} /> `#5ae0df` |
+| `--code-keyword` | <span class="ansi-swatch" style={{ background: '#8a3ffc' }} /> `#8a3ffc` | <span class="ansi-swatch" style={{ background: '#be95ff' }} /> `#be95ff` |
+| `--code-operator` | <span class="ansi-swatch" style={{ background: '#525252' }} /> `#525252` | <span class="ansi-swatch" style={{ background: '#b6b8bb' }} /> `#b6b8bb` |
+| `--code-function` | <span class="ansi-swatch" style={{ background: '#0043ce' }} /> `#0043ce` | <span class="ansi-swatch" style={{ background: '#8cb6ff' }} /> `#8cb6ff` |
+| `--code-type` | <span class="ansi-swatch" style={{ background: '#007d79' }} /> `#007d79` | <span class="ansi-swatch" style={{ background: '#08bdba' }} /> `#08bdba` |
+| `--code-parameter` | <span class="ansi-swatch" style={{ background: '#0072c3' }} /> `#0072c3` | <span class="ansi-swatch" style={{ background: '#33b1ff' }} /> `#33b1ff` |
+| `--code-property` | <span class="ansi-swatch" style={{ background: '#0f62fe' }} /> `#0f62fe` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
+| `--code-number` | <span class="ansi-swatch" style={{ background: '#007d79' }} /> `#007d79` | <span class="ansi-swatch" style={{ background: '#3ddbd9' }} /> `#3ddbd9` |
+| `--code-constant` | <span class="ansi-swatch" style={{ background: '#005d5d' }} /> `#005d5d` | <span class="ansi-swatch" style={{ background: '#5ae0df' }} /> `#5ae0df` |
+| `--code-tag` | <span class="ansi-swatch" style={{ background: '#8a3ffc' }} /> `#8a3ffc` | <span class="ansi-swatch" style={{ background: '#be95ff' }} /> `#be95ff` |
+| `--code-attribute` | <span class="ansi-swatch" style={{ background: '#0f62fe' }} /> `#0f62fe` | <span class="ansi-swatch" style={{ background: '#78a9ff' }} /> `#78a9ff` |
+| `--code-link` | <span class="ansi-swatch" style={{ background: '#161616' }} /> `#161616` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
+| `--code-heading` | <span class="ansi-swatch" style={{ background: '#161616' }} /> `#161616` | <span class="ansi-swatch" style={{ background: '#f2f4f8' }} /> `#f2f4f8` |
+| `--code-punctuation` | <span class="ansi-swatch" style={{ background: '#525252' }} /> `#525252` | <span class="ansi-swatch" style={{ background: '#b6b8bb' }} /> `#b6b8bb` |
