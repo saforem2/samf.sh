@@ -6,6 +6,7 @@ import {
     customLightTheme,
     catppuccinLatte,
     catppuccinMocha,
+    paletteTheme,
 } from '@/shiki-themes.mjs'
 
 interface Props {
@@ -39,6 +40,7 @@ const highlighter = await createShikiHighlighter({
         'custom-dark': customDarkTheme,
         catppuccin: catppuccinMocha,
         'catppuccin-latte': catppuccinLatte,
+        palette: paletteTheme,
     },
 })
 

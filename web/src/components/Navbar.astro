@@ -456,6 +456,11 @@ if (url.pathname === '/') {
 </style>
 
 <script>
+    import {
+        applyTheme,
+        initTheme,
+        watchThemeDropdowns,
+    } from '@/utils/theme-picker'
     import { isUserTyping } from '@/utils/vim'
 
     const searchDialog = document.getElementById(
@@ -465,65 +470,17 @@ if (url.pathname === '/') {
         'theme-dialog',
     ) as HTMLDialogElement
 
-    const root = document.documentElement
-    const themeStorageKey = 'webtui-theme'
-    const themeDropdowns = Array.from(
-        document.querySelectorAll('[data-theme-dropdown="true"]'),
-    ) as HTMLElement[]
+    // Theme switching lives in src/utils/theme-picker.ts.
     const themeButtons = Array.from(
         document.querySelectorAll('[data-theme-option]'),
     ) as HTMLButtonElement[]
-
-    const setTheme = (theme: string) => {
-        if (root.getAttribute('data-webtui-theme') !== theme) {
-            root.setAttribute('data-webtui-theme', theme)
-        }
-
-        themeDropdowns.forEach((dropdown) => {
-            if (dropdown.getAttribute('data-value') !== theme) {
-                dropdown.setAttribute('data-value', theme)
-            }
-        })
-
-        themeButtons.forEach((button) => {
-            const value = button.getAttribute('data-theme-option')
-            const isActive = value === theme
-            button.setAttribute('aria-selected', String(isActive))
-            button.setAttribute('variant-', 'background1')
-            button.setAttribute('data-active', String(isActive))
-        })
-
-        localStorage.setItem(themeStorageKey, theme)
-    }
-
-    const storedTheme = localStorage.getItem(themeStorageKey)
-    if (storedTheme) {
-        setTheme(storedTheme)
-    } else {
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-            .matches
-            ? 'custom-dark'
-            : 'custom-light'
-        setTheme(systemTheme)
-    }
-
-    themeDropdowns.forEach((dropdown) => {
-        new MutationObserver(() => {
-            const value = dropdown.getAttribute('data-value')
-            if (value && root.getAttribute('data-webtui-theme') !== value) {
-                setTheme(value)
-            }
-        }).observe(dropdown, {
-            attributes: true,
-            attributeFilter: ['data-value'],
-        })
-    })
-
+    initTheme()
+    watchThemeDropdowns()
     themeButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const value = button.getAttribute('data-theme-option')
             if (!value) return
-            setTheme(value)
+            applyTheme(value)
             themeDialog.close()
         })
     })

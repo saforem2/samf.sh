@@ -45,18 +45,26 @@
 @import '@/styles/themes/doe.css';
 @import '@/styles/themes/alcf.css';
 @import '@/styles/themes/pytorch.css';
+/* Generated: GitHub, Ayu, Dracula, One, Material (scripts/gen-editor-themes.mjs). */
+@import '@/styles/themes/editor-themes.css';
 @import '@/styles/pele.css';
 
 .flex-container.icon-flex a {
     text-decoration: none;
     box-sizing: border-box;
-    padding: 0 1ch;
-    line-height: 1lh;
-    height: 1lh;
+    /* Same keycap size as the sidebar action buttons (SidebarFileTree
+       .sidebar-action): their 1.1em is of a 0.95rem sidebar, so 1.045em
+       here gives the same glyph; padding, line box and min-width match. */
+    padding: 0.15em 1ch;
+    font-size: 1.045em;
+    line-height: 1;
+    height: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.5ch;
+    /* em, not ch: these use the icon font, whose ch is narrower than the
+       sidebar's text font. 2.15em is the sidebar keycaps' 36px. */
+    min-width: 2.15em;
     /* Keycap chip — same language as the sidebar action row. Opaque
        fill + 1px hairline border so each icon reads as a discrete
        button at rest, not a flat decal. The per-platform hover rules
@@ -651,6 +659,7 @@
         display: flex;
         flex-direction: row;
         flex-wrap: wrap;
+        max-width: var(--structured-measure);
 
         > column,
         > [is-~='column'],
@@ -1228,7 +1237,8 @@
     details[is-~='accordion'].callout:not(.callout-inline):has(
             .slide-deck-placeholder
         ) {
-        max-width: none !important;
+        /* Wider than prose, but no wider than tables and figures. */
+        max-width: var(--structured-measure) !important;
     }
     /* Kept OUTSIDE the .callout nesting block — Lightning CSS's nesting
        parser silently dropped the parent compound selector when this
@@ -1727,6 +1737,22 @@ html[data-webtui-theme='alcf'] .nb-out > .nb-prompt {
     scrollbar-color: var(--foreground2) transparent;
 }
 
+/* Scrollbars follow the active theme: a thin --foreground3 thumb on a
+   clear track, inherited by every scroller. color-scheme makes the rest of
+   the native chrome (form controls, the scrollbar corner) match light or
+   dark. Trade-off: on macOS any scrollbar-color opts out of the auto-hiding
+   overlay scrollbar, so bars stay visible (see the note in theme-custom's
+   base.css). Editor themes set color-scheme in editor-themes.css. */
+html {
+    color-scheme: light;
+    scrollbar-width: thin;
+    scrollbar-color: var(--foreground3) transparent;
+}
+
+html:is([data-webtui-theme='custom-dark'], [data-webtui-theme='catppuccin']) {
+    color-scheme: dark;
+}
+
 /* Every block in a notebook cell spans the full column.
    pre.astro-code is shrink-to-fit upstream, which is right for a lone code
    block in prose but wrong in a stacked run: the 17 input blocks on the 4D
@@ -2061,22 +2087,12 @@ pre.astro-code::after {
     /* Gap either side so the top border (below) breaks cleanly around the
        label instead of running into it. */
     padding-inline: 0.6ch;
-    /* Contrast comes from the TEXT, not the hue. The material colours are
-       tuned as accents: measured as label text on the light page they run
-       1.22 (js) to 4.37 (toml) and 10 of 11 miss the 4.5 AA floor, with the
-       yellows nowhere close. Darkening the hue itself to fix that turns
-       yellow into olive and orange into brown -- a different palette, not a
-       dimmer one.
-
-       The label is set at a FIXED lightness, keeping each language's own hue
-       and chroma. One declaration per theme rather than eleven hand-tuned
-       pairs, and a new language inherits a passing colour automatically.
-
-       0.48 on light / 0.80 on dark: worst case measures 4.94 (json) and
-       4.88 (js) respectively, every language clearing AA with margin. The
-       badge is ~16px and not bold, so 4.5 is the bar -- the 3.0 large-text
-       exemption needs 18.7px, or 14px bold. */
-    color: oklch(from var(--lang-badge, var(--material-pink)) 0.48 c h);
+    /* The label is the language's theme colour as-is (--orange for html,
+       --blue for python, ...), the same values the headings and badges use,
+       so the frame title matches the palette instead of a darkened copy of
+       it. Pale slots (yellow, teal) read lighter than body text; that is
+       the palette's call, not this rule's. */
+    color: var(--lang-badge, var(--accent));
     /* Page background, not a tint: the badge has to mask the border it
        sits on so the rule appears to break around it, which is the whole
        ASCII-box effect. A translucent wash would let the line show
@@ -2101,12 +2117,6 @@ pre.astro-code::after {
     z-index: 2;
 }
 
-/* Dark inverts the direction: the label lightens instead of darkening, so
-   the same hue reads against the dark chip. */
-html[data-webtui-theme='custom-dark'] pre.astro-code::after {
-    color: oklch(from var(--lang-badge, var(--material-pink)) 0.8 c h);
-}
-
 /* The box the badge breaks. Now that the block carries no background fill,
    all four edges are drawn: with no panel to bound it, a lone top rule left
    the code floating. Tinted to the language hue and held back from full
@@ -2122,8 +2132,7 @@ pre.astro-code::before {
     content: '';
     position: absolute;
     inset: 0;
-    border: 1px solid
-        oklch(from var(--lang-badge, var(--material-pink)) l c h / 0.4);
+    border: 1px solid oklch(from var(--lang-badge, var(--accent)) l c h / 0.4);
     pointer-events: none;
     z-index: 1;
 }
@@ -2184,18 +2193,18 @@ pre.astro-code .code-copy-btn:focus-visible::before {
     opacity: 1;
 }
 pre.astro-code .code-copy-btn:hover::before {
-    color: var(--lang-badge, var(--material-pink));
+    color: var(--lang-badge, var(--accent));
 }
 /* Copy result: the <pre> carries .is-copied / .is-copy-failed for 1.2s. */
 pre.astro-code.is-copied .code-copy-btn::before {
     content: '\eab2';
-    color: var(--material-green);
+    color: var(--green);
     opacity: 1;
     animation: code-copy-pop 240ms ease-out;
 }
 pre.astro-code.is-copy-failed .code-copy-btn::before {
     content: '\ea76';
-    color: var(--material-red);
+    color: var(--red);
     opacity: 1;
     animation: code-copy-pop 240ms ease-out;
 }
@@ -2234,7 +2243,7 @@ pre.astro-code.is-copy-failed .code-copy-btn::before {
    64px; these all measure 42-64px). Do not add a glyph without checking
    it the same way — the subset is curated, not the full Nerd Font. */
 pre.astro-code[data-language='python'] {
-    --lang-badge: var(--material-blue);
+    --lang-badge: var(--blue);
     /* seti's Python mark. (devicon's U+E73C is absent from the subset.) */
     --lang-icon: '\e606';
 }
@@ -2243,71 +2252,71 @@ pre.astro-code[data-language='sh'],
 pre.astro-code[data-language='shell'],
 pre.astro-code[data-language='zsh'],
 pre.astro-code[data-language='console'] {
-    --lang-badge: var(--material-green);
+    --lang-badge: var(--green);
     --lang-icon: '\f489';
 }
 pre.astro-code[data-language='js'],
 pre.astro-code[data-language='javascript'],
 pre.astro-code[data-language='jsx'] {
-    --lang-badge: var(--material-yellow-green);
+    --lang-badge: var(--yellow);
     /* Angle brackets: the JS brand mark U+E74E is absent from the subset. */
     --lang-icon: '\e60e';
 }
 pre.astro-code[data-language='ts'],
 pre.astro-code[data-language='typescript'],
 pre.astro-code[data-language='tsx'] {
-    --lang-badge: var(--material-light-blue);
+    --lang-badge: var(--sky);
     --lang-icon: '\e628';
 }
 pre.astro-code[data-language='css'],
 pre.astro-code[data-language='scss'] {
-    --lang-badge: var(--material-violet);
+    --lang-badge: var(--pink);
     --lang-icon: '\e749';
 }
 pre.astro-code[data-language='html'],
 pre.astro-code[data-language='astro'],
 pre.astro-code[data-language='xml'] {
-    --lang-badge: var(--material-orange);
+    --lang-badge: var(--orange);
     --lang-icon: '\e736';
 }
 pre.astro-code[data-language='json'],
 pre.astro-code[data-language='jsonc'],
 pre.astro-code[data-language='yaml'],
 pre.astro-code[data-language='yml'] {
-    --lang-badge: var(--material-teal);
+    --lang-badge: var(--teal);
     /* Gear: config-shaped formats. */
     --lang-icon: '\eb51';
 }
 pre.astro-code[data-language='toml'] {
-    --lang-badge: var(--material-teal);
+    --lang-badge: var(--teal);
     --lang-icon: '\e6b2';
 }
 pre.astro-code[data-language='markdown'],
 pre.astro-code[data-language='md'],
 pre.astro-code[data-language='mdx'] {
-    --lang-badge: var(--material-blue-grey);
+    --lang-badge: var(--foreground2);
     --lang-icon: '\f15b';
 }
 pre.astro-code[data-language='diff'],
 pre.astro-code[data-language='patch'] {
-    --lang-badge: var(--material-red);
+    --lang-badge: var(--red);
     --lang-icon: '\ea73';
 }
 pre.astro-code[data-language='c'],
 pre.astro-code[data-language='cpp'] {
-    --lang-badge: var(--material-deep-purple);
+    --lang-badge: var(--purple);
     --lang-icon: '\e61e';
 }
 pre.astro-code[data-language='rust'] {
-    --lang-badge: var(--material-deep-purple);
+    --lang-badge: var(--purple);
     --lang-icon: '\e68b';
 }
 pre.astro-code[data-language='go'] {
-    --lang-badge: var(--material-deep-purple);
+    --lang-badge: var(--purple);
     --lang-icon: '\e627';
 }
 pre.astro-code[data-language='ansi'] {
-    --lang-badge: var(--material-orange);
+    --lang-badge: var(--orange);
 }
 
 /* WebTUI's typography.css sets `content: '- '` on `ul li::before` — a
@@ -3137,28 +3146,16 @@ html[data-webtui-theme='catppuccin-latte'] {
     .table-scroll-hint {
         display: none;
     }
-    .table-scroll-wrapper.has-horizontal-overflow:not([data-scroll-end='true'])
-        .table-scroll-hint {
+    .table-scroll-wrapper.has-horizontal-overflow + .table-scroll-hint {
         display: block;
-        position: absolute;
-        inset-block-end: 0.5lh;
-        inset-inline-end: 1ch;
-        z-index: 5;
-        width: max-content;
-        padding: 0.15lh 0.75ch;
+        max-width: var(--structured-measure);
+        margin-block-start: -1lh;
         color: var(--foreground1);
-        background: var(--background1);
-        border: 0.125ch solid var(--foreground3);
-        font-size: 0.8em;
-        line-height: 1.2;
-        pointer-events: none;
-        opacity: 0.9;
+        text-align: end;
+        white-space: nowrap;
     }
-    .table-scroll-wrapper.has-horizontal-overflow:not(
-            [data-scroll-end='true']
-        ):hover
-        .table-scroll-hint {
-        display: none;
+    .table-scroll-hint > span {
+        background: var(--background1);
     }
     .table-scroll-wrapper > table {
         margin: 0;
@@ -3494,6 +3491,23 @@ html[data-webtui-theme='catppuccin-latte'] {
         padding: 0;
     }
 
+    /* Restyle only generated note references, not ordinary superscripts. */
+    #main-content sup:has(> a[data-footnote-ref]) {
+        font-size: inherit;
+        line-height: inherit;
+        vertical-align: baseline;
+    }
+    #main-content a[data-footnote-ref] {
+        color: var(--foreground1);
+        white-space: nowrap;
+    }
+    #main-content a[data-footnote-ref]::before {
+        content: '[' / '';
+    }
+    #main-content a[data-footnote-ref]::after {
+        content: ']' / '';
+    }
+
     /* CSL bibliography (#refs) — hanging indent so each entry's continuation
        lines sit indented under its first line, via the `text-indent: <len>
        hanging` one-liner (continuation lines indent, first line flush). */
@@ -3567,27 +3581,22 @@ html[data-webtui-theme='catppuccin-latte'] {
         color: var(--url);
     }
 
-    /* Inline `code` color in body text — accent-tinted foreground on the
-       code-chip background. The raw --accent is loud (pink on custom-light,
-       pure yellow on custom-dark), and dark themes need the opposite
-       correction from light ones, so scale lightness by the theme's
-       --oklch-scale (the convention used for accent-derived focus and
-       callout colors) and knock chroma down a quarter rather than pin
-       per-theme hex values. */
+    /* Inline `code` in body text: accent ink on the faint accent wash
+       (--focus-bg-strong, the accent at 7%), so code reads as the theme's
+       accent rather than a grey chip. */
     #main-content
         :is(p, blockquote, li, td, th, figcaption, [is-~='typography-block'])
         code:not(pre code):not(pre *) {
-        --inline-code-fg: oklch(
-            from var(--accent) calc(l * var(--oklch-scale, 1)) calc(c * 0.75) h
-        );
-        --inline-code-bg: var(--background1);
+        --inline-code-fg: var(--accent);
+        --inline-code-bg: var(--focus-bg-strong);
         color: var(--inline-code-fg, var(--code-fg, var(--foreground1)));
         background-color: var(
             --inline-code-bg,
             var(--code-bg, var(--background1))
         );
-        border: 0.125ch solid
-            color-mix(in srgb, var(--foreground3) 70%, transparent);
+        /* Fill only, no outline: the tinted text on the chip background is
+           enough to set code apart. */
+        border: 0;
         border-radius: 0;
         padding-inline: 0.25ch;
     }
