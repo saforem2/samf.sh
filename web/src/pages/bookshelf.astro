@@ -227,6 +227,9 @@ const eagerAsins = new Set(displayOrder.slice(0, eagerCount).map((b) => b.asin))
 
         width: 100%;
         height: auto;
+        /* Uniform 2:3 frame; the few wider or taller covers crop at the edges. */
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
         border-radius: 0.35rem;
         box-shadow: 0 2px 7px #0002;
     }
