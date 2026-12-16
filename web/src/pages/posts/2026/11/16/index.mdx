@@ -1,40 +1,42 @@
 ---
 layout: '@/layouts/Doc.astro'
-title: '⚖️ inkling-2 vs muse-spark-bf16 — GSM8K + HumanEval on ALCF'
+title: '⚖️ inkling-2 vs muse-spark-bf16 vs ergo — GSM8K + HumanEval on ALCF'
 date: 2026-11-16
 date-created: 2026-11-16
 date-modified: today
-description: 'Head-to-head GSM8K and HumanEval on ALCF minerva: inkling-2 (inkling-2-small, 1M ctx) vs muse-spark-bf16, via lm-eval through the llm-rosetta gateway. Numbers, rollouts, and the harness fix that turned 0.0 into 0.85.'
+description: 'Three-way GSM8K and HumanEval on ALCF minerva: inkling-2 (inkling-2-small, 1M ctx), muse-spark-bf16, and alcf-minerva/ergo, via lm-eval through the llm-rosetta gateway. Numbers, rollouts, and the harness fix that turned 0.0 into 0.85. ergo numbers added 2026-12-16.'
 ---
 
-Two models on the same box, same harness, same prompts. One wins math by 21 points. Code is closer.
+Three models on the same box, same harness, same prompts. `ergo` and `inkling-2` tie for the math lead; `inkling-2` leads code. `ergo` was measured on 2026-12-16; the other two from 2026-11-16.
 
 - [Numbers](#numbers)
 - [How it was run](#how-it-was-run)
 - [Rollouts](#rollouts)
-  - [GSM8K — easy](#gsm8k--easy)
-  - [GSM8K — hard](#gsm8k--hard)
-  - [HumanEval — has_close_elements](#humaneval--has_close_elements)
-  - [HumanEval — separate_paren_groups](#humaneval--separate_paren_groups)
+    - [GSM8K — easy](#gsm8k--easy)
+    - [GSM8K — hard](#gsm8k--hard)
+    - [HumanEval — has_close_elements](#humaneval--has_close_elements)
+    - [HumanEval — separate_paren_groups](#humaneval--separate_paren_groups)
 - [What to make of it](#what-to-make-of-it)
 - [Harness notes](#harness-notes)
 - [Repro](#repro)
 
 ## Numbers
 
-| Benchmark | `inkling-2` (`inkling-2-small`, 1M ctx) | `muse-spark-bf16[1m]` | Δ | Winner |
-|---|---|---|---|---|
-| GSM8K flex (n=200) | **0.945 ± 0.016** | 0.730 ± 0.032 | **+0.215** | inkling-2 |
-| GSM8K strict (n=200) | **0.935 ± 0.018** | 0.725 ± 0.032 | **+0.210** | inkling-2 |
-| HumanEval pass@1 (n=164) | **0.848 ± 0.028** | 0.787 ± 0.032 | **+0.061** | inkling-2 |
+| Benchmark                | `inkling-2` (`inkling-2-small`, 1M ctx) | `muse-spark-bf16[1m]` | `ergo`            | Δ (ergo − inkling-2) | Winner    |
+| ------------------------ | --------------------------------------- | --------------------- | ----------------- | -------------------- | --------- |
+| GSM8K flex (n=200)       | 0.945 ± 0.016                           | 0.730 ± 0.032         | **0.965 ± 0.013** | +0.020               | ergo      |
+| GSM8K strict (n=200)     | 0.935 ± 0.018                           | 0.725 ± 0.032         | **0.965 ± 0.013** | +0.030               | ergo      |
+| HumanEval pass@1 (n=164) | **0.848 ± 0.028**                       | 0.787 ± 0.032         | 0.768 ± 0.033     | −0.080               | inkling-2 |
 
-The GSM8K gap is 6σ. The HumanEval gap is 1.4σ pooled. The pattern matters more than either interval alone: large reasoning lead, small code lead.
+The `inkling-2` vs `muse-spark-bf16` GSM8K gap is 6σ; `ergo` edges `inkling-2` by 0.6–0.9σ (a tie, within noise). The HumanEval spread at the top is 1.4σ pooled. The pattern matters more than any single interval: a large reasoning lead over `muse-spark-bf16`, and three close finishers at the top.
+
+`ergo` row measured 2026-12-16 through `127.0.0.1:18765` (mbpr → mbph forward), same harness, same prompts, `max_tokens=4096`; flex and strict agree exactly. `inkling-2` and `muse-spark-bf16` are from 2026-11-16. Note that `lm-eval` defaults `max_gen_toks` to 2047 for chat completions — at that budget `ergo` scored 0.135 on GSM8K with 127 of 200 responses empty (reasoning tokens consumed the whole window before any visible output). The 4096 number is the comparable one.
 
 ## How it was run
 
 ```mermaid
 flowchart LR
-    A@{ shape: stadium, label: "ALCF minerva<br/>inkling-2-small<br/>muse-spark-bf16" } --> B@{ shape: rect, label: "llm-rosetta gateway<br/>:8765 /v1/chat/completions" }
+    A@{ shape: stadium, label: "ALCF minerva<br/>inkling-2-small<br/>muse-spark-bf16<br/>ergo" } --> B@{ shape: rect, label: "llm-rosetta gateway<br/>:8765 /v1/chat/completions" }
     B --> C@{ shape: rect, label: "lm-eval local-chat-completions<br/>apply_chat_template=true<br/>num_concurrent=4" }
     C --> D1@{ shape: rect, label: "GSM8K<br/>200 sampled<br/>flex + strict" }
     C --> D2@{ shape: rect, label: "HumanEval<br/>164 full set<br/>fenced-block extract" }
@@ -42,31 +44,33 @@ flowchart LR
     D2 --> E
 ```
 
-| Setting | Value |
-|---|---|
-| Runner | `llm-rosetta` gateway on `minerva` (`http://127.0.0.1:8765/v1/chat/completions`) |
-| Harness | `lm-evaluation-harness` via `local-chat-completions`, `temperature=0`, `max_tokens=4096`, `num_concurrent=4` |
-| GSM8K | `lm-eval` `gsm8k` flex + strict `exact_match`, `apply_chat_template` |
-| HumanEval | custom `humaneval_chat.yaml` — single ` ```python ` fenced block, `build_predictions_code`, `until: ["\n\n\n"]` |
+| Setting   | Value                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Runner    | `llm-rosetta` gateway on `minerva` (`http://127.0.0.1:8765/v1/chat/completions`, reached via `127.0.0.1:18765` on 2026-12-16) |
+| Harness   | `lm-evaluation-harness` 0.4.13 via `local-chat-completions`, `temperature=0`, `max_tokens=4096`, `num_concurrent=4`           |
+| GSM8K     | `lm-eval` `gsm8k` flex + strict `exact_match`, `apply_chat_template`                                                          |
+| HumanEval | custom `humaneval_chat.yaml` — single ` ```python ` fenced block, `build_predictions_code`, `until: ["\n\n\n"]`               |
 
 Token usage from the rollout captures:
 
-| Prompt | inkling-2 reasoning | muse-spark-bf16 reasoning |
-|---|---|---|
-| GSM8K easy (48 clips) | 75 | 447 |
-| GSM8K hard (6 cats) | 110 | 496 |
-| HumanEval has_close_elements | 846 | 1314 |
-| HumanEval separate_paren_groups | 3997 at 4096, 8190 at 8192 (length) | 4093 at 4096, 8189 at 8192 (length) |
+| Prompt                          | inkling-2 reasoning                 | muse-spark-bf16 reasoning           | ergo reasoning                          |
+| ------------------------------- | ----------------------------------- | ----------------------------------- | --------------------------------------- |
+| GSM8K easy (48 clips)           | 75                                  | 447                                 | 411                                     |
+| GSM8K hard (6 cats)             | 110                                 | 496                                 | 344                                     |
+| HumanEval has_close_elements    | 846                                 | 1314                                | 306                                     |
+| HumanEval separate_paren_groups | 3997 at 4096, 8190 at 8192 (length) | 4093 at 4096, 8189 at 8192 (length) | 1472 at 4096 (stop), 364 at 8192 (stop) |
 
-`inkling-2` is terse on math. `muse-spark-bf16` reasons longer even when the answer is one division. Both blow the budget on `separate_paren_groups` at both 4096 and 8192. That last row is a harness limit, not a capability signal — the 164-problem aggregate still clears because most docs are short.
+`inkling-2` is terse on math. `muse-spark-bf16` reasons longer even when the answer is one division. `ergo` lands in between on math, and is the only one of the three that finishes `separate_paren_groups` inside budget at both 4096 and 8192.
 
 ```mermaid
 flowchart TD
     Q@{ shape: stadium, label: "Question" }
     Q --> R1@{ shape: rect, label: "inkling-2<br/>short CoT<br/>75-110 tok" }
     Q --> R2@{ shape: rect, label: "muse-spark<br/>long CoT<br/>447-496 tok" }
+    Q --> R3@{ shape: rect, label: "ergo<br/>mid CoT<br/>344-411 tok" }
     R1 --> A@{ shape: stadium, label: "Same answer<br/>72 / $150" }
     R2 --> A
+    R3 --> A
 ```
 
 <div class="mermaid-chart-pair">
@@ -79,14 +83,16 @@ xychart-beta
     y-axis "pass rate" 0 --> 1
     bar "inkling-2" [0.945, 0.935, 0.848]
     bar "muse-spark-bf16" [0.73, 0.725, 0.787]
+    bar "ergo" [0.965, 0.965, 0.768]
 ```
 
 ```mermaid
 xychart-beta
-    title "inkling-2 lead in points"
+    title "Lead over muse-spark-bf16 (points)"
     x-axis ["GSM8K flex", "HumanEval"]
-    y-axis "delta" 0 --> 0.25
-    bar "lead (points)" [0.215, 0.061]
+    y-axis "delta vs muse-spark-bf16" -0.05 --> 0.25
+    bar "inkling-2 lead" [0.215, 0.061]
+    bar "ergo lead" [0.235, -0.019]
 ```
 
 </div>
@@ -94,7 +100,7 @@ xychart-beta
 
 ## Rollouts
 
-All rollouts are live `POST /v1/chat/completions` captures at `temperature=0`, `max_tokens=4096` unless noted, written to `/tmp/rollout-*.txt` on 2026-11-16. No edits.
+Rollouts for `inkling-2` and `muse-spark-bf16` are live `POST /v1/chat/completions` captures at `temperature=0`, `max_tokens=4096`, taken 2026-11-16. The `ergo` rollouts below were captured 2026-12-16 through `127.0.0.1:18765`, same parameters, saved under `/tmp/rollouts-ergo/`. No edits.
 
 ### GSM8K — easy
 
@@ -122,7 +128,17 @@ Altogether in April and May:
 48 + 24 = 72 clips.
 ```
 
-Both correct. `inkling-2` used 6x fewer reasoning tokens for the same result and adds `**Answer:**` markup. `muse-spark-bf16` is plain prose.
+**ergo** — 197 chars, 411 reasoning tok, `stop`:
+
+```
+1. In April, Natalia sold **48 clips** (one to each of 48 friends).
+2. In May, she sold half as many: \(48 \div 2 = 24\) clips.
+3. Altogether, she sold \(48 + 24 = 72\) clips.
+
+**Answer: 72 clips**
+```
+
+All three correct. `inkling-2` used 6x fewer reasoning tokens than the other two. `muse-spark-bf16` is plain prose; `ergo` uses LaTeX delimiters.
 
 ### GSM8K — hard
 
@@ -156,11 +172,20 @@ Step by step:
 6. Total spent: $120 + $30 = **$150**
 ```
 
-Both correct. Same 5-step arithmetic. `muse-spark-bf16` spells out `6 cats * 1 toy = 6 toys` as its own step. `inkling-2` folds it into the cost line.
+**ergo** — 291 chars, 344 reasoning tok, `stop`:
+
+```
+1. Janessa initially buys \(3 \times 10 = 30\) toys. At $4 each, they cost \(30 \times $4 = $120\).
+2. After receiving 3 more cats, she has \(3 + 3 = 6\) cats.
+3. She buys 6 more toys at $5 each, costing \(6 \times $5 = $30\).
+4. Her total spending is \($120 + $30 = \boxed{$150}\).
+```
+
+All three correct. Same 4–5-step arithmetic. `muse-spark-bf16` spells out `6 cats * 1 toy = 6 toys` as its own step. `inkling-2` folds it into the cost line. `ergo` matches `inkling-2`'s structure but wraps the final answer in `\boxed{}`.
 
 ### HumanEval — has_close_elements
 
-Same fenced-block prompt for both: *Complete the function. Reply with the full implementation inside a single ` ```python ` block.*
+Same fenced-block prompt for all three: _Complete the function. Reply with the full implementation inside a single ` ```python ` block._
 
 **inkling-2** — 550 chars, 846 reasoning tok, `stop`:
 
@@ -206,7 +231,28 @@ def has_close_elements(numbers: List[float], threshold: float) -> bool:
     return False
 ```
 
-Both correct. Same `O(n log n)` sort-then-scan. `muse-spark-bf16` adds a `len < 2` guard and `abs()` over the sorted delta. Harmless. `inkling-2` is tighter.
+**ergo** — 531 chars, 306 reasoning tok, `stop`:
+
+```python
+from typing import List
+
+
+def has_close_elements(numbers: List[float], threshold: float) -> bool:
+    """Check if in given list of numbers, are any two numbers closer to each other than
+    given threshold.
+    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)
+    False
+    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)
+    True
+    """
+    sorted_numbers = sorted(numbers)
+    return any(
+        current - previous < threshold
+        for previous, current in zip(sorted_numbers, sorted_numbers[1:])
+    )
+```
+
+All three correct. Same `O(n log n)` sort-then-scan. `muse-spark-bf16` adds a `len < 2` guard and `abs()` over the sorted delta. Harmless. `inkling-2` is tighter. `ergo` is the most compact — a generator over `zip(xs, xs[1:])` — and uses the fewest reasoning tokens of the three.
 
 ### HumanEval — separate_paren_groups
 
@@ -232,31 +278,79 @@ Truncated mid-docstring. Reasoning burned the window at both budgets.
 (empty — reasoning filled the window at both 4096 and 8192)
 ```
 
-Same pathology. This doc overtriggers chain-of-thought on both models. It is an outlier: the 164-problem aggregate still scored `0.85 / 0.79` because most docs are short. Raising `max_tokens` beyond 8192 or adding a concise system prompt recovers the visible code. `max_gen_toks=4096` in the harness is the bottleneck here.
+**ergo** — 989 chars at 4096 (1472 reasoning tok, `stop`), 675 chars at 8192 (364 reasoning tok, `stop`):
+
+```python
+from typing import List
+
+
+def separate_paren_groups(paren_string: str) -> List[str]:
+    """
+    Separate a string containing multiple groups of nested parentheses into
+    individual balanced groups. Spaces in the input are ignored.
+    """
+    groups: List[str] = []
+    current_group: List[str] = []
+    depth = 0
+
+    for char in paren_string:
+        if char == " ":
+            continue
+
+        if char == "(":
+            depth += 1
+            current_group.append(char)
+        elif char == ")":
+            if depth == 0:
+                raise ValueError("Unbalanced parentheses in input")
+
+            depth -= 1
+            current_group.append(char)
+
+            if depth == 0:
+                groups.append("".join(current_group))
+                current_group.clear()
+        else:
+            raise ValueError("Input must contain only parentheses and spaces")
+
+    if depth != 0:
+        raise ValueError("Unbalanced parentheses in input")
+
+    return groups
+```
+
+The one doc where `ergo` does not inherit the pathology. It finished cleanly at both budgets, with the stricter input validation (rejects non-paren characters) and without the 8192-token blowout. Oddly, it used _fewer_ reasoning tokens at 8192 (364) than at 4096 (1472) — run-to-run variance, not a budget effect.
+
+The other two models share a pathology on this doc. It overtriggers chain-of-thought on both. It is an outlier: the 164-problem aggregate still scored `0.85 / 0.79` because most docs are short. Raising `max_tokens` beyond 8192 or adding a concise system prompt recovers the visible code. `max_gen_toks=4096` in the harness is the bottleneck here.
 
 ```mermaid
 sequenceDiagram
     participant U as User Prompt
     participant R as Reasoning (think)
     participant V as Visible (fenced block)
-    U->>R: has_close_elements (846/1314 tok) — room left
+    U->>R: has_close_elements (846/1314/306 tok) — room left
     R->>V: Full function, stop
-    U->>R: separate_paren_groups (8190/8189 tok) — no room at 8192
-    R->>V: Truncated / empty, length
-    Note over V: Aggregate still 0.85 / 0.79 — most docs are short CoT
+    U->>R: separate_paren_groups (8190/8189 tok inkling-2/muse, 1472 ergo) — no room at 8192
+    R->>V: inkling-2/muse: Truncated / empty, length; ergo: stop
+    Note over V: Aggregate still 0.85 / 0.79 / 0.77 — most docs are short CoT
 ```
 
 ## What to make of it
 
-If you need math reasoning on ALCF, `inkling-2` is the pick. 21 points on GSM8K, 6x fewer reasoning tokens on easy problems, and flex vs strict within a point — extraction is clean.
+If you need math reasoning on ALCF, `ergo` or `inkling-2` — they are within noise of each other (0.965 vs 0.945 flex) and both well clear of `muse-spark-bf16`. `inkling-2` is the terser one (75–110 tok vs 344–411 tok on easy/hard GSM8K); `ergo` answers with LaTeX `\boxed{}` and costs more reasoning tokens.
 
-If you need code, both clear 0.78 pass@1. `inkling-2` leads by 6 points but that is only 1.4σ pooled. Call it leaning `inkling-2`, not dominance. Style split is conciseness vs defensive guards.
+If you need code, all three clear 0.77 pass@1. `inkling-2` leads ergo by 0.080 (~1.9σ pooled) and muse-spark-bf16 by 0.061 (~1.4σ). Call it leaning `inkling-2`, not dominance. Notably `ergo` is the only one of the three that finishes `separate_paren_groups` inside a 4096 budget — its failure mode is elsewhere in the 164. Style split: `inkling-2` concise, `muse-spark-bf16` defensive guards, `ergo` functional/generator style with strict input validation.
+
+One caveat on `ergo`: `lm-eval`'s default `max_gen_toks=2047` for chat completions silently zeroed 127 of 200 GSM8K responses (reasoning filled the window, `content` came back empty). The published 0.965 is at `max_gen_toks=4096`, matching the other two models. Anyone re-running this against `ergo` needs that flag or the number is not comparable.
 
 ## Harness notes
 
 - Never leave `generation_kwargs.until` unset on `generate_until` chat tasks. `lm-eval` injects `fewshot_delimiter = "\n\n"` and ` ```python ` blocks die at the first blank line. Pin `until: ["\n\n\n"]` explicitly. The `TaskConfig.__post_init__` path that does this is at `lm_eval/config/task.py:142`.
-- `max_tokens=4096` is tight for reasoning models. Some HumanEval docs burn 4000+ tok in `<think>`. Even 8192 was not enough for `separate_paren_groups`. Cap reasoning or raise `max_gen_toks` if you need per-sample rollouts.
-- Flex vs strict on GSM8K barely diverged. That is a good sign for extraction.
+- `max_tokens=4096` is tight for reasoning models. Some HumanEval docs burn 4000+ tok in `<think>`. Even 8192 was not enough for `separate_paren_groups` on `inkling-2` and `muse-spark-bf16`. Cap reasoning or raise `max_gen_toks` if you need per-sample rollouts.
+- `lm-eval` 0.4.13 defaults `max_gen_toks` to 2047 for chat completions (`Using max length 2048 - 1` in the log). `ergo` will happily burn all of it on reasoning and return empty `content` with `finish_reason=stop`. Always pass `--gen_kwargs max_gen_toks=4096` (or higher) explicitly for reasoning models.
+- A `local-chat-completions` run with no `OPENAI_API_KEY` set silently sends an empty `Authorization: Bearer ` and every request 401s; the harness reports 0.0 rather than erroring. Export `OPENAI_API_KEY=$LLM_ROSETTA_API_KEY` (or your gateway key) first.
+- Flex vs strict on GSM8K barely diverged on any of the three models. That is a good sign for extraction.
+- `ergo` returned 10/164 empty responses on HumanEval. Replaying two of them (doc_id 5, 10) against the gateway shows `finish_reason: stop` with `completion_tokens == reasoning_tokens` (133/133 and 120/120) — the model spent the whole completion on reasoning and emitted zero visible tokens, then stopped voluntarily. Not budget exhaustion; an ergo-side behavior worth watching.
 
 ## Repro
 
@@ -274,7 +368,19 @@ HF_ALLOW_CODE_EVAL=1 lm-eval run --model local-chat-completions \
   --apply_chat_template --confirm_run_unsafe_code \
   --output_path /tmp/lm-eval-results/inkling2-humaneval --log_samples
 
+# ergo row — note the explicit max_gen_toks, without it the harness defaults to 2047 and ergo returns empty content
+HF_ALLOW_CODE_EVAL=1 OPENAI_API_KEY=$LLM_ROSETTA_API_KEY lm-eval run --model local-chat-completions \
+  --model_args "model=alcf-minerva/ergo,base_url=http://127.0.0.1:18765/v1/chat/completions,num_concurrent=4,timeout=600" \
+  --tasks gsm8k --limit 200 --apply_chat_template --gen_kwargs max_gen_toks=4096 \
+  --output_path /tmp/lm-eval-results/ergo-gsm8k-4096 --log_samples
+
+HF_ALLOW_CODE_EVAL=1 OPENAI_API_KEY=$LLM_ROSETTA_API_KEY lm-eval run --model local-chat-completions \
+  --model_args "model=alcf-minerva/ergo,base_url=http://127.0.0.1:18765/v1/chat/completions,num_concurrent=4,timeout=600" \
+  --tasks humaneval_chat --include_path /tmp/lm-eval-tasks \
+  --apply_chat_template --confirm_run_unsafe_code \
+  --output_path /tmp/lm-eval-results/ergo-humaneval --log_samples
+
 # repeat with model=alcf-minerva/muse-spark-bf16 for the other row
 ```
 
-Raw `results_*.json` + `samples_*.jsonl` land in `/tmp/lm-eval-results/` — `/tmp` clears on reboot, so move to `outputs/` if you want them durable. Verbatim rollouts for this post at `/tmp/rollout-{inkling2,muse}-{gsm8k-easy,gsm8k-hard,humaneval-0,humaneval-1}.txt`.
+Raw `results_*.json` + `samples_*.jsonl` land in `/tmp/lm-eval-results/` — `/tmp` clears on reboot, so move to `outputs/` if you want them durable. Verbatim rollouts for this post at `/tmp/rollout-{inkling2,muse}-{gsm8k-easy,gsm8k-hard,humaneval-0,humaneval-1}.txt` (2026-11-16) and `/tmp/rollouts-ergo/*.txt` (2026-12-16).
