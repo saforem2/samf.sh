@@ -346,11 +346,13 @@ const total = variants.length
             // on-load data-vim-focused avoids the jarring purple box
             // a first-time clicker saw on the About card.
 
+            // Prefer the widget's border badge link (the actionable target)
+            // over the card body, which is just a container with tabindex=-1.
             const shortcuts: Record<string, string> = {
                 a: '#intro-widget',
-                w: '.work-widget',
-                p: '.posts-widget',
-                t: '.talks-widget',
+                w: '.work-widget .wbl-frame-badge-link',
+                p: '.posts-widget .wbl-frame-badge-link',
+                t: '.talks-widget .wbl-frame-badge-link',
                 l: '#stats-widget',
                 m: '.iw-nav-home',
             }

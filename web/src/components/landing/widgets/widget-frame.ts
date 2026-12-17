@@ -22,6 +22,11 @@ function mountFrameBadges(root: Element) {
             badge.href = link.href
             if (link.target) badge.target = link.target
             if (link.rel) badge.rel = link.rel
+            // Tag the badge so keyboard/vim navigation can land on the link
+            // itself instead of the card container (the card's vimFocusElement
+            // would draw the ::highlight over the card's first glyph, and the
+            // badge is the actionable element anyway).
+            badge.classList.add('wbl-frame-badge-link')
         } else {
             badge.href = '#'
             badge.addEventListener('click', (e) => e.preventDefault())
@@ -29,18 +34,22 @@ function mountFrameBadges(root: Element) {
         }
         const hasInnerAnchor = !!src?.querySelector('a[href]')
         if (src && hasInnerAnchor) {
+            // Keep the icon glyph as its own element so the badge's flex
+            // `gap` separates icon and label even when the text node was
+            // &nbsp;-separated in the source ('\u{f02d} <a>…').
             let html = ''
             src.childNodes.forEach((n) => {
                 if (
                     n.nodeType === Node.ELEMENT_NODE &&
                     (n as Element).tagName === 'A'
                 ) {
-                    html += (n as HTMLElement).innerHTML.trim()
+                    html += `<span class="wbl-frame-badge-label">${(n as HTMLElement).innerHTML.trim()}</span>`
                 } else if (n.nodeType === Node.ELEMENT_NODE) {
                     html += (n as HTMLElement).outerHTML
                 } else if (n.nodeType === Node.TEXT_NODE) {
                     const t = (n.textContent ?? '').replace(/\s+/g, '')
-                    if (t) html += t
+                    if (t)
+                        html += `<span class="wbl-frame-badge-icon">${t}</span>`
                 }
             })
             html = html.replace(/<\/u>\s+/g, '</u>')

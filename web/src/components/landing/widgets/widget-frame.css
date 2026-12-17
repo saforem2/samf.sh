@@ -204,7 +204,9 @@
     z-index: 2;
     display: inline-flex;
     align-items: center;
-    gap: 0;
+    /* Real gap between the icon glyph and the keybind-underlined word;
+       the badge is font-mono so 1ch tracks one glyph. */
+    gap: 0.75ch;
     height: 1lh;
     line-height: 1lh;
     padding: 0 0.7ch;
@@ -231,8 +233,24 @@
     text-decoration-thickness: 2px;
     text-decoration-style: solid;
     text-decoration-skip-ink: none;
+    text-underline-offset: 2px;
     font-weight: bold;
-    padding-left: 5pt;
+    /* Anchor the underline to the text, not the icon cell. */
+}
+#widgets-grid.home-grid .wbl-frame-badge-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Nerd Font PUA glyphs have an ascent/descent that overshoots the 1lh
+       badge box by a couple of pixels and painted over the border — clamp to
+       a smaller size so the glyph stays inside the chip. */
+    font-size: 0.78em;
+    line-height: 1;
+    height: 1em;
+}
+#widgets-grid.home-grid .wbl-frame-badge-label {
+    display: inline-flex;
+    align-items: baseline;
 }
 #widgets-grid.home-grid #intro-widget .wbl-frame-badge {
     left: 1.2ch;
@@ -273,4 +291,32 @@
     #widgets-grid.home-grid .wbl-frame-badge {
         transition: none;
     }
+}
+
+/* Keyboard/vim focus: same lift as the card hover, plus an accent ring so the
+   vim cursor (a ::highlight over the first glyph) isn't the only affordance —
+   the badge is its own link, distinct from the card body. Placed after the
+   card :focus-within rule so it wins the cascade for the badge itself. */
+#widgets-grid.home-grid
+    > [data-widget-card]
+    .wbl-frame-badge:is(:focus-visible, [data-vim-focused='true']) {
+    color: var(--wbl-accent) !important;
+    background:
+        linear-gradient(
+            oklch(
+                from var(--wbl-accent) calc(l * var(--oklch-scale, 0.85)) c h /
+                    0.18
+            ),
+            oklch(
+                from var(--wbl-accent) calc(l * var(--oklch-scale, 0.85)) c h /
+                    0.18
+            )
+        ),
+        var(--code-mask-under, var(--background0)) !important;
+    border: 1px solid var(--wbl-accent) !important;
+    outline: none;
+    box-shadow:
+        0 0 0 1px var(--wbl-accent),
+        2px 2px 0 0 color-mix(in srgb, var(--wbl-accent) 55%, transparent) !important;
+    transform: translate(-1px, -1px);
 }
