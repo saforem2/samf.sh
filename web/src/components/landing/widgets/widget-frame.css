@@ -247,6 +247,9 @@
     font-size: 0.78em;
     line-height: 1;
     height: 1em;
+    font-family:
+        'Symbols Nerd Font', 'Symbols Nerd Font Mono',
+        'Symbols Nerd Font Mono Windows Compatible', monospace;
 }
 #widgets-grid.home-grid .wbl-frame-badge-label {
     display: inline-flex;
