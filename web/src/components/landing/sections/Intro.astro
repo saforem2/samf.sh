@@ -346,15 +346,23 @@ const total = variants.length
             // on-load data-vim-focused avoids the jarring purple box
             // a first-time clicker saw on the About card.
 
-            // Prefer the widget's border badge link (the actionable target)
-            // over the card body, which is just a container with tabindex=-1.
-            const shortcuts: Record<string, string> = {
-                a: '#intro-widget',
-                w: '.work-widget .wbl-frame-badge-link',
-                p: '.posts-widget .wbl-frame-badge-link',
-                t: '.talks-widget .wbl-frame-badge-link',
-                l: '#stats-widget .wbl-frame-badge-link',
-                m: '.iw-nav-home',
+            // Prefer the widget's border badge (the actionable target); on
+            // grids without injected badges (showcase/variants) fall back to
+            // the card body. First query that matches wins.
+            const shortcutCandidates: Record<string, string[]> = {
+                a: ['#intro-widget'],
+                w: ['.work-widget .wbl-frame-badge-link', '.work-widget'],
+                p: ['.posts-widget .wbl-frame-badge-link', '.posts-widget'],
+                t: ['.talks-widget .wbl-frame-badge-link', '.talks-widget'],
+                l: ['#stats-widget .wbl-frame-badge-link', '#stats-widget'],
+                m: ['.iw-nav-home'],
+            }
+            const resolveShortcut = (key: string): HTMLElement | null => {
+                for (const sel of shortcutCandidates[key] ?? []) {
+                    const el = grid.querySelector(sel) as HTMLElement | null
+                    if (el) return el
+                }
+                return null
             }
             // Mobile/tablet scroll-highlight is handled by markActiveWidget()
             // in Widgets.astro (data-scroll-active, <=1024px). It drives both
@@ -372,11 +380,8 @@ const total = variants.length
             // Grid-local listener: fires when focus is already inside the grid.
             grid.addEventListener('keydown', (e) => {
                 if (isUserTyping()) return
-                const selector = shortcuts[e.key]
-                if (!selector) return
-                const target = grid.querySelector(
-                    selector,
-                ) as HTMLElement | null
+                if (!shortcutCandidates[e.key]) return
+                const target = resolveShortcut(e.key)
                 if (target) {
                     e.preventDefault()
                     vimFocusElement(target)
@@ -391,9 +396,8 @@ const total = variants.length
                 const onWindowKeydown = (e: KeyboardEvent) => {
                     if (isUserTyping()) return
                     if (e.defaultPrevented) return
-                    const sel = shortcuts[e.key]
-                    if (!sel) return
-                    const target = grid.querySelector(sel) as HTMLElement | null
+                    if (!shortcutCandidates[e.key]) return
+                    const target = resolveShortcut(e.key)
                     if (!target) return
                     e.preventDefault()
                     // stopImmediatePropagation so NavbarMinimal's window listener
