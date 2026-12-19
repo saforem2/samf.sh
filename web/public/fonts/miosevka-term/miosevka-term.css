@@ -7,15 +7,19 @@
  * dlig, rclt, rlig. ss01-ss20 / cv01-cv99 stylistic variants and
  * Iosevka's per-character toggles (VAAA, VSAA, etc.) dropped.
  */
-/* Metric-matched local fallbacks for the swap period. Identical
-   strategy and numbers as 'mIosevka-QP Fallback' — Term shares QP's
-   vertical metrics (upm 1000, 965/285/0) and advance width. */
+/* Metric-matched local fallbacks for the swap period. Same approach as
+   'mIosevka-QP Fallback', but Term *is* monospace (0.5em advance,
+   965/285/0 typo metrics, USE_TYPO_METRICS) measured against Menlo /
+   Courier New at 0.6em advance: size-adjust 83.33% matches the advance,
+   ascent/descent-override (percentages of the scaled em) reproduce the
+   1.25em line box. Menlo needs its PostScript name — Chromium fails
+   local('Menlo') with a network error. */
 @font-face {
     font-family: 'mIosevka-Term Fallback';
     font-weight: 400 700;
     font-style: normal;
     font-display: swap;
-    src: local('Menlo');
+    src: local('Menlo-Regular'), local('Menlo');
     size-adjust: 83.05%;
     ascent-override: 116.2%;
     descent-override: 34.3%;
