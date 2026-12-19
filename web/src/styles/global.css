@@ -994,8 +994,12 @@
        carries the real content (e.g. a link), so it's laid out inline rather
        than hidden; an empty placeholder body just collapses to nothing. */
     .callout-inline {
-        display: flex;
-        align-items: baseline;
+        /* Inline flow with a hanging indent, NOT flex: a flex item can't
+           wrap internally, so a long sentence either overflowed the chip or
+           got shoved onto its own line(s) below the icon. Inline flow lets
+           the text wrap naturally next to the icon; the hanging indent
+           keeps wrapped lines aligned with the text after the icon. */
+        display: block;
         /* Tint background + accent text color + padding/margin. Inline
            callouts used to inherit these from the shared block rule, but
            that rule is now scoped :not(.callout-inline) (border/toggle
@@ -1005,18 +1009,12 @@
            is set below with the rest of the inline layout.) */
         background-color: var(--callout-bg);
         color: var(--callout-color);
-        padding: 0.25lh 1.25ch;
+        /* Icon column: 1em glyph + 0.15em gap. First line is pulled back by
+           the same amount via text-indent so it starts at the padding edge. */
+        padding: 0.25lh 1.25ch 0.25lh calc(1.25ch + 1.15em);
+        text-indent: -1.15em;
         /* Cap at the prose measure to match block callouts + paragraphs. */
         max-width: var(--prose-measure);
-        /* Icon→text spacing is handled by a negative margin-inline-end on the
-           ::before icon (below), not by flex gap: the MDI glyphs carry built-in
-           padding inside their 24×24 viewBox, so the visible glyph sits inset
-           within its 1em mask box. A flex gap stacks ON TOP of that intrinsic
-           pad and read as too much space, so gap is 0 and the icon's negative
-           margin pulls the text back over the glyph's empty right edge. */
-        gap: 0;
-        flex-wrap: nowrap;
-        white-space: nowrap;
         /* Match the block callouts' vertical rhythm (one line-box, same as a
            paragraph). 0.4lh was too small: adjacent callouts' margins collapse
            to the larger of the two, so two stacked callouts sat ~11px apart vs
@@ -1091,17 +1089,16 @@
         display: inline-block;
         width: 1em;
         height: 1em;
-        flex-shrink: 0;
-        /* Pull the following text left over the glyph's intrinsic right padding
-           (the MDI viewBox inset) so the icon→text gap reads tight. */
-        margin-inline-end: -0.3em;
+        /* Sits in the hanging indent: the box is the 1.15em icon column, the
+           1em glyph is left-aligned inside it and sits on the text baseline. */
+        margin-inline-end: 0.15em;
         transform: translateY(0.12em); /* optical baseline nudge */
         background-color: var(--callout-color);
         mask-repeat: no-repeat;
         mask-position: center;
         mask-size: contain;
         -webkit-mask-repeat: no-repeat;
-        -webkit-mask-position: center;
+        -webkit-mask-position: left center;
         -webkit-mask-size: contain;
         /* note — information-outline */
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z'/%3E%3C/svg%3E");
@@ -3426,6 +3423,55 @@ html[data-webtui-theme='catppuccin-latte'] {
             var(--background0) 86%,
             var(--accent, var(--blue)) 14%
         );
+    }
+    /* Horizontal-scroll affordance for overflowing scroll regions (plain
+       .table-scroll-wrapper and the About panes), split across two nested
+       elements so the frame's border never fades:
+       - .table-frame: non-scrolling wrapper carrying the hairline border.
+       - The scroll container: masks its own content (table cells) at the
+         visible right edge via .can-scroll-end.
+       Toggled by JS via .has-horizontal-overflow / .can-scroll-start /
+       .can-scroll-end on the scroll container. */
+    .table-frame {
+        inline-size: 100%;
+        max-inline-size: var(--structured-measure);
+        min-inline-size: 0;
+    }
+    .about-table-pane .table-frame {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+    }
+    .table-frame:has(.has-horizontal-overflow) {
+        border: 1px solid
+            color-mix(in oklch, var(--foreground3) 65%, transparent);
+    }
+    :where(.table-scroll-wrapper, .about-pane-scroll).can-scroll-end {
+        mask-image: linear-gradient(
+            to right,
+            #000 0,
+            #000 calc(100% - 2.5ch),
+            transparent 100%
+        );
+        -webkit-mask-image: linear-gradient(
+            to right,
+            #000 0,
+            #000 calc(100% - 2.5ch),
+            transparent 100%
+        );
+    }
+    /* Left-edge cue: a soft inner shadow on the pinned first column, shown
+       only once the user has scrolled right. */
+    :where(.table-scroll-wrapper, .about-pane-scroll).can-scroll-start
+        > table
+        tbody
+        > tr
+        > :first-child,
+    :where(.table-scroll-wrapper, .about-pane-scroll).can-scroll-start
+        > table
+        thead
+        > tr
+        > :first-child {
+        box-shadow: inset -10px 0 8px -10px rgb(0 0 0 / 0.45);
     }
 
     /* Link styling — applies to all themes (was previously scoped to

@@ -164,7 +164,20 @@ function setupAboutTablePane(pane: HTMLElement) {
     const updatePosition = () => {
         if (frame) cancelAnimationFrame(frame)
         frame = 0
-        scrollHint.hidden = scroll.scrollWidth <= scroll.clientWidth + 1
+        const overflows = scroll.scrollWidth > scroll.clientWidth + 1
+        // Edge cues used by the shared .can-scroll-* rules: right edge fade,
+        // left-edge shadow once scrolled past the pinned column.
+        scroll.classList.toggle('has-horizontal-overflow', overflows)
+        scroll.classList.toggle(
+            'can-scroll-start',
+            overflows && scroll.scrollLeft > 1,
+        )
+        scroll.classList.toggle(
+            'can-scroll-end',
+            overflows &&
+                scroll.scrollLeft < scroll.scrollWidth - scroll.clientWidth - 1,
+        )
+        scrollHint.hidden = !overflows
         const text = `${currentIndex() + 1}/${visible.length}`
         if (position.textContent !== text) position.textContent = text
     }

@@ -16,19 +16,17 @@ type TocLine = {
     depth: number
     text: string
     slug: string
-    treePrefix: string
+    /** One flag per ancestor level (shallowest first): true = that ancestor
+     *  continues below this row (draw a rail). */
+    stems: boolean[]
+    /** No sibling follows at this row's depth — draws └ rather than ├. */
+    isLast: boolean
     icon?: string
 }
 const { tocLines = [] } = Astro.props as { tocLines?: TocLine[] }
 // Headings only — drop the depth-1 page-title entry (the active leaf itself
 // already represents the page). Keep depth >= 2.
 const tocHeadings = tocLines.filter((h) => h.depth >= 2)
-// Split a row's tree prefix into its ancestors' │ columns and its own ├─/└─
-// connector, so the connector can take the heading colour when current.
-const splitBranch = (prefix: string): [string, string] => {
-    const m = prefix.match(/[├└][─\s]*$/)
-    return m ? [prefix.slice(0, m.index), m[0]] : [prefix, '']
-}
 
 const allCategories = makeSortedCategoryEntries().filter(
     ([slug]) => !sidebarHiddenCategories.has(slug),
@@ -354,48 +352,55 @@ const ICON_GUESTBOOK = '\u{f15b}'
 ---
 
 <nav box-="square" shear-="top" id="sidebar" aria-label="File tree">
-    <div id="sidebar-actions">
-        <button
-            id="command-button-sidebar"
-            class="sidebar-action"
-            type="button"
-            aria-haspopup="dialog"
-            title="Open command palette (:)"
-            aria-label="Open command palette">&#xf120;</button
-        >
-        <a
-            href="https://github.com/saforem2/samf.sh"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="sidebar-action"
-            aria-label="GitHub"
-            title="GitHub">&#xe65b;</a
-        >
-        <a
-            href="/rss.xml"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="sidebar-action"
-            aria-label="RSS"
-            title="RSS">&#xf09e;</a
-        >
-        <button
-            id="search-button-sidebar"
-            class="sidebar-action"
-            type="button"
-            aria-haspopup="dialog"
-            aria-label="Search"
-            title="Search (/)">&#xf002;</button
-        >
-        <button
-            id="sidebar-toggle"
-            class="sidebar-action"
-            type="button"
-            aria-expanded="true"
-            aria-controls="sidebar-container"
-            title="Collapse sidebar (zh)"
-            aria-label="Collapse left sidebar (zh)">&#xf09d9;</button
-        >
+    <div id="sidebar-top">
+        <div id="sidebar-header" aria-hidden="true">
+            <span class="sidebar-title"
+                ><span class="sidebar-title-prompt">›</span>~/samf.sh</span
+            >
+        </div>
+        <div id="sidebar-actions">
+            <button
+                id="command-button-sidebar"
+                class="sidebar-action"
+                type="button"
+                aria-haspopup="dialog"
+                title="Open command palette (:)"
+                aria-label="Open command palette">&#xf120;</button
+            >
+            <a
+                href="https://github.com/saforem2/samf.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="sidebar-action"
+                aria-label="GitHub"
+                title="GitHub">&#xe65b;</a
+            >
+            <a
+                href="/rss.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="sidebar-action"
+                aria-label="RSS"
+                title="RSS">&#xf09e;</a
+            >
+            <button
+                id="search-button-sidebar"
+                class="sidebar-action"
+                type="button"
+                aria-haspopup="dialog"
+                aria-label="Search"
+                title="Search (/)">&#xf002;</button
+            >
+            <button
+                id="sidebar-toggle"
+                class="sidebar-action"
+                type="button"
+                aria-expanded="true"
+                aria-controls="sidebar-container"
+                title="Collapse sidebar (zh)"
+                aria-label="Collapse left sidebar (zh)">&#xf09d9;</button
+            >
+        </div>
     </div>
     <div id="category-container">
         <div id="category-list" class="file-tree">
@@ -1158,6 +1163,14 @@ const ICON_GUESTBOOK = '\u{f15b}'
                 <span class="tree-icon file-icon">{ICON_FILE}</span>
                 <span class="tree-label">bookshelf</span>
             </a>
+            {
+                /* Decorative vim-style ~ fill for the empty space below the
+                   tree on mobile. aria-hidden + skipped by vim nav (it matches
+                   no nav selector). Hidden on desktop via stylesheet. */
+            }
+            <div class="sidebar-tilde-fill" aria-hidden="true"
+                >{Array.from({ length: 18 }, () => '~').join('\n')}</div
+            >
         </div>
     </div>
     {
@@ -1169,19 +1182,26 @@ const ICON_GUESTBOOK = '\u{f15b}'
                     {tocHeadings.map((h) => (
                         <a
                             href={`#${h.slug}`}
-                            class:list={['toc-heading', `depth-${h.depth}`]}
+                            class:list={[
+                                'toc-heading',
+                                `depth-${h.depth}`,
+                                { 'is-last': h.isLast },
+                            ]}
                             data-heading-slug={h.slug}
                             data-depth={h.depth}
                             title={h.text}>
+                            {h.stems.map((continues) => (
+                                <span
+                                    class:list={[
+                                        'toc-stem',
+                                        { 'toc-stem-open': continues },
+                                    ]}
+                                    aria-hidden="true"
+                                />
+                            ))}
                             <span
-                                class="toc-branch"
+                                class="toc-stem toc-stem-own"
                                 aria-hidden="true"
-                                set:text={splitBranch(h.treePrefix)[0]}
-                            />
-                            <span
-                                class="toc-branch toc-branch-own"
-                                aria-hidden="true"
-                                set:text={splitBranch(h.treePrefix)[1]}
                             />
                             <span class="toc-text">
                                 {h.icon && (
@@ -1242,6 +1262,24 @@ const ICON_GUESTBOOK = '\u{f15b}'
         &:focus-within {
             --box-border-color: var(--focus-region-border);
         }
+    }
+
+    /* ── Header row (mobile only; desktop keeps the bare action row) ── */
+    /* display:contents lets the desktop layout treat #sidebar-top as if it
+       weren't there — #sidebar-header stays hidden and #sidebar-actions lays
+       out exactly as before. The mobile media query in Doc.css turns the
+       wrapper into a flex row with the title on the left. */
+    #sidebar-top {
+        display: contents;
+    }
+
+    #sidebar-header {
+        display: none;
+    }
+
+    /* Mobile-only decorative filler (shown via the Doc.css mobile block). */
+    .sidebar-tilde-fill {
+        display: none;
     }
 
     /* ── Sidebar action bar ── */
@@ -1650,15 +1688,50 @@ const ICON_GUESTBOOK = '\u{f15b}'
         color: var(--foreground3);
     }
 
-    /* The reading outline continues the tree beneath the selected page. */
-    .toc-branch {
+    /* The reading outline continues the tree beneath the selected page.
+       Connectors are drawn with borders (never glyphs) so they stretch to the
+       row height — same technique as .tree-line above — and stay continuous
+       at any density. One stem per ancestor level; the final stem is the row's
+       own ├/└ elbow. Text starts one stem past its own elbow. */
+    .toc-stem {
         flex: none;
-        color: var(--foreground3);
-        white-space: pre;
+        align-self: stretch;
+        width: 2ch;
+        position: relative;
         user-select: none;
+        color: var(--foreground3);
+    }
+    /* Ancestor rail: full-height │ when that ancestor has following
+       siblings, empty column otherwise. */
+    .toc-stem-open::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--tree-stem);
+        border-inline-start: 1px solid var(--foreground3);
+        opacity: 0.62;
+    }
+    /* Own elbow: │ down to the row's mid-line, then ├ out to the text. */
+    .toc-stem-own::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--tree-stem);
+        border-inline-start: 1px solid currentColor;
+    }
+    .toc-stem-own::after {
+        content: '';
+        position: absolute;
+        inset-block-start: calc(50% - 0.5px);
+        inset-inline: var(--tree-stem) 0.25ch;
+        border-block-start: 1px solid currentColor;
+    }
+    .toc-heading.is-last > .toc-stem-own::before {
+        inset-block-end: calc(50% - 0.5px);
     }
     .sidebar-toc .toc-heading .toc-text {
         margin-inline-start: 0.5ch;
+        align-self: center;
     }
     .sidebar-toc .toc-heading {
         display: flex;
@@ -1742,7 +1815,7 @@ const ICON_GUESTBOOK = '\u{f15b}'
     }
     /* The current row's own ├─/└─ connector takes the heading colour and
        marks "you are here"; ancestor │ columns stay grey. */
-    .sidebar-toc .toc-heading[aria-current='location'] .toc-branch-own {
+    .sidebar-toc .toc-heading[aria-current='location'] .toc-stem-own {
         color: var(--toc-ink);
     }
     .toc-heading.depth-3 {
