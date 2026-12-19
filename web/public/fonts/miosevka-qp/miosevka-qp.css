@@ -15,13 +15,14 @@
  */
 /* Metric-matched local fallbacks for the swap period. The real font is
    self-hosted below; before it arrives the browser paints text in one of
-   these system monos. They are not metric-compatible with mIosevka-QP
-   (Menlo/Courier New: ~0.60em advance; QP is 0.5em, 1.25em line box,
-   965/285/0 at upm 1000), so the swap used to reflow every line.
-   size-adjust scales glyph advance to 0.5em and ascent/descent/line-gap
-   pin the line box to QP's 1.25em.
-   ascent/descent-override are percentages of the *scaled* em
-   (size-adjust), so they are 0.965/size-adjust and 0.285/size-adjust.
+   these system monos. They are not metric-compatible with mIosevka-QP:
+   QP is quasi-proportional. Measured in Chromium at 100px: prose advance
+   ~0.408em average, line box 1.15em. Menlo/Courier New are 0.60em
+   monospace, so size-adjust 68% scales them to QP's prose advance, and
+   ascent/descent-override (percentages of the *scaled* em, 965:285
+   typo-metric ratio) pin the line box to 1.15em. src lists Menlo's
+   PostScript name first: Chromium fails local('Menlo') with a network
+   error but loads local('Menlo-Regular').
    No @font-face for bold/italic: bold renders with synthesized weight in
    the same metrics, so the swap keeps line boxes stable. */
 @font-face {
@@ -29,10 +30,10 @@
     font-weight: 400 700;
     font-style: normal;
     font-display: swap;
-    src: local('Menlo');
-    size-adjust: 83.05%;
-    ascent-override: 116.2%;
-    descent-override: 34.3%;
+    src: local('Menlo-Regular'), local('Menlo');
+    size-adjust: 68%;
+    ascent-override: 130%;
+    descent-override: 38.6%;
     line-gap-override: 0%;
 }
 @font-face {
@@ -41,9 +42,9 @@
     font-style: normal;
     font-display: swap;
     src: local('Courier New');
-    size-adjust: 83.33%;
-    ascent-override: 115.8%;
-    descent-override: 34.2%;
+    size-adjust: 68%;
+    ascent-override: 130%;
+    descent-override: 38.6%;
     line-gap-override: 0%;
 }
 
