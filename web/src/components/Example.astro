@@ -53,7 +53,9 @@ ${stylesheets ? stylesheets.map((stylesheet) => `<style>${stylesheet}</style>`).
 <style>
 @layer base {
   :root {
-    --font-family: 'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace, 'Symbols Nerd Font';
+    --font-family: 'mIosevka-QP Web', 'mIosevka-QP Fallback',
+        'mIosevka-QP Fallback CN', 'JetBrains Mono', Menlo, Monaco,
+        monospace, 'Symbols Nerd Font';
   }
 
   body {

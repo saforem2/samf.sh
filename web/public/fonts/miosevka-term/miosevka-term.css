@@ -7,6 +7,31 @@
  * dlig, rclt, rlig. ss01-ss20 / cv01-cv99 stylistic variants and
  * Iosevka's per-character toggles (VAAA, VSAA, etc.) dropped.
  */
+/* Metric-matched local fallbacks for the swap period. Identical
+   strategy and numbers as 'mIosevka-QP Fallback' — Term shares QP's
+   vertical metrics (upm 1000, 965/285/0) and advance width. */
+@font-face {
+    font-family: 'mIosevka-Term Fallback';
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    src: local('Menlo');
+    size-adjust: 83.05%;
+    ascent-override: 116.2%;
+    descent-override: 34.3%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: 'mIosevka-Term Fallback CN';
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    src: local('Courier New');
+    size-adjust: 83.33%;
+    ascent-override: 115.8%;
+    descent-override: 34.2%;
+    line-gap-override: 0%;
+}
 
 @font-face {
     font-family: 'mIosevka-Term Web';
