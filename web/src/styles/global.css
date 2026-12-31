@@ -260,9 +260,13 @@
            primary font covers it; JetBrains Mono → system mono is the
            only remaining fallback if mIosevka itself fails to load. */
         --font-stack-miosevka-term:
-            'mIosevka-Term Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+            'mIosevka-Term Web', 'mIosevka-Term Fallback',
+            'mIosevka-Term Fallback CN', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
         --font-stack-miosevka-qp:
-            'mIosevka-QP Web', 'JetBrains Mono', Menlo, Monaco, monospace;
+            'mIosevka-QP Web', 'mIosevka-QP Fallback',
+            'mIosevka-QP Fallback CN', 'JetBrains Mono', Menlo, Monaco,
+            monospace;
         /* OpenMono — opt-in only (site default is mIosevka-QP).
            Condensed and UltraCondensed plus Regular and Kinky/Nerd cuts
            are wired up. Nerd
