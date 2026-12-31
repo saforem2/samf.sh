@@ -1974,7 +1974,9 @@ article {
         gap: 0;
     }
 
-    #sidebar-toggle {
+    /* Two IDs outrank the component's scoped `#sidebar-actions[…] .sidebar-action[…]`
+       rule, which would otherwise keep the collapse toggle visible on touch. */
+    #sidebar-container #sidebar-toggle {
         display: none;
     }
 
@@ -1984,6 +1986,164 @@ article {
 
     #mobile-nav {
         display: flex;
+    }
+
+    /* ── Mobile sidebar panel: roomier rows, 44px targets, header row ──
+       The tree connectors already scale to any row height (borders stretch
+       to fill .tree-line's stretch height), so taller rows stay connected.
+       Everything here is keyed off #sidebar-container (ID + ID) to outrank
+       the component's scoped `#id[data-astro-cid]` rules. Desktop untouched. */
+    #sidebar-container {
+        padding-block: max(1.5lh, env(safe-area-inset-top)) 1lh;
+        background: var(--background0);
+    }
+
+    /* Header: path title left, the existing action chips right. On desktop
+       #sidebar-top is display:contents (Doc.css/component default) so these
+       nodes vanish into the desktop layout. */
+    #sidebar-container #sidebar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1ch;
+        padding: 0 1ch 1ch;
+        border-bottom: 1px solid var(--background2);
+        margin-bottom: 1ch;
+        flex: 0 0 auto;
+    }
+    #sidebar-container #sidebar-header {
+        display: block;
+        min-width: 0;
+    }
+    #sidebar-container .sidebar-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--foreground0);
+        white-space: nowrap;
+    }
+    #sidebar-container .sidebar-title-prompt {
+        color: var(--accent);
+        margin-inline-end: 0.5ch;
+        font-weight: 400;
+    }
+
+    #sidebar-container #sidebar-actions {
+        background: transparent;
+        gap: 0.5ch;
+        width: auto;
+        margin-block-start: 0;
+    }
+    #sidebar-container #sidebar-actions .sidebar-action {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        font-size: 1.15rem;
+        border-radius: 0;
+        opacity: 1;
+    }
+    /* Touch has no :hover, so the accent color is the resting state —
+       mirrors the desktop hover treatment. */
+    #sidebar-container #sidebar-actions .sidebar-action[href*='github'] {
+        color: var(--purple);
+    }
+    #sidebar-container #sidebar-actions .sidebar-action[href*='rss'] {
+        color: var(--orange);
+    }
+    #sidebar-container #sidebar-actions #search-button-sidebar {
+        color: var(--green);
+    }
+    #sidebar-container #sidebar-actions #command-button-sidebar {
+        color: var(--pink);
+    }
+    /* Active file: accent-tinted fill + square accent edge bar, matching the
+       site's border-radius: 0 convention. No padding shift — moving the
+       row's connector off the shared tree guide made it look misaligned. */
+    #sidebar-container #sidebar .tree-entry[aria-current='page'],
+    #sidebar-container #sidebar .tree-entry:has(> [aria-current='page']) {
+        background-color: oklch(from var(--accent) l c h / 0.12);
+        border-radius: 0;
+        box-shadow: inset 3px 0 0 var(--accent);
+    }
+    /* Thumb-sized rows */
+    #sidebar-container #category-container {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-block-end: 0;
+    }
+    #sidebar-container #category-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #sidebar-container #sidebar .tree-root {
+        font-size: 1.05rem;
+        padding-block: 0.6lh;
+    }
+    #sidebar-container #sidebar .tree-entry {
+        min-height: 33px;
+        align-items: center;
+        font-size: 1.02rem;
+        border-radius: 0;
+    }
+    #sidebar-container #sidebar .tree-icon {
+        width: 1.8ch;
+        font-size: 1.15em;
+    }
+
+    /* Thicker connector strokes so the guides read at the taller row height */
+    #sidebar-container #sidebar .tree-file > .tree-line::before,
+    #sidebar-container #sidebar .tree-folder > summary > .tree-line::before,
+    #sidebar-container
+        #sidebar
+        .tree-folder:not([data-last])
+        > .tree-children::before,
+    #sidebar-container #sidebar .sidebar-toc[data-trunk]::before {
+        border-inline-start-width: 2px;
+    }
+    #sidebar-container #sidebar .tree-file > .tree-line::after,
+    #sidebar-container #sidebar .tree-folder > summary > .tree-line::after {
+        border-block-start-width: 2px;
+    }
+
+    /* Reading outline (TOC) rows: same row height and type size as
+       tree entries; connector borders match the rest of the tree. */
+    #sidebar-container #sidebar .sidebar-toc .toc-heading {
+        min-height: 33px;
+        align-items: center;
+        font-size: 1.02rem;
+        padding-inline-end: 0.5ch;
+        border-radius: 0;
+    }
+    #sidebar-container #sidebar .sidebar-toc .toc-stem-open::before,
+    #sidebar-container #sidebar .sidebar-toc .toc-stem-own::before {
+        border-inline-start-width: 2px;
+    }
+    #sidebar-container #sidebar .sidebar-toc .toc-stem-own::after {
+        border-block-start-width: 2px;
+    }
+
+    /* Vim-style ~ fill for the empty space below the tree. Decorative and
+       hidden from AT; a real element so screen readers skip it reliably.
+       flex:1 absorbs the leftover panel height so the ~ column fills the
+       panel instead of trailing a fixed 18 lines. overflow:hidden clips
+       whatever doesn't fit. */
+    #sidebar-container #category-list .sidebar-tilde-fill {
+        display: block;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        color: var(--foreground3);
+        opacity: 0.4;
+        line-height: 1.35;
+        margin-top: 1.5lh;
+        padding-inline-start: 0.25ch;
+        white-space: pre;
+        user-select: none;
+        pointer-events: none;
     }
 
     #doc-footer {
@@ -2361,6 +2521,25 @@ html[data-reader] #reader-controls {
     &:focus-visible {
         color: var(--red);
         border-color: var(--red);
+    }
+}
+
+@media (max-width: 480px) {
+    /* Narrow phones: the outer gutter (#doc-columns) plus the article box
+       padding and the content gutter stack up (~4ch total). Drop the page
+       margin and tighten the content gutter. The -1ch hanging band on
+       heading summaries still lands at the same offset as before (prose
+       position is unchanged: 1ch padding + 1ch hang = the old net). Kept
+       at the end of the file so it beats the desktop
+       `#scroll-container > #main-content` rule on source order (same
+       specificity). The WebTUI box atom is deliberately untouched. */
+    #doc-columns {
+        margin-inline: 0.5ch;
+    }
+
+    #scroll-container > #main-content {
+        padding-inline: 1ch;
+        margin-inline: 0;
     }
 }
 

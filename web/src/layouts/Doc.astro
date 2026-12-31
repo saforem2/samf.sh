@@ -45,7 +45,11 @@ type DocHeading = {
 }
 
 type TocLine = DocHeading & {
-    treePrefix: string
+    /** One entry per ancestor level (shallowest first): true = the ancestor
+     *  continues below this row, so draw a │ rail in that column. */
+    stems: boolean[]
+    /** True when no sibling follows at this row's depth (draws └ instead of ├). */
+    isLast: boolean
 }
 
 const { frontmatter, headings } = Astro.props as {
@@ -161,26 +165,22 @@ const stemContinues = (items: DocHeading[], index: number, level: number) => {
     }
     return false
 }
+// Each TOC row renders its connectors as CSS borders (same mechanism as
+// .tree-line / .tree-children in SidebarFileTree), not box-drawing glyphs:
+// borders stretch to row height, so the rails stay continuous at any row
+// height. Only the ancestor continuation booleans cross this boundary.
 const tocLines: TocLine[] = tocHeadings.map((heading, index) => {
     const isLastSibling = !hasSiblingAfter(tocHeadings, index)
 
-    let ancestorPrefix = ''
+    const stems: boolean[] = []
     for (let level = 2; level < heading.depth; level += 1) {
-        // Two cells per level, no trailing space: the row's flex gap (0.5ch)
-        // puts each heading's text on the next level's stem, so a child's
-        // ├/└ stroke runs straight down from its parent's first letter.
-        // U+2007 FIGURE SPACE, not ' ': the sidebar's quasi-proportional
-        // font sets a plain space narrower than 1ch, which skewed the stems.
-        ancestorPrefix += stemContinues(tocHeadings, index, level)
-            ? '│\u2007'
-            : '\u2007\u2007'
+        stems.push(stemContinues(tocHeadings, index, level))
     }
-
-    const branchPrefix = heading.depth === 1 ? '' : isLastSibling ? '└─' : '├─'
 
     return {
         ...heading,
-        treePrefix: `${ancestorPrefix}${branchPrefix}`,
+        stems,
+        isLast: isLastSibling,
     }
 })
 
@@ -3742,7 +3742,10 @@ const articleSchema =
             const indicator = document.createElement('span')
             indicator.textContent = '[ ←→ ]'
             scrollHint.append(indicator)
-            table.before(wrap, scrollHint)
+            const frame = document.createElement('div')
+            frame.className = 'table-frame'
+            table.before(frame, scrollHint)
+            frame.append(wrap)
             wrap.append(table)
 
             const heading = wrap
@@ -3752,6 +3755,18 @@ const articleSchema =
             const updateScrollState = () => {
                 const overflows = wrap.scrollWidth > wrap.clientWidth + 1
                 wrap.classList.toggle('has-horizontal-overflow', overflows)
+                // Edge fades: hide the leading edge cue at scrollLeft 0 and
+                // the trailing cue once scrolled to the end.
+                wrap.classList.toggle(
+                    'can-scroll-start',
+                    overflows && wrap.scrollLeft > 1,
+                )
+                wrap.classList.toggle(
+                    'can-scroll-end',
+                    overflows &&
+                        wrap.scrollLeft <
+                            wrap.scrollWidth - wrap.clientWidth - 1,
+                )
                 if (overflows) {
                     wrap.setAttribute('role', 'region')
                     wrap.tabIndex = 0
@@ -3779,6 +3794,9 @@ const articleSchema =
             const observer = new ResizeObserver(updateScrollState)
             observer.observe(wrap)
             observer.observe(table)
+            wrap.addEventListener('scroll', updateScrollState, {
+                passive: true,
+            })
             updateScrollState()
         }
     }
