@@ -279,8 +279,8 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
             max-height: none !important;
             overflow: visible !important;
         }
-        /* Re-cap bounded list panels to ~half viewport so a 22-item list
-           can't push siblings offscreen when the grid has no row-height. */
+        /* Re-cap bounded list panels to ~41vh so a 22-item list can't
+           push siblings offscreen when the grid has no row-height. */
         #widgets-grid.home-grid:not(
                 .intro-v15,
                 .intro-v16,
@@ -311,8 +311,8 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
                 .intro-v21
             )
             :global(.talks-widget) {
-            max-height: min(55vh, 42lh) !important;
-            max-height: min(55dvh, 42lh) !important;
+            max-height: min(41vh, 42lh) !important;
+            max-height: min(41dvh, 42lh) !important;
             overflow: hidden !important;
             display: flex !important;
             flex-direction: column !important;
@@ -727,11 +727,11 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
             .talks-widget {
                 grid-column: auto;
                 grid-row: auto;
-                /* Same 66vh cap as desktop so long lists can't run the page. */
-                max-height: 66vh;
+                /* Cap so long lists can't run the page when stacked. */
+                max-height: 41vh;
                 /* Keep the cards off the viewport edges on tablets where
                    the stacked layout still runs near full width. */
-                max-width: calc(100% - 2ch);
+                max-width: calc(90% - 10ch);
                 margin-inline: auto;
                 width: 100%;
                 flex-shrink: 0;
@@ -771,7 +771,7 @@ const layoutClass = isIntroWidget ? `intro-v${variant}` : ''
         }
     }
 
-    /* v17: Shrink to fit — remove max-height caps (desktop only; mobile keeps the 66vh cap) */
+    /* v17: Shrink to fit — remove max-height caps (desktop only; mobile keeps the 41vh cap) */
     #widgets-grid.intro-v17 {
         @media (min-width: 1025px) {
             #intro-widget,

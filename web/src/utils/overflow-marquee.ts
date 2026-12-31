@@ -53,10 +53,19 @@ export function initOverflowMarquee(root: ParentNode = document): void {
         el.addEventListener('focusin', () => measure(el))
     }
     // One batched pass up front so `is-clippable` reflects steady state
-    // before the first hover. Font swaps change widths, so re-measure
-    // once they settle — also batched rather than one forced layout per
-    // element.
-    measureAll(targets)
+    // before the first hover. Deferred to idle time: the reads
+    // (offsetWidth/clientWidth) force a synchronous layout, so running
+    // them during hydration blocks the main thread on the critical path.
+    // Font swaps change widths, so re-measure once they settle — also
+    // batched rather than one forced layout per element.
+    const scheduleIdle = (cb: () => void) => {
+        if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(() => cb(), { timeout: 500 })
+        } else {
+            window.setTimeout(cb, 150)
+        }
+    }
+    scheduleIdle(() => measureAll(targets))
     if (document.fonts?.ready) {
         document.fonts.ready.then(() => measureAll(targets))
     }
