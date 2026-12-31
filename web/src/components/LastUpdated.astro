@@ -53,6 +53,8 @@ const timeStr = formatISOTime(modified)
     <summary>{title}</summary>
     <p>
         <strong>Updated:</strong>{' '}
-        <code>{dateStr}</code> @ <code>{timeStr}</code>
+        <code>{dateStr}</code>
+        {'\u00A0@\u00A0'}
+        <code>{timeStr}</code>
     </p>
 </details>
