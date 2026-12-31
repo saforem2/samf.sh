@@ -1113,6 +1113,11 @@ h6::before {
     border-radius: 0;
     padding-inline-start: 1ch;
 }
+/* Inline callouts reserve their icon gutter (1.25ch + 1.15em) in
+   global.css; don't squeeze them to the generic 1ch accordion padding. */
+#main-content details.callout.callout-inline[is-~='accordion'] {
+    padding-inline-start: calc(1.25ch + 1.15em);
+}
 
 /* Square only structural edges (callout title row, section folds). Link
    chips keep their rounded pastel look. */

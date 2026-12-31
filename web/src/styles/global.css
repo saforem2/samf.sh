@@ -1013,10 +1013,10 @@
            is set below with the rest of the inline layout.) */
         background-color: var(--callout-bg);
         color: var(--callout-color);
-        /* Icon column: 1em glyph + 0.15em gap. First line is pulled back by
-           the same amount via text-indent so it starts at the padding edge. */
+        /* Icon column: 1em glyph + 0.15em gap lives in the padding gutter;
+           the icon is floated into it (see ::before) so every line of text
+           starts at the padding edge. */
         padding: 0.25lh 1.25ch 0.25lh calc(1.25ch + 1.15em);
-        text-indent: -1.15em;
         /* Cap at the prose measure to match block callouts + paragraphs. */
         max-width: var(--prose-measure);
         /* Match the block callouts' vertical rhythm (one line-box, same as a
@@ -1030,15 +1030,6 @@
            clip. The margin reserves room for it. (Earlier this was omitted on
            the mistaken assumption inline callouts shrink to content width.) */
         margin-right: 4px;
-    }
-    /* `text-indent` inherits, and inline-block descendants (e.g. <code>
-       chips) are their own block containers — each would shift its first
-       line left by the hanging indent and overprint the preceding text
-       (measured: a <code> box at x=599.8 rendered its glyphs at x=581.4).
-       Zero it out for descendants; the outer hanging indent only wants the
-       callout's own first line. */
-    .callout-inline * {
-        text-indent: 0;
     }
     /* Animate the hover lift-shadow the same way block callouts do. WebTUI's
        accordion sets `transition: background-color, color, outline-color` via
@@ -1099,13 +1090,17 @@
        `background: var(--callout-color)` colors the glyph to match the type. */
     .callout-inline::before {
         content: '';
-        display: inline-block;
+        /* Float into the reserved gutter instead of inline-block: an
+           inline-block icon forces the following text onto the next line
+           (observed in Chromium), and text-indent doesn't help. The float
+           occupies the 1.25ch + 1.15em padding gutter so text starts at the
+           padding edge and wraps flush. */
+        float: left;
         width: 1em;
         height: 1em;
-        /* Sits in the hanging indent: the box is the 1.15em icon column, the
-           1em glyph is left-aligned inside it and sits on the text baseline. */
+        margin-inline-start: -1.15em;
         margin-inline-end: 0.15em;
-        transform: translateY(0.12em); /* optical baseline nudge */
+        margin-top: 0.08em;
         background-color: var(--callout-color);
         mask-repeat: no-repeat;
         mask-position: center;
