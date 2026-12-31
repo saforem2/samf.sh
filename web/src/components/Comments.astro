@@ -146,6 +146,14 @@ import { DARK_EDITOR_THEME_IDS, EDITOR_THEMES } from '@/utils/theme-registry'
             iframe.dataset.themeSyncReady = '1'
             sendToFrame(iframe, themeUrl())
         })
+        // The load listener only fires for future loads. If the iframe had
+        // already navigated by the time this module ran (async module, slow
+        // bundle, fast frame), its load event already fired and would never
+        // fire again — mark the frame ready and push the current theme now.
+        // If it has NOT loaded yet, this message is dropped (origin not yet
+        // giscus.app) and the load handler above delivers it instead.
+        iframe.dataset.themeSyncReady = '1'
+        sendToFrame(iframe, themeUrl())
     }
 
     const applyTheme = (url: string) => {
