@@ -16,7 +16,7 @@
    local('Menlo') with a network error. */
 @font-face {
     font-family: 'mIosevka-Term Fallback';
-    font-weight: 400 700;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
     src: local('Menlo-Regular'), local('Menlo');
@@ -27,7 +27,7 @@
 }
 @font-face {
     font-family: 'mIosevka-Term Fallback CN';
-    font-weight: 400 700;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
     src: local('Courier New');

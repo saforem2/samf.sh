@@ -27,7 +27,7 @@
    the same metrics, so the swap keeps line boxes stable. */
 @font-face {
     font-family: 'mIosevka-QP Fallback';
-    font-weight: 400 700;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
     src: local('Menlo-Regular'), local('Menlo');
@@ -38,7 +38,7 @@
 }
 @font-face {
     font-family: 'mIosevka-QP Fallback CN';
-    font-weight: 400 700;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
     src: local('Courier New');
