@@ -3152,7 +3152,9 @@ html[data-webtui-theme='catppuccin-latte'] {
     .table-scroll-hint {
         display: none;
     }
-    .table-scroll-wrapper.has-horizontal-overflow + .table-scroll-hint {
+    /* The scroll wrapper is nested inside the non-scrolling .table-frame, so
+       the hint (a sibling of the frame) is matched via :has(). */
+    .table-frame:has(> .table-scroll-wrapper.has-horizontal-overflow) + .table-scroll-hint {
         display: block;
         max-width: var(--structured-measure);
         margin-block-start: -1lh;
