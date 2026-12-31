@@ -2138,14 +2138,25 @@ pre.astro-code::before {
 }
 
 /* Unlabeled: `text` / `plaintext` are shiki's fallback for a fence with no
-   language and are ~44% of the code blocks on this site. A badge for
-   "no language" is noise — and with no badge there is nothing to notch
-   into the rule, so the rule goes too. */
+   language and are ~44% of the code blocks on this site — ASCII diagrams,
+   terminal transcripts, model rollouts. A language badge for "no language"
+   is noise, so the badge (::after) stays off. The frame (::before) does
+   not: a hairline in a neutral foreground tone (not the accent hue the
+   labeled blocks use) plus a whisper of fill so a prose block reads as a
+   quoted transcript instead of floating body text. */
 pre.astro-code[data-language='text']::after,
-pre.astro-code[data-language='plaintext']::after,
+pre.astro-code[data-language='plaintext']::after {
+    content: none;
+}
 pre.astro-code[data-language='text']::before,
 pre.astro-code[data-language='plaintext']::before {
-    content: none;
+    border-color: oklch(from var(--foreground3) l c h / 0.45);
+    border-radius: 0;
+}
+pre.astro-code[data-language='text'],
+pre.astro-code[data-language='plaintext'] {
+    background: oklch(from var(--foreground0) l c h / 0.035) !important;
+    border-radius: 0;
 }
 
 /* On hover the language label gives way to a copy glyph in the same spot —
